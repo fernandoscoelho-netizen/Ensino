@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T13:21:02+00:00",
+  "gerado": "2026-11-29T15:21:04+00:00",
   "pastas": [
     {
       "pasta": "CTE-Online-AERT3",
@@ -166,17 +166,17 @@
         {
           "nome": "DocaCode_Enunciado_Aluno.pdf",
           "caminho": "DocaCode/DocaCode_Enunciado_Aluno.pdf",
-          "tamanho": 2468632
+          "tamanho": 2468844
         },
         {
           "nome": "LEIA-ME.md",
           "caminho": "DocaCode/LEIA-ME.md",
-          "tamanho": 3400
+          "tamanho": 3499
         },
         {
           "nome": "index.html",
           "caminho": "DocaCode/index.html",
-          "tamanho": 233380
+          "tamanho": 236400
         }
       ],
       "principal": "DocaCode/index.html",
