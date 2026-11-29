@@ -137,6 +137,12 @@ kbd{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12p
 .blk{border:0;cursor:grab;background:#1c2448;color:#e6eaff;border-radius:7px;padding:5px 9px;font:12px/1.3 'JetBrains Mono',monospace;text-align:left;white-space:pre-wrap;word-break:break-word;max-width:100%;box-shadow:0 2px 0 #0d1330}
 .blk:active{cursor:grabbing}
 .ws{min-height:170px;max-height:340px;overflow-y:auto;background:#141a33;border-radius:11px;padding:8px;display:flex;flex-direction:column;gap:3px;border:1px solid #232b52}
+.gapv{display:inline-block;width:30px;height:15px;margin:0 2px;vertical-align:-3px;border:1.5px dashed #ffd34d;border-radius:4px;background:rgba(255,211,77,.16)}
+.pal small .gapv{border-color:#b7791f;background:#fff4d6;width:24px;height:12px;vertical-align:-2px}
+.ln input.gap{font:12px/18px 'JetBrains Mono',monospace;font-variant-ligatures:none;background:#fff4d6;color:#1a1300;border:0;border-bottom:2px solid #ffb020;border-radius:3px;padding:0 3px;margin:0 1px;min-width:3ch;height:19px;vertical-align:0;outline:none}
+.ln input.gap:focus{background:#fff;box-shadow:0 0 0 2px #ffb020}
+.ln input.gap:placeholder-shown{background:#ffe7a3}
+.ln input.gap:disabled{background:#2a3360;color:#e6eaff;border-bottom-color:#4a5590}
 .ws .empty{color:#7883ad;font-size:13px;margin:auto;text-align:center}
 .ln{display:flex;align-items:center;gap:6px;background:#1d2547;border-radius:6px;padding:2px 4px 2px 8px;cursor:grab;font:12px/20px 'JetBrains Mono',monospace;color:#e6eaff}
 .ln code{flex:1;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-size:12px;padding:2px 0}
@@ -495,87 +501,87 @@ const L0=[
  story:'O camião TRK-2131 da Atlântica Frio chegou ao portão, mas os Cais 1 e 2 estão ocupados. Abre um cais novo no pátio.',
  learn:'Em HTML tudo é feito de <b>elementos</b>. Um elemento abre com <code>&lt;div&gt;</code> e fecha com <code>&lt;/div&gt;</code>. O atributo <code>class</code> diz ao armazém o que construir: <code>class="cais"</code> constrói um cais.',
  hint:'Escreve <code>&lt;div class="cais"&gt;&lt;/div&gt;</code>. A primeira parte abre o elemento e a segunda fecha-o.',
- start:'<!-- Constrói aqui o teu armazém -->\n',sol:S1,blocks:['<div class="cais">','</div>','<!-- o meu primeiro cais -->'],
+ start:'<!-- Constrói aqui o teu armazém -->\n',sol:S1,blocks:["<div class=\"___\">", "</___>", "<!-- ___ -->"],
  goals:[['Existe um elemento com class="cais"',r=>has(r,'.cais')],['Todas as tags <div> estão fechadas',(r,c)=>/<div/i.test(c)&&balanced(c)]]},
 {m:'HTML',step:'Camião',t:'Encaminhar o camião',diff:1,
  story:'O cais está pronto. Encaminha o TRK-2131: coloca um elemento com class="camiao" dentro do cais e vê-o fazer marcha-atrás até à porta.',
  learn:'Elementos podem ficar <b>dentro</b> de outros (aninhar). O que está entre <code>&lt;div class="cais"&gt;</code> e o seu <code>&lt;/div&gt;</code> pertence ao cais. Os espaços no início da linha ajudam a ver a estrutura.',
  hint:'Entre a abertura e o fecho do cais escreve <code>&lt;div class="camiao"&gt;&lt;/div&gt;</code>.',
- start:'<div class="cais">\n\n</div>\n',sol:S2,blocks:['<div class="cais">','<div class="camiao">','</div>'],
+ start:'<div class="cais">\n\n</div>\n',sol:S2,blocks:["<div class=\"___\"></div>", "<div class=\"___\">", "</div>"],
  goals:[['O cais continua no pátio',r=>has(r,'.cais')],['Há um camião dentro de um cais',r=>has(r,'.cais .camiao')],['Todas as tags <div> estão fechadas',(r,c)=>balanced(c)]]},
 {m:'HTML',step:'Texto',t:'Identificar a carga',diff:1,
  story:'A segurança precisa de ver a matrícula e os motoristas não encontram o armazém. Escreve TRK-2131 dentro do camião e põe uma placa na fachada com um título <h1>.',
  learn:'O texto entre a abertura e o fecho aparece dentro do elemento. <code>&lt;h1&gt;</code> é o título principal de uma página: aqui vira a placa na fachada, e o texto do camião é pintado na lateral do reboque.',
  hint:'<code>&lt;h1&gt;Centro Tejo&lt;/h1&gt;</code> no topo e <code>&lt;div class="camiao"&gt;TRK-2131&lt;/div&gt;</code> dentro do cais.',
- sol:S3,blocks:['<h1>Centro Tejo</h1>','<div class="cais">','<div class="camiao">TRK-2131</div>','</div>'],
+ sol:S3,blocks:["<h1>___</h1>", "<div class=\"camiao\">___</div>", "<h2>___</h2>", "</div>"],
  goals:[['A placa <h1> tem o nome do armazém (3 letras ou mais)',r=>all(r,'h1').some(h=>h.textContent.trim().length>=3)],['O camião mostra a matrícula TRK-2131',r=>all(r,'.camiao').some(e=>/TRK-?2131/i.test(e.textContent))]]},
 {m:'HTML',step:'Listas',t:'Montar a estante',diff:2,
  story:'A carga do TRK-2131 tem de ser arrumada. Monta uma estante com uma lista: cada item da lista é uma caixa na prateleira.',
  learn:'<code>&lt;ul&gt;</code> cria uma lista e cada <code>&lt;li&gt;</code> é um item. <code>&lt;ul class="estante"&gt;</code> monta uma estante de paletização e cada <code>&lt;li&gt;</code> põe uma caixa etiquetada.',
  hint:'<code>&lt;ul class="estante"&gt;</code>, três linhas <code>&lt;li&gt;Cadeiras&lt;/li&gt;</code> (muda os nomes) e fecha com <code>&lt;/ul&gt;</code>.',
- sol:S3+UL,blocks:['<ul class="estante">','<li>Cadeiras</li>','<li>Monitores</li>','<li>Teclados</li>','</ul>'],
+ sol:S3+UL,blocks:["<___ class=\"estante\">", "<li>___</li>", "</___>"],
  goals:[['Existe uma lista com class="estante"',r=>has(r,'ul.estante')],['A estante tem pelo menos 3 itens <li>',r=>all(r,'.estante li').length>=3],['O camião continua no cais',r=>has(r,'.cais .camiao')]]},
 {m:'HTML',step:'Atributos',t:'Registar o empilhador',diff:2,
  story:'Chegou um empilhador novo, mas o sistema só o aceita com um identificador único. Adiciona-o com o id EMP-07.',
  learn:'Os <b>atributos</b> dão informação extra e escrevem-se na tag de abertura: <code>nome="valor"</code>. O <code>id</code> é um nome único: só um elemento da página pode ter aquele id.',
  hint:'<code>&lt;div class="empilhador" id="EMP-07"&gt;&lt;/div&gt;</code>',
- sol:S3+UL+EMP,blocks:['<div class="empilhador" id="EMP-07"></div>','<div class="empilhador">','</div>'],
+ sol:S3+UL+EMP,blocks:["<div class=\"___\" id=\"___\"></div>", "<div class=\"___\"></div>"],
  goals:[['Existe um empilhador (class="empilhador")',r=>has(r,'.empilhador')],['O empilhador tem um id que começa por EMP',r=>all(r,'.empilhador').some(e=>/^EMP/i.test(e.id))],['Nenhum id está repetido',r=>{const ids=all(r,'[id]').map(e=>e.id);return new Set(ids).size===ids.length}]]},
 {m:'HTML',step:'Dados',t:'Etiquetas com quantidades',diff:2,
  story:'O inventário tem de saber quantas unidades há de cada produto. Guarda a quantidade em cada item da estante com um atributo de dados.',
  learn:'Os atributos <code>data-*</code> guardam dados teus num elemento: <code>&lt;li data-qtd="40"&gt;</code>. O nome a seguir a <code>data-</code> és tu que escolhes. O JavaScript pode lê-los mais tarde.',
  hint:'Em cada &lt;li&gt; acrescenta <code>data-qtd="40"</code> (um número diferente em cada um).',
- sol:S6,blocks:['<li data-qtd="40">Cadeiras</li>','<li data-qtd="12">Monitores</li>','<li data-qtd="75">Teclados</li>'],
+ sol:S6,blocks:["<li data-___=\"___\">___</li>", "<li qtd=\"___\">___</li>"],
  goals:[['Pelo menos 3 itens da estante têm data-qtd',r=>all(r,'.estante li[data-qtd]').length>=3],['Todas as quantidades são números',r=>{const q=all(r,'.estante li[data-qtd]');return q.length>0&&q.every(l=>/^\d+$/.test(l.dataset.qtd.trim()))}],['O empilhador EMP-07 continua registado',r=>has(r,'#EMP-07')]]},
 /* ---------------- CSS ---------------- */
 {m:'CSS',step:'Cores',t:'Paletes com cor',diff:2,
  story:'O cliente quer as paletes embaladas em filme azul. Cria uma zona de descarga com 3 paletes e pinta-as com CSS.',
  learn:'O CSS dá aspeto aos elementos. As regras ficam dentro de <code>&lt;style&gt;</code>: primeiro o <b>seletor</b> (<code>.palete</code>), depois <code>propriedade: valor;</code> entre chavetas, como <code>background: royalblue;</code>.',
  hint:'Cria <code>&lt;div class="zona"&gt;</code> com três <code>&lt;div class="palete"&gt;&lt;/div&gt;</code>. Depois: <code>&lt;style&gt; .palete { background: royalblue; } &lt;/style&gt;</code>',
- sol:S7,blocks:['<div class="zona">','<div class="palete"></div>','</div>','<style>','.palete { background: royalblue; }','</style>'],
+ sol:S7,blocks:["<div class=\"___\">", "<div class=\"palete\"></div>", "</div>", "<style>", "</style>", ".palete { ___: ___; }", "#palete { background: ___; }"],
  goals:[['Existe uma zona (class="zona")',r=>has(r,'.zona')],['Há pelo menos 3 paletes dentro da zona',r=>all(r,'.zona .palete').length>=3],['As paletes têm cor definida em CSS',r=>{const p=all(r,'.zona .palete');return p.length&&p.every(bgSet)}]]},
 {m:'CSS',step:'Flexbox',t:'Cais lado a lado',diff:3,
  story:'As paletes da zona voltam a ser as três paletes azuis do nível 12. Chegou o TRK-2152 e abriste outro cais, mas ficou atrás do primeiro, longe da parede: o camião não consegue descarregar. Põe os cais lado a lado, encostados à fachada.',
  learn:'Os <code>&lt;div&gt;</code> empilham-se uns por baixo dos outros. Com <code>display: flex</code> num contentor, os filhos ficam <b>lado a lado</b>; <code>gap</code> é o espaço entre eles. Ex.: <code>.docas { display: flex; gap: 20px; }</code>',
  hint:'Envolve os dois cais num <code>&lt;div class="docas"&gt;</code> e no &lt;style&gt; acrescenta <code>.docas { display: flex; gap: 20px; }</code>',
  start:PAGE(CAIS1+CAIS2,zona(3),[R.pal]),sol:S8,
- blocks:['<div class="docas">','</div>','.docas { display: flex; gap: 20px; }','<style>','</style>'],
+ blocks:["<div class=\"___\">", "</div>", ".___ { display: ___; gap: ___; }", ".cais { display: flex; }"],
  goals:[['Há pelo menos 2 cais',(r,c,it)=>cais(it).length>=2],['Todos os cais estão encostados à parede',(r,c,it)=>cais(it).length>=2&&cais(it).every(d=>d.y<6)],['Os cais têm pelo menos 10px de espaço entre si',(r,c,it)=>{const d=cais(it).sort((a,b)=>a.x-b.x);return d.length>=2&&d.every((q,i)=>!i||q.x-(d[i-1].x+d[i-1].w)>=10)}]]},
 {m:'CSS',step:'Tamanhos',t:'Um TIR de 13 metros',diff:3,
  story:'O TRK-2140 é um TIR, muito maior do que os outros. Abre um terceiro cais "grande" e ajusta os tamanhos com width e height para que o camião caiba.',
  learn:'<code>width</code> é a largura e <code>height</code> a altura (aqui, o comprimento no chão). Um elemento pode ter várias classes: <code>class="cais grande"</code> recebe as regras de <code>.cais</code> e de <code>.grande</code>.',
  hint:'Dentro de .docas: <code>&lt;div class="cais grande"&gt;&lt;div class="camiao tir"&gt;TRK-2140&lt;/div&gt;&lt;/div&gt;</code>. No CSS: <code>.grande { width: 130px; height: 230px; }</code> e <code>.tir { width: 70px; height: 210px; }</code>',
- sol:S9,blocks:['<div class="cais grande">','<div class="camiao tir">TRK-2140</div>','</div>','.grande { width: 130px; height: 230px; }','.tir { width: 70px; height: 210px; }'],
+ sol:S9,blocks:["<div class=\"cais ___\">", "<div class=\"camiao ___\">___</div>", "</div>", ".grande { width: ___; height: ___; }", ".tir { width: ___; height: ___; }"],
  goals:[['Existe um camião TIR com 200px de comprimento ou mais',(r,c,it)=>it.some(i=>i.type==='camiao'&&i.e.classList.contains('tir')&&i.h>=200)],['O TIR está num cais mais comprido do que ele',(r,c,it)=>it.some(i=>i.type==='cais'&&i.e.querySelector('.tir')&&i.h>=i.e.querySelector('.tir').getBoundingClientRect().height+10)],['Há 3 cais encostados à parede',(r,c,it)=>cais(it).filter(d=>d.y<6).length>=3]]},
 {m:'CSS',step:'Grid',t:'Paletes em grelha',diff:3,
  story:'Chegaram 8 paletes e a zona de descarga está um caos. Usa CSS Grid para as alinhar em 4 colunas, com corredores entre elas para o empilhador passar.',
  learn:'<code>display: grid</code> organiza os filhos numa grelha. <code>grid-template-columns: repeat(4, 44px)</code> cria 4 colunas de 44px e <code>gap</code> abre corredores entre linhas e colunas.',
  hint:'<code>.zona { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px; }</code>',
- start:S9.replace(zona(3),zona(8)),sol:S10,blocks:['<div class="palete"></div>',R.grid],
+ start:S9.replace(zona(3),zona(8)),sol:S10,blocks:["<div class=\"palete\"></div>", ".zona { display: ___; grid-template-columns: ___; gap: ___; }", ".zona { display: flex; }"],
  goals:[['A zona usa display: grid',r=>all(r,'.zona').some(z=>getComputedStyle(z).display==='grid')],['Há pelo menos 8 paletes na zona',r=>all(r,'.zona .palete').length>=8],['As paletes formam 4 colunas e 2 filas',(r,c,it)=>{const p=it.filter(i=>i.type==='palete');return new Set(p.map(i=>Math.round(i.x))).size===4&&new Set(p.map(i=>Math.round(i.y))).size>=2}]]},
 {m:'CSS',step:'Texto',t:'A placa com a cor da marca',diff:2,
  story:'A direção quer a placa na cor laranja da marca e alinhada à esquerda da fachada.',
  learn:'<code>color</code> muda a cor do texto e <code>text-align</code> alinha-o (<code>left</code>, <code>center</code>, <code>right</code>). Uma cor pode ser um nome (<code>orange</code>) ou um código (<code>#e0531f</code>). Experimenta também <code>font-size</code>.',
  hint:'<code>h1 { color: #e0531f; text-align: left; }</code>',
- sol:S11,blocks:[R.h1,'h1 { font-size: 28px; }'],
+ sol:S11,blocks:["h1 { color: ___; text-align: ___; }", "h1 { font-size: ___; }"],
  goals:[['A placa tem uma cor nova',r=>all(r,'h1').some(h=>getComputedStyle(h).color!=='rgb(31, 47, 134)')],['A placa está alinhada à esquerda ou à direita',r=>all(r,'h1').some(h=>/left|right|start|end/.test(getComputedStyle(h).textAlign))]]},
 {m:'CSS',step:'Seletores',t:'Filas alternadas',diff:4,
  story:'Para o empilhador distinguir os lotes, as paletes pares têm de ir em filme laranja e as ímpares ficam azuis. Sem mexer no HTML!',
  learn:'Os seletores podem ser precisos: <code>.zona .palete</code> escolhe paletes <b>dentro</b> da zona e <code>:nth-child(even)</code> só as pares (<code>odd</code> são as ímpares). Ex.: <code>.zona .palete:nth-child(even) { ... }</code>',
  hint:'<code>.zona .palete:nth-child(even) { background: orange; }</code>',
- sol:S12,blocks:[R.nth,'.zona .palete:nth-child(odd) { background: royalblue; }'],
+ sol:S12,blocks:[".zona .palete:nth-child(___) { background: ___; }", ".zona .palete { background: ___; }"],
  goals:[['As paletes pares têm uma cor diferente das ímpares',r=>{const p=all(r,'.zona .palete');if(p.length<4)return false;const a=bgOf(p[0]),b=bgOf(p[1]);return a!==b&&p.every((e,i)=>bgOf(e)===(i%2?b:a))}],['O HTML das paletes não foi alterado (sem style="")',(r,c)=>!/<div class="palete"[^>]*style=/i.test(c)]]},
 {m:'CSS',step:'Posição',t:'Estacionar no posto de carga',diff:4,
  story:'A bateria do EMP-07 está a acabar. Estaciona-o exatamente no posto de carga verde, que fica a 620px da esquerda e 580px do topo do pátio.',
  learn:'<code>position: absolute</code> tira um elemento do fluxo normal e deixa-te pô-lo onde quiseres com <code>left</code> e <code>top</code>, medidos a partir do canto do pátio. <code>#EMP-07</code> seleciona pelo id.',
  hint:'<code>#EMP-07 { position: absolute; left: 620px; top: 580px; }</code>',
- sol:S13,blocks:[R.abs,'#EMP-07 { position: absolute; }','#EMP-07 { left: 620px; }','#EMP-07 { top: 580px; }'],
+ sol:S13,blocks:["___ { position: ___; left: ___; top: ___; }", "#EMP-07 { position: relative; }"],
  goals:[['O empilhador usa position: absolute',r=>{const e=r.querySelector('#EMP-07');return e&&getComputedStyle(e).position==='absolute'}],['O EMP-07 está no posto de carga (±10px)',(r,c,it)=>it.some(i=>i.type==='empilhador'&&Math.abs(i.x-620)<=10&&Math.abs(i.y-580)<=10)]]},
 {m:'CSS',step:'Alinhar',t:'Espalhar os cais pela fachada',diff:4,
  story:'Os cais estão todos encostados à esquerda e os camiões grandes não conseguem manobrar. Distribui os cais por toda a largura da fachada.',
  learn:'Num contentor flex, <code>justify-content</code> controla a distribuição ao longo da linha: <code>flex-start</code>, <code>center</code>, <code>space-between</code> (espaço igual entre todos, com as pontas encostadas) ou <code>space-evenly</code>.',
  hint:'<code>.docas { justify-content: space-between; }</code>',
- sol:S14,blocks:[R.jc,'.docas { justify-content: center; }','.docas { justify-content: space-evenly; }'],
+ sol:S14,blocks:[".docas { justify-content: ___; }", ".docas { align-items: ___; }"],
  goals:[['O primeiro cais começa no lado esquerdo da fachada',(r,c,it)=>{const d=cais(it).sort((a,b)=>a.x-b.x);return d.length>=3&&d[0].x<=40}],['O último cais chega ao lado direito (a 680px ou mais)',(r,c,it)=>{const d=cais(it).sort((a,b)=>a.x-b.x);return d.length>=3&&d[d.length-1].x+d[d.length-1].w>=680}],['Os cais continuam encostados à parede',(r,c,it)=>cais(it).length>=3&&cais(it).every(d=>d.y<6)]]},
 /* ---------------- Zona industrial ---------------- */
 {m:'ZI',step:'Armazém',t:'Construir um armazém novo',diff:3,
@@ -583,13 +589,13 @@ const L0=[
  learn:'<code>&lt;div class="armazem"&gt;Nome&lt;/div&gt;</code> ergue um edifício: o texto vira o letreiro e o tamanho vem do CSS (<code>width</code> e <code>height</code>). Um cais escrito logo a seguir fica encostado à fachada do armazém, porque os blocos se empilham.',
  hint:'Cria o armazém, depois um cais com um camião lá dentro, e no &lt;style&gt;: <code>.armazem { width: 360px; height: 180px; }</code>',
  start:'<!-- Lote 2: terreno vazio no parque industrial -->\n<h1>Parque Tejo Norte</h1>\n'+sty(''),sol:Z1S,
- blocks:['<div class="armazem">Armazém Norte</div>','<div class="cais">','<div class="camiao">TRK-4101</div>','</div>','<style>','.armazem { width: 360px; height: 180px; }','</style>'],
+ blocks:["<div class=\"___\">___</div>", "<div class=\"cais\">", "<div class=\"camiao\">___</div>", "</div>", ".armazem { width: ___; height: ___; }"],
  goals:[['Existe um armazém (class="armazem")',r=>has(r,'.armazem')],['O armazém tem pelo menos 300×150px',(r,c,it)=>it.some(i=>i.type==='armazem'&&i.w>=300&&i.h>=150)],['Há um cais encostado à fachada do armazém, com o TRK-4101',(r,c,it)=>it.some(a=>a.type==='armazem'&&frontOf(a,it).some(d=>/4101/.test(d.e.textContent)))]]},
 {m:'ZI',step:'Parque',t:'Um parque logístico com dois armazéns',diff:4,
  story:'O negócio cresceu: o lote recebe agora dois armazéns, Norte e Sul, cada um com os seus cais. Estão empilhados e o Sul até sai do terreno. Põe os dois lotes lado a lado com CSS Grid.',
  learn:'Uma grelha também serve para dividir terreno: <code>grid-template-columns: 1fr 1fr</code> cria duas colunas que repartem a largura disponível em partes iguais (<code>fr</code> = fração). <code>gap</code> deixa uma rua entre os lotes.',
  hint:'<code>.parque { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }</code>',
- start:Z2B,sol:Z2S,blocks:['.parque { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }','.parque { display: grid; }','.parque { gap: 40px; }'],
+ start:Z2B,sol:Z2S,blocks:[".parque { display: ___; grid-template-columns: ___; gap: ___; }", ".parque { display: flex; }"],
  goals:[['Há dois armazéns lado a lado',(r,c,it)=>{const a=it.filter(i=>i.type==='armazem');return a.length>=2&&Math.abs(a[0].y-a[1].y)<4&&Math.abs(a[0].x-a[1].x)>100}],['Cada armazém tem 2 cais encostados à fachada',(r,c,it)=>{const a=it.filter(i=>i.type==='armazem');return a.length>=2&&a.every(x=>frontOf(x,it).length>=2)}],['Há uma rua de pelo menos 30px entre os lotes',(r,c,it)=>{const a=it.filter(i=>i.type==='armazem').sort((p,q)=>p.x-q.x);return a.length>=2&&a[1].x-(a[0].x+a[0].w)>=30}],['Tudo cabe dentro do terreno',(r,c,it)=>it.every(i=>i.y+i.h<=LOT.h+2&&i.x+i.w<=LOT.w+2)]]},
 /* ---------------- JavaScript ---------------- */
 {m:'JS',step:'Texto',t:'A placa ganha vida',diff:3,js:true,
@@ -597,56 +603,56 @@ const L0=[
  learn:'O JavaScript altera a página enquanto ela funciona. <code>document.querySelector(\'h1\')</code> encontra o primeiro &lt;h1&gt; e <code>.textContent = \'...\'</code> troca o texto. O código fica dentro de <code>&lt;script&gt;</code>.',
  hint:'<code>document.querySelector(\'h1\').textContent = \'Centro Tejo · Aberto 24h\';</code>',
  start:JB()+scr('  // Escreve aqui o teu JavaScript\n\n'),sol:JB()+scr(J1),
- blocks:['<script>',"const placa = document.querySelector('h1');","placa.textContent = 'Centro Tejo · Aberto 24h';",SC],
+ blocks:["const placa = document.___('h1');", "placa.___ = '___';", "placa = 'Aberto';"],
  goals:[['O código usa document.querySelector',(r,c)=>/querySelector/.test(jsPart(c))],['A placa mostra "Aberto" depois de executar',(r,c,it,x)=>x.ran&&all(r,'h1').some(h=>/aberto/i.test(h.textContent))&&!/aberto/i.test(htmlPart(c).replace(/<style[\s\S]*?<\/style>/gi,''))]]},
 {m:'JS',step:'Criar',t:'Um camião criado com código',diff:3,js:true,
  story:'O TRK-2160 vai chegar sem aviso. Cria-o com JavaScript e estaciona-o no cais com o id "livre".',
  learn:'<code>document.createElement(\'div\')</code> cria um elemento novo, <code>.className</code> dá-lhe a classe e <code>pai.appendChild(filho)</code> coloca-o dentro de outro. <code>querySelector(\'#livre\')</code> encontra um elemento pelo id.',
  hint:'Cria <code>novo</code> com createElement, <code>className = \'camiao\'</code>, <code>textContent = \'TRK-2160\'</code> e por fim <code>document.querySelector(\'#livre\').appendChild(novo)</code>.',
  start:JB()+scr('  // Cria o camião TRK-2160\n\n'),sol:JB()+scr(J2),
- blocks:['<script>',"const novo = document.createElement('div');","novo.className = 'camiao';","novo.textContent = 'TRK-2160';","document.querySelector('#livre').appendChild(novo);",SC],
+ blocks:["const novo = document.___('div');", "novo.className = '___';", "novo.textContent = '___';", "document.querySelector('___').___(novo);"],
  goals:[['O código usa createElement e appendChild',(r,c)=>/createElement/.test(jsPart(c))&&/appendChild|append\(/.test(jsPart(c))],['O TRK-2160 está no cais "livre"',(r,c,it,x)=>x.ran&&!!r.querySelector('#livre .camiao')&&/2160/.test(r.querySelector('#livre').textContent)&&!/2160/.test(htmlPart(c))]]},
 {m:'JS',step:'Ciclos',t:'Descarregar 8 paletes de uma vez',diff:3,js:true,
  story:'De volta ao Centro Tejo. Um camião trouxe mais 8 paletes. Criá-las uma a uma é lento: usa um ciclo for para as criar todas na zona.',
  learn:'Um ciclo repete código. <code>for (let i = 0; i &lt; 8; i++) { ... }</code> corre 8 vezes: <code>i</code> começa em 0 e sobe 1 de cada vez até 8. Usa <code>console.log(i)</code> para ver o valor na consola.',
  hint:'Dentro do for: cria a palete, <code>p.className = \'palete\'</code> e <code>zona.appendChild(p)</code>.',
  start:JB()+scr("  const zona = document.querySelector('.zona');\n  // Cria 8 paletes com um ciclo for\n\n"),sol:JB()+scr(J3),
- blocks:['<script>',"const zona = document.querySelector('.zona');",'for (let i = 0; i < 8; i++) {',"const p = document.createElement('div');","p.className = 'palete';",'zona.appendChild(p);','console.log(i);','}',SC],
+ blocks:["for (let i = 0; i < ___; i++) {", "const p = document.createElement('___');", "p.className = '___';", "zona.___(p);", "}", "console.log(i);"],
  goals:[['O código usa um ciclo (for ou while)',(r,c)=>/\b(for|while)\s*\(/.test(jsPart(c))],['A zona tem 16 paletes ou mais',(r,c,it,x)=>x.ran&&all(r,'.zona .palete').length>=16]]},
 {m:'JS',step:'Decisões',t:'Encomendas urgentes',diff:4,js:true,
  story:'O sistema enviou a lista de encomendas. Cria uma palete por encomenda, com o nome do produto, e marca as urgentes para ficarem vermelhas.',
  learn:'Uma lista (<b>array</b>) guarda vários valores: <code>[a, b, c]</code>. <code>for (const e of encomendas)</code> percorre-a. <code>if (condição) { ... }</code> só corre quando a condição é verdadeira, e <code>classList.add(\'urgente\')</code> junta uma classe. Repara no CSS: <code>.zona .palete.urgente</code> é mais específico, por isso ganha às cores das filas.',
  hint:'Dentro do for: cria a palete, <code>p.textContent = e.produto</code>, <code>if (e.urgente) { p.classList.add(\'urgente\'); }</code> e appendChild na zona.',
  start:JB('.zona .palete.urgente { background: crimson; }')+scr(ENC+"  const zona = document.querySelector('.zona');\n  // Percorre as encomendas e cria uma palete para cada uma\n\n"),sol:JB('.zona .palete.urgente { background: crimson; }')+scr(J4),
- blocks:['<script>','for (const e of encomendas) {',"const p = document.createElement('div');","p.className = 'palete';",'p.textContent = e.produto;','if (e.urgente) {',"p.classList.add('urgente');",'}','zona.appendChild(p);',SC],
+ blocks:["for (const e of ___) {", "const p = document.createElement('div');", "p.className = 'palete';", "p.textContent = e.___;", "if (___) {", "p.classList.add('___');", "}", "zona.appendChild(p);"],
  goals:[['O código usa if',(r,c)=>/\bif\s*\(/.test(jsPart(c))],['Há uma palete para cada encomenda, com o nome do produto',(r,c,it,x)=>x.ran&&['Cadeiras','Monitores','Teclados','Luvas'].every(n=>ofText(r,'.palete').includes(n))],['Só as 2 urgentes estão vermelhas',(r,c,it,x)=>x.ran&&all(r,'.palete.urgente').length===2&&all(r,'.palete.urgente').every(e=>bgOf(e)==='rgb(220, 20, 60)')]]},
 {m:'JS',step:'Funções',t:'Abrir cais com uma função',diff:4,js:true,
  story:'A época alta está a chegar e vão abrir cais novos todas as semanas. Escreve uma função abrirCais(nome) e usa-a para abrir o Cais 7 e o Cais 8.',
  learn:'Uma <b>função</b> guarda código para usares sempre que quiseres. <code>function abrirCais(nome) { ... }</code> define-a; <code>abrirCais(\'Cais 7\')</code> chama-a. <code>nome</code> é um parâmetro: recebe o valor que passas.',
  hint:'Na função: cria um div, <code>className = \'cais\'</code>, <code>textContent = nome</code> e appendChild em <code>.docas</code>. Depois chama-a duas vezes.',
  start:JB('.docas .cais { width: 84px; }','.docas .grande { width: 100px; }')+scr('  function abrirCais(nome) {\n    // cria o cais aqui\n  }\n\n'),sol:JB('.docas .cais { width: 84px; }','.docas .grande { width: 100px; }')+scr(J5),
- blocks:['<script>','function abrirCais(nome) {',"const c = document.createElement('div');","c.className = 'cais';",'c.textContent = nome;',"document.querySelector('.docas').appendChild(c);",'}',"abrirCais('Cais 7');","abrirCais('Cais 8');",SC],
+ blocks:["const c = document.createElement('___');", "c.className = '___';", "c.textContent = ___;", "document.querySelector('.docas').appendChild(c);", "abrirCais('___');", "abrirCais(Cais 9);"],
  goals:[['Existe uma função abrirCais',(r,c)=>/function\s+abrirCais|abrirCais\s*=/.test(jsPart(c))],['O "Cais 7" e o "Cais 8" foram abertos',(r,c,it,x)=>x.ran&&['Cais 7','Cais 8'].every(n=>all(r,'.cais').some(d=>ownText(d)===n))],['Todos os cais estão encostados à parede',(r,c,it,x)=>x.ran&&cais(it).length>=6&&cais(it).every(d=>d.y<6)]]},
 {m:'JS',step:'Filtrar',t:'Separar as cargas pesadas',diff:5,js:true,
  story:'Só o EMP-07 aguenta mais de 500 kg. Filtra as encomendas pesadas, cria uma palete verde-escura para cada uma e escreve na placa quantas são.',
  learn:'<code>lista.filter(e =&gt; e.peso &gt; 500)</code> devolve uma lista nova só com os elementos que cumprem a condição. <code>.length</code> diz quantos são e <code>`Pesadas: ${n}`</code> (com acentos graves) junta texto e valores.',
  hint:'<code>const pesadas = encomendas.filter(e =&gt; e.peso &gt; 500);</code> depois <code>pesadas.forEach(...)</code> para criar as paletes com a classe <code>palete pesada</code>, e <code>h1.textContent = `Pesadas: ${pesadas.length}`</code>.',
  start:JB('.zona .palete.pesada { background: #0f766e; }')+scr(PES+"  // 1. Filtra as encomendas com mais de 500 kg\n  // 2. Cria uma palete com a classe 'palete pesada' para cada uma\n  // 3. Escreve na placa quantas são\n\n"),sol:JB('.zona .palete.pesada { background: #0f766e; }')+scr(J6),
- blocks:['<script>','const pesadas = encomendas.filter(e => e.peso > 500);',"const zona = document.querySelector('.zona');",'pesadas.forEach(e => {',"const p = document.createElement('div');","p.className = 'palete pesada';",'p.textContent = e.produto;','zona.appendChild(p);','});',"document.querySelector('h1').textContent = `Pesadas: ${pesadas.length}`;",SC],
+ blocks:["const pesadas = encomendas.___(e => e.peso > ___);", "const zona = document.querySelector('.zona');", "pesadas.forEach(e => {", "const p = document.createElement('div');", "p.className = 'palete ___';", "p.textContent = e.produto;", "zona.appendChild(p);", "});", "document.querySelector('h1').textContent = `Pesadas: ${___}`;"],
  goals:[['O código usa filter',(r,c)=>/\.filter\s*\(/.test(jsPart(c))],['Há 3 paletes pesadas: Monitores, Servidores e Secretárias',(r,c,it,x)=>{const p=ofText(r,'.palete.pesada');return x.ran&&p.length===3&&['Monitores','Servidores','Secretárias'].every(n=>p.includes(n))}],['A placa diz quantas são (3)',(r,c,it,x)=>x.ran&&all(r,'h1').some(h=>/\b3\b/.test(h.textContent))]]},
 {m:'JS',step:'Tempo',t:'Descargas cronometradas',diff:5,js:true,
  story:'O tapete rolante descarrega uma palete a cada meio segundo. Simula-o: usa setInterval para criar 6 paletes, uma de cada vez, e para o relógio com clearInterval.',
  learn:'<code>setInterval(função, 500)</code> corre a função a cada 500 milissegundos e devolve um número que identifica o relógio. <code>clearInterval(relogio)</code> para-o. Sem o parar, o tapete nunca desliga!',
  hint:'Guarda o relógio: <code>const relogio = setInterval(() =&gt; { ... }, 500);</code>. Lá dentro cria a palete, soma 1 a um contador e, quando chegar a 6, chama <code>clearInterval(relogio)</code>.',
  start:JB()+scr("  const zona = document.querySelector('.zona');\n  let chegadas = 0;\n  // Cria uma palete a cada 500 ms e para ao fim de 6\n\n"),sol:JB()+scr(J7),
- blocks:['<script>',"const zona = document.querySelector('.zona');",'let chegadas = 0;','const relogio = setInterval(() => {',"const p = document.createElement('div');","p.className = 'palete';",'zona.appendChild(p);','chegadas++;','if (chegadas === 6) {','clearInterval(relogio);','}','}, 500);',SC],
+ blocks:["const relogio = ___(() => {", "const p = document.createElement('div');", "p.className = 'palete';", "zona.appendChild(p);", "chegadas++;", "console.log('Palete', chegadas, 'descarregada');", "if (chegadas === ___) {", "___(relogio);", "}", "}, ___);"],
  goals:[['O código usa setInterval',(r,c)=>/setInterval\s*\(/.test(jsPart(c))],['Chegaram 6 paletes novas, uma de cada vez',(r,c,it,x)=>x.ran&&x.added>=6&&x.mutations>=6],['O tapete parou nas 6 (clearInterval)',(r,c,it,x)=>x.ran&&/clearInterval/.test(jsPart(c))&&x.added===6&&x.quiet]]},
 {m:'JS',step:'Desafio',t:'Desafio final: o plano do turno',diff:5,js:true,
  story:'Turno da noite: chegam 4 camiões e só há 2 cais livres. Ordena-os por prioridade (1 é a mais urgente), põe os mais urgentes nos cais livres e manda os outros para a fila de espera, por ordem.',
  learn:'Junta tudo: <code>lista.sort((a, b) =&gt; a.prioridade - b.prioridade)</code> ordena do menor para o maior; <code>[...document.querySelectorAll(\'.cais\')]</code> dá uma lista de cais e <code>.find(c =&gt; !c.querySelector(\'.camiao\'))</code> devolve o primeiro sem camião. Usa uma função para criar os camiões.',
  hint:'Ordena com sort. Para cada camião: procura um cais livre com find; se existir, appendChild lá; senão, appendChild em <code>.fila</code>.',
  start:NIGHT+scr(RUSH+"  // 1. Ordena as chegadas por prioridade\n  // 2. Para cada camião, procura um cais livre (sem .camiao)\n  // 3. Se não houver, põe-no na .fila\n\n"),sol:NIGHT+scr(J8),
- blocks:['<script>','chegadas.sort((a, b) => a.prioridade - b.prioridade);','function criarCamiao(matricula) {',"const c = document.createElement('div');","c.className = 'camiao';",'c.textContent = matricula;','return c;','}','for (const t of chegadas) {',"const livre = [...document.querySelectorAll('.cais')].find(c => !c.querySelector('.camiao'));",'if (livre) {','livre.appendChild(criarCamiao(t.matricula));','} else {',"document.querySelector('.fila').appendChild(criarCamiao(t.matricula));",'}',SC],
+ blocks:["chegadas.sort((a, b) => ___);", "function criarCamiao(matricula) {", "const c = document.createElement('div');", "c.className = 'camiao';", "c.textContent = matricula;", "return c;", "}", "for (const t of chegadas) {", "const livre = [...document.querySelectorAll('.cais')].___(c => !c.querySelector('.camiao'));", "if (livre) {", "livre.appendChild(criarCamiao(t.___));", "} else {", "document.querySelector('___').appendChild(criarCamiao(t.matricula));"],
  goals:[['O código ordena com sort',(r,c)=>/\.sort\s*\(/.test(jsPart(c))],['Os cais livres recebem o TRK-3002 e o TRK-3004, por esta ordem',(r,c,it,x)=>{if(!x.ran)return false;const d=all(r,'.docas .cais .camiao').map(e=>e.textContent.trim());return JSON.stringify(d)===JSON.stringify(['TRK-2131','TRK-3002','TRK-2140','TRK-3004'])}],['A fila tem o TRK-3001 e depois o TRK-3003',(r,c,it,x)=>x.ran&&JSON.stringify(ofText(r,'.fila .camiao'))===JSON.stringify(['TRK-3001','TRK-3003'])]]}
 ];
 L0.forEach((l,i)=>{l.id='o'+(i+1);if(!l.start)l.start=L0[i-1].sol});
@@ -677,35 +683,35 @@ aviso:{id:'n-aviso',m:'HTML',step:'Avisos',t:'Placas de segurança',diff:2,kind:
  learn:'Um parágrafo <code>&lt;p&gt;</code> vira uma placa no pátio. Dentro do texto, <code>&lt;strong&gt;</code> marca o que é <b>importante</b> (aparece a negrito), <code>&lt;em&gt;</code> dá <i>ênfase</i> (itálico) e <code>&lt;br&gt;</code> muda de linha. O <code>&lt;br&gt;</code> é um elemento vazio: não tem tag de fecho.',
  warn:'O último que abres é o primeiro que fechas. <code>&lt;p&gt;… &lt;strong&gt;…&lt;/p&gt;&lt;/strong&gt;</code> está errado; o certo é <code>&lt;/strong&gt;&lt;/p&gt;</code>. O navegador tenta adivinhar, mas nem sempre acerta.',
  hint:'Troca a ordem do fecho para <code>&lt;/strong&gt;&lt;/p&gt;</code> e, antes de <code>&lt;/p&gt;</code>, junta <code>&lt;br&gt;Peões: &lt;em&gt;atenção&lt;/em&gt; aos empilhadores</code>.',
- start:S3+AV0,sol:S3+AV1,blocks:['<p class="aviso">','Velocidade máxima','<strong>10 km/h</strong>','<br>','Peões: <em>atenção</em> aos empilhadores','</p>'],
+ start:S3+AV0,sol:S3+AV1,blocks:["<p class=\"aviso\">", "Velocidade máxima <strong>___</strong>", "<br>", "Peões: <___>atenção</___> aos empilhadores", "</p>", "</p></strong>"],
  goals:[['As tags fecham pela ordem certa',(r,c)=>nestOK(c)],['O limite "10 km/h" está dentro de <strong>',r=>all(r,'p strong').some(s=>/10/.test(s.textContent))],['O aviso tem uma 2.ª linha (<br>) com uma palavra em <em>',r=>has(r,'p br')&&has(r,'p em')]]},
 ol:{id:'n-ol',m:'HTML',step:'Ordem',t:'A ordem de carga',diff:2,
  story:'O TRK-2131 tem de ser carregado por uma ordem certa: primeiro as Secretárias (as mais pesadas), depois as Cadeiras e no fim os Monitores. Indica a sequência ao empilhador com uma lista numerada.',
  learn:'Há dois tipos de lista. <code>&lt;ul&gt;</code> é uma lista <b>sem ordem</b>: na estante tanto faz a posição. <code>&lt;ol&gt;</code> é uma lista <b>ordenada</b>: cada <code>&lt;li&gt;</code> recebe um número. Aqui, <code>&lt;ol class="carga"&gt;</code> põe as paletes numa fila, numeradas pela ordem de carga.',
  tip:'Escolhe a lista pelo significado: se a ordem importa (passos, rankings, sequências), usa <code>&lt;ol&gt;</code>.',
  hint:'<code>&lt;ol class="carga"&gt;</code>, três <code>&lt;li&gt;</code> (Secretárias, Cadeiras, Monitores) e <code>&lt;/ol&gt;</code>.',
- start:A5+'\n<!-- Ordem de carga: Secretárias, Cadeiras, Monitores -->\n',sol:A6,blocks:['<ol class="carga">','<li>Secretárias</li>','<li>Cadeiras</li>','<li>Monitores</li>','</ol>','<ul class="carga">','</ul>'],
+ start:A5+'\n<!-- Ordem de carga: Secretárias, Cadeiras, Monitores -->\n',sol:A6,blocks:["<___ class=\"carga\">", "<li>___</li>", "</___>", "<ul class=\"carga\">"],
  goals:[['Existe uma lista ordenada <ol class="carga">',r=>has(r,'ol.carga')],['A ordem de carga tem 3 itens',r=>all(r,'ol.carga li').length===3],['A ordem é Secretárias, Cadeiras e Monitores',r=>{const t=all(r,'ol.carga li').map(l=>l.textContent.trim().toLowerCase());return t.length===3&&/^secret/.test(t[0])&&/^cadeira/.test(t[1])&&/^monitor/.test(t[2])}],['A estante continua a ser uma lista <ul>',r=>has(r,'ul.estante')]]},
 tab:{id:'n-tab',m:'HTML',step:'Tabela',t:'O quadro de turnos',diff:3,kind:'Completa o código',
  story:'A chefe de turno quer um quadro no pátio com os horários dos cais. A tabela já está começada: falta o título, falta dizer que os cabeçalhos são de coluna e falta o Cais 2, que está em manutenção o dia todo.',
  learn:'<code>&lt;table&gt;</code> cria uma tabela; <code>&lt;caption&gt;</code> é o título; <code>&lt;thead&gt;</code> e <code>&lt;tbody&gt;</code> separam o cabeçalho dos dados. Cada <code>&lt;tr&gt;</code> é uma linha, <code>&lt;th&gt;</code> uma célula de cabeçalho e <code>&lt;td&gt;</code> uma célula de dados. <code>colspan="2"</code> faz uma célula ocupar duas colunas.',
  tip:'<code>scope="col"</code> nos <code>&lt;th&gt;</code> diz aos leitores de ecrã que aquele cabeçalho é de uma coluna. Usa tabelas para dados, nunca para paginar o site.',
  hint:'Junta <code>&lt;caption&gt;Turnos dos cais&lt;/caption&gt;</code>, <code>scope="col"</code> em cada <code>&lt;th&gt;</code> e a linha <code>&lt;tr&gt;&lt;td&gt;Cais 2&lt;/td&gt;&lt;td colspan="2"&gt;Manutenção&lt;/td&gt;&lt;/tr&gt;</code>.',
- start:A8+TB0,sol:A9,blocks:['<caption>Turnos dos cais</caption>','<th scope="col">Cais</th>','<tr>','<td>Cais 2</td>','<td colspan="2">Manutenção</td>','</tr>'],
+ start:A8+TB0,sol:A9,blocks:["<caption>___</caption>", "<tr>", "</tr>", "<th scope=\"___\">___</th>", "<td>___</td>", "<td colspan=\"___\">___</td>"],
  goals:[['A tabela tem título (<caption>)',r=>all(r,'table caption').some(c=>c.textContent.trim().length>2)],['Os <th> do cabeçalho têm scope="col"',r=>{const t=all(r,'thead th');return t.length>=3&&t.every(h=>h.getAttribute('scope')==='col')}],['Há pelo menos 2 linhas de dados no <tbody>',r=>all(r,'tbody tr').length>=2],['Uma célula ocupa 2 colunas (colspan="2")',r=>has(r,'td[colspan="2"]')]]},
 form:{id:'n-form',m:'HTML',step:'Form',t:'O quiosque da portaria',diff:3,kind:'Completa o código',
  story:'Os motoristas fazem o check-in num quiosque na portaria. Constrói o formulário: matrícula (obrigatória), número de paletes e tipo de carga, com um botão para entrar.',
  learn:'<code>&lt;form&gt;</code> agrupa campos. Cada campo tem um <code>&lt;label for="id"&gt;</code> ligado ao <code>id</code> do campo. <code>&lt;input type="number" min="1" max="33"&gt;</code> só aceita números nesse intervalo, <code>&lt;select&gt;</code> com <code>&lt;option&gt;</code> dá uma lista de escolha e <code>required</code> torna o campo obrigatório. O <code>name</code> é o nome com que o valor é enviado.',
  warn:'<code>required</code> é um atributo booleano: basta escrevê-lo, sem valor. E o <code>for</code> do label tem de ser igual ao <code>id</code> do campo, letra por letra.',
  hint:'Na matrícula junta <code>placeholder="TRK-0000" required</code>. Depois: label + <code>&lt;input id="paletes" type="number" min="1" max="33"&gt;</code>, label + <code>&lt;select id="carga"&gt;</code> com 3 <code>&lt;option&gt;</code> e <code>&lt;button type="submit"&gt;Entrar&lt;/button&gt;</code>.',
- start:A9+FORM0,sol:A10,blocks:['<label for="paletes">Paletes</label>','<input id="paletes" name="paletes" type="number" min="1" max="33">','<label for="carga">Carga</label>','<select id="carga" name="carga">','<option>Carga seca</option>','<option>Frio</option>','<option>Perigosa</option>','</select>','<button type="submit">Entrar</button>'],
+ start:A9+FORM0,sol:A10,blocks:["<input id=\"matricula\" name=\"matricula\" type=\"text\" placeholder=\"___\" ___>", "<label for=\"___\">___</label>", "<input id=\"___\" name=\"___\" type=\"___\" min=\"___\" max=\"___\">", "<select id=\"___\" name=\"___\">", "</select>", "<option>___</option>", "<button type=\"___\">___</button>"],
  goals:[['A matrícula é obrigatória (required)',r=>has(r,'#matricula[required]')],['Há um campo numérico de 1 a 33 para as paletes',r=>has(r,'input[type="number"][min="1"][max="33"]')],['Há um <select> com 3 tipos de carga',r=>all(r,'select option').length>=3],['Cada campo tem um <label for> ligado ao seu id',r=>{const f=all(r,'form input,form select,form textarea').filter(e=>e.type!=='submit');const l=all(r,'label');return f.length>=3&&f.every(x=>x.id&&l.some(q=>q.htmlFor===x.id))}],['O formulário tem um botão do tipo submit',r=>has(r,'form button[type="submit"],form input[type="submit"]')]]},
 sem:{id:'n-sem',m:'HTML',step:'Zonas',t:'As zonas do parque',diff:3,kind:'Modifica o exemplo',
  story:'Tudo o que construíste continua no pátio, mas o mapa do parque foi feito só com <div> e ninguém percebe o que é cada zona. Dá-lhes significado: a portaria em baixo, à esquerda (header), as vias junto à estrada (nav), a zona de cargas com o cais e tudo o que está à volta (main) e a saída (footer). Repara também que uma das placas de direção aponta para uma zona que não existe.',
  learn:'As tags <b>semânticas</b> dizem o que cada parte é: <code>&lt;header&gt;</code> cabeçalho, <code>&lt;nav&gt;</code> navegação, <code>&lt;main&gt;</code> conteúdo principal, <code>&lt;footer&gt;</code> rodapé (há também <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code> e <code>&lt;aside&gt;</code>). Um link <code>&lt;a href="#cargas"&gt;</code> salta para o elemento com <code>id="cargas"</code>: aqui vira uma placa de direção.',
  tip:'Dá ao <code>&lt;nav&gt;</code> um <code>aria-label</code> (por exemplo "Vias do parque"): os leitores de ecrã anunciam-no assim.',
  hint:'Troca <code>&lt;div class="topo"&gt;</code> por <code>&lt;header&gt;</code>, <code>&lt;div class="menu"&gt;</code> por <code>&lt;nav aria-label="Vias do parque"&gt;</code>, <code>&lt;div class="principal"&gt;</code> por <code>&lt;main id="cargas"&gt;</code> e <code>&lt;div class="rodape" id="saida"&gt;</code> por <code>&lt;footer id="saida"&gt;</code>. Troca também as tags de fecho (&lt;/header&gt;, &lt;/nav&gt;, &lt;/main&gt;, &lt;/footer&gt;).',
- start:SEMD,sol:P11,blocks:['<header>','</header>','<nav aria-label="Vias do parque">','</nav>','<main id="cargas">','</main>','<footer id="saida">','</footer>'],
+ start:SEMD,sol:P11,blocks:["<___>Portaria</___>", "<___ aria-label=\"___\">", "<___ id=\"cargas\">", "</___>", "<___ id=\"saida\">Saída de camiões</___>", "<div class=\"menu\">"],
  goals:[['Usas <header>, <nav>, <main> e <footer>',r=>['header','nav','main','footer'].every(t=>has(r,t))],['Já não há <div> a fazer de topo, menu, principal ou rodapé',r=>!has(r,'div.topo,div.menu,div.principal,div.rodape')],['As placas do <nav> levam a zonas que existem',r=>{const a=all(r,'nav a');return a.length>=2&&a.every(x=>{const h=x.getAttribute('href')||'';return h[0]==='#'&&h.length>1&&!!r.querySelector('#'+CSS.escape(h.slice(1)))})}],['O <nav> tem aria-label',r=>has(r,'nav[aria-label]')]]},
 sel:{id:'n-sel',m:'CSS',step:'Seletores',t:'Quem manda na cor?',diff:3,kind:'Qual será o resultado?',
  story:'Quatro paletes, quatro regras de CSS, e ninguém se entende. Primeiro prevê a cor de P1 e P2. Depois corrige a regra da palete urgente (P3), que devia estar vermelha e não está.',
@@ -713,7 +719,7 @@ sel:{id:'n-sel',m:'CSS',step:'Seletores',t:'Quem manda na cor?',diff:3,kind:'Qua
  warn:'O HTML diz <code>class="palete urgente"</code>, por isso o seletor é <code>.urgente</code>, não <code>#urgente</code>. Mas cuidado: um <code>.urgente</code> no topo perde para o <code>.palete</code> que vem depois. Usa <code>.palete.urgente</code>, que é mais específico.',
  hint:'Muda a primeira regra para <code>.palete.urgente { background: crimson; }</code>.',
  quiz:{q:'Antes de mexeres: de que cor ficam as paletes <b>P1</b> e <b>P2</b>?',opts:['P1 azul e P2 laranja','P1 verde e P2 laranja','P1 e P2 verdes','P1 verde e P2 azul'],ok:1,why:'O id <code>#P2</code> é mais específico do que a classe, por isso P2 fica laranja. Entre as duas regras <code>.palete</code> ganha a última: P1 fica verde.'},
- start:SEL('#urgente { background: crimson; }'),sol:SEL('.palete.urgente { background: crimson; }'),blocks:['.palete.urgente { background: crimson; }','.urgente { background: crimson; }','#urgente { background: crimson; }'],
+ start:SEL('#urgente { background: crimson; }'),sol:SEL('.palete.urgente { background: crimson; }'),blocks:["___ { background: crimson; }", ".urgente { background: crimson; }", "#urgente { background: crimson; }"],
  goals:[['A palete urgente (P3) fica vermelha (crimson)',r=>{const u=all(r,'.palete.urgente');return u.length>0&&u.every(e=>bgOf(e)==='rgb(220, 20, 60)')}],['P2 continua laranja (a regra do id mantém-se)',r=>{const b=r.querySelector('#P2');return!!b&&bgOf(b)==='rgb(255, 165, 0)'}],['As outras paletes (P1 e P4) continuam com cor, mas não vermelhas',r=>{const o=all(r,'.zona .palete:not(.urgente):not(#P2)');return o.length>0&&o.every(e=>bgSet(e)&&bgOf(e)!=='rgb(220, 20, 60)')}],['Não usaste style="" no HTML',(r,c)=>noInline(c)]]},
 box:{id:'n-box',m:'CSS',step:'Box model',t:'Quanto mede um cais?',diff:3,kind:'Qual será o resultado?',
  story:'No Lote 3, um terreno vazio ao lado do Centro Tejo, o projetista desenhou 5 cais de 120px com padding e moldura amarela e jura que cabem nos 720px da fachada. Mas saem do pátio! Faz as contas e corrige.',
@@ -721,7 +727,7 @@ box:{id:'n-box',m:'CSS',step:'Box model',t:'Quanto mede um cais?',diff:3,kind:'Q
  tip:'Muitos sites começam com <code>* { box-sizing: border-box; }</code>: assim, o tamanho que escreves é o tamanho que vês.',
  hint:'Troca <code>box-sizing: content-box</code> por <code>box-sizing: border-box</code>.',
  quiz:{q:'Com <code>box-sizing: content-box</code>, qual é a largura total de cada cais?<pre>width: 120px;\npadding: 0 10px;\nborder: 4px solid gold;</pre>',opts:['120px','130px','140px','148px'],ok:3,why:'120 de conteúdo + 10 + 10 de padding + 4 + 4 de border = <b>148px</b>. Cinco cais e quatro espaços de 10px dão 780px, mais do que os 720px da fachada.'},
- start:BOX('content-box'),sol:BOX('border-box'),blocks:['box-sizing: border-box;','box-sizing: content-box;','padding: 0 10px;','border: 4px solid gold;'],
+ start:BOX('content-box'),sol:BOX('border-box'),blocks:[".cais { width: 120px; padding: 0 10px; border: 4px solid gold; box-sizing: ___; }"],
  goals:[['Os 5 cais cabem na fachada (720px)',(r,c,it)=>cais(it).length>=5&&cais(it).every(d=>d.x+d.w<=LOT.w+1)],['Cada cais mede 120px no total, já com a moldura',(r,c,it)=>cais(it).length>=5&&cais(it).every(d=>Math.abs(d.w-120)<1.5)],['Os cais continuam encostados à parede',(r,c,it)=>cais(it).length>=5&&cais(it).every(d=>d.y<6)]]},
 wrap:{id:'n-wrap',m:'CSS',step:'Wrap',t:'O parque de espera',diff:4,kind:'Corrige o código',
  story:'Saímos por um momento para o parque de espera, um lote à parte junto à estrada. Chegaram 10 camiões ao mesmo tempo e a fila sai do lote. Faz a fila quebrar em várias linhas. E arruma os 3 empilhadores numa coluna encostada à direita, junto às tomadas.',
@@ -730,7 +736,7 @@ wrap:{id:'n-wrap',m:'CSS',step:'Wrap',t:'O parque de espera',diff:4,kind:'Corrig
  hint:'<code>.espera { display: flex; flex-wrap: wrap; gap: 20px; }</code> e <code>.posto { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-top: 20px; }</code>',
  start:WRAPH+sty('.espera { display: flex; gap: 20px; }','.espera .camiao { flex: none; margin: 0; }','.posto { display: flex; gap: 12px; margin-top: 20px; }'),
  sol:WRAPH+sty('.espera { display: flex; flex-wrap: wrap; gap: 20px; }','.espera .camiao { flex: none; margin: 0; }','.posto { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-top: 20px; }'),
- blocks:['flex-wrap: wrap;','flex-direction: column;','align-items: flex-end;','justify-content: flex-end;'],
+ blocks:[".espera { display: flex; ___: ___; gap: 20px; }", ".posto { display: flex; ___: ___; ___: ___; gap: 12px; margin-top: 20px; }"],
  goals:[['Os 10 camiões cabem no pátio (flex-wrap)',(r,c,it)=>{const t=it.filter(i=>i.type==='camiao');return t.length>=10&&t.every(i=>i.x+i.w<=LOT.w+1)}],['Os camiões ficam em 2 filas ou mais',(r,c,it)=>new Set(it.filter(i=>i.type==='camiao').map(i=>Math.round(i.y))).size>=2],['Os empilhadores ficam em coluna (flex-direction)',(r,c,it)=>{const f=it.filter(i=>i.type==='empilhador');return f.length>=3&&new Set(f.map(i=>Math.round(i.x))).size===1&&new Set(f.map(i=>Math.round(i.y))).size>=3}],['A coluna fica encostada à direita (align-items)',(r,c,it)=>{const f=it.filter(i=>i.type==='empilhador');return f.length>=3&&f.every(i=>i.x+i.w>=LOT.w-4)}]]},
 resp:{id:'n-resp',m:'CSS',step:'Responsivo',t:'O pátio no telemóvel',diff:4,kind:'Corrige o código',resp:true,ui:true,
  story:'No Lote 4 vão nascer três armazéns novos, e os operadores acompanham a obra no telemóvel. Com 3 colunas fixas, num ecrã de 360px os lotes ficam esmagados. Usa mobile first: 1 coluna por defeito e 3 colunas a partir de 600px. Usa os botões 📱 e 💻 para mudar a largura do ecrã.',
@@ -739,7 +745,7 @@ resp:{id:'n-resp',m:'CSS',step:'Responsivo',t:'O pátio no telemóvel',diff:4,ki
  hint:'Em <code>.lotes</code> põe <code>grid-template-columns: 1fr;</code> e acrescenta no fim: <code>@media (min-width: 600px) { .lotes { grid-template-columns: repeat(3, 1fr); } }</code>',
  start:RESPH+sty('.lotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }',RA),
  sol:RESPH+sty('.lotes { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 40px; }',RA,'@media (min-width: 600px) {','  .lotes { grid-template-columns: repeat(3, 1fr); }','}'),
- blocks:['grid-template-columns: 1fr;','@media (min-width: 600px) {','.lotes { grid-template-columns: repeat(3, 1fr); }','}','@media (max-width: 600px) {'],
+ blocks:[".lotes { display: grid; grid-template-columns: ___; gap: 20px; margin-top: 40px; }", "@media (___: 600px) {", ".lotes { grid-template-columns: ___; }", "}"],
  goals:[['No telemóvel (360px), um lote por linha',()=>atW(360,it=>{const a=it.filter(i=>i.type==='armazem');return a.length>=3&&new Set(a.map(i=>Math.round(i.x))).size===1&&new Set(a.map(i=>Math.round(i.y))).size>=3})],['No computador (720px), os 3 lotes lado a lado',()=>atW(720,it=>{const a=it.filter(i=>i.type==='armazem');return a.length>=3&&new Set(a.map(i=>Math.round(i.x))).size>=3&&new Set(a.map(i=>Math.round(i.y))).size===1})],['Mobile first: usas @media (min-width: …)',(r,c)=>/@media[^{]*min-width/i.test(c)]]},
 contas:{id:'n-contas',m:'JS',step:'Operadores',t:'As contas do stock',diff:3,js:true,kind:'Corrige o código',
  story:'A placa devia mostrar quantas cadeiras e monitores há na estante (40 + 12), mas mostra "Stock: 4012". Prevê porquê e corrige o código.',
@@ -749,7 +755,7 @@ contas:{id:'n-contas',m:'JS',step:'Operadores',t:'As contas do stock',diff:3,js:
  quiz:{q:'O que aparece na consola?<pre>const a = "40";\nconst b = 12;\nconsole.log(a + b);</pre>',opts:['52','4012','40 12','Dá erro'],ok:1,why:'Quando um dos lados do <code>+</code> é texto, o <code>+</code> junta (concatena) em vez de somar: "40" + 12 dá "4012".'},
  start:JB()+scr(CONT+"  let total = cadeiras + monitores;\n  console.log('Total:', total);\n  document.querySelector('h1').textContent = 'Stock: ' + total;\n"),
  sol:JB()+scr(CONT+"  let total = Number(cadeiras) + Number(monitores);\n  console.log('Total:', total);\n  document.querySelector('h1').textContent = 'Stock: ' + total;\n"),
- blocks:['<script>','let total = Number(cadeiras) + Number(monitores);','let total = cadeiras + monitores;',"console.log('Total:', total);","document.querySelector('h1').textContent = 'Stock: ' + total;",SC],
+ blocks:["let total = ___(cadeiras) + ___(monitores);", "console.log('Total:', ___);"],
  goals:[['A placa mostra "Stock: 52" (e não 4012)',(r,c,it,x)=>x.ran&&all(r,'h1').some(h=>/\b52\b/.test(h.textContent)&&!/4012/.test(h.textContent))],['Convertes o texto em número (Number ou parseInt)',(r,c)=>/Number\s*\(|parseInt\s*\(|parseFloat\s*\(/.test(js_(c))]]},
 vagas:{id:'n-vagas',m:'JS',step:'Decidir',t:'Há vagas no parque?',diff:4,js:true,kind:'Completa o código',expose:['calcularVagas'],
  story:'O parque tem 6 lugares. Escreve uma função que calcula as vagas livres e, conforme o resultado, põe na placa "Vagas: N" ou "Lotado".',
@@ -757,7 +763,7 @@ vagas:{id:'n-vagas',m:'JS',step:'Decidir',t:'Há vagas no parque?',diff:4,js:tru
  warn:'<code>=</code> guarda um valor; <code>===</code> compara. <code>if (vagas = 0)</code> não compara nada: põe 0 em vagas!',
  hint:'Cria a função com <code>return lotacao - ocupados;</code>, depois <code>const vagas = calcularVagas(lotacao, ocupados);</code> e um <code>if (vagas &gt; 0) { … } else { … }</code> que muda o <code>textContent</code> da placa.',
  start:JB()+scr(VAG+"  // 1. Cria a função calcularVagas(lotacao, ocupados) que devolve (return) as vagas livres\n  // 2. Guarda o resultado numa constante vagas\n  // 3. Se houver vagas, a placa diz \"Vagas: N\"; senão, diz \"Lotado\"\n\n"),sol:JB()+scr(VAG+VAG1),
- blocks:['<script>','function calcularVagas(lotacao, ocupados) {','return lotacao - ocupados;','}','const vagas = calcularVagas(lotacao, ocupados);',"const placa = document.querySelector('h1');",'if (vagas > 0) {',"placa.textContent = 'Vagas: ' + vagas;",'} else {',"placa.textContent = 'Lotado';",'}',SC],
+ blocks:["function ___(lotacao, ocupados) {", "return ___;", "}", "const vagas = calcularVagas(___, ___);", "const placa = document.querySelector('h1');", "if (___) {", "placa.textContent = 'Vagas: ' + ___;", "} else {", "placa.textContent = '___';", "if (vagas = 0) {"],
  goals:[['Existe a função calcularVagas, com return',(r,c,it,x)=>/return/.test(js_(c))&&typeof x.fn.calcularVagas==='function'],['A função faz bem as contas (6 lugares e 6 ocupados dá 0)',(r,c,it,x)=>{const f=x.fn.calcularVagas;try{return typeof f==='function'&&f(6,6)===0&&f(10,4)===6}catch(e){return false}}],['Usas if e else',(r,c)=>/\bif\s*\(/.test(js_(c))&&/\belse\b/.test(js_(c))],['A placa mostra "Vagas: 3"',(r,c,it,x)=>x.ran&&all(r,'h1').some(h=>/Vagas:\s*3\b/.test(h.textContent))]]},
 getid:{id:'n-getid',m:'DOM',step:'getElementById',t:'O painel não responde',diff:3,js:true,kind:'Encontra o erro',
  story:'O código que devia escrever "Portão aberto" na placa dá erro. Há dois erros clássicos escondidos em duas linhas. Executa, lê a consola e corrige-os.',
@@ -765,7 +771,7 @@ getid:{id:'n-getid',m:'DOM',step:'getElementById',t:'O painel não responde',dif
  warn:'O JavaScript distingue maiúsculas: <code>textcontent</code> não é o mesmo que <code>textContent</code>. Com o nome errado não dá erro, simplesmente não acontece nada.',
  hint:'<code>getElementById(\'estado\')</code> (sem #) e <code>estado.textContent</code> (com C maiúsculo).',
  start:GBE()+scr("  const estado = document.getElementById('#estado');\n  estado.textcontent = 'Portão aberto';\n"),sol:GBE()+scr("  const estado = document.getElementById('estado');\n  estado.textContent = 'Portão aberto';\n"),
- blocks:['<script>',"const estado = document.getElementById('estado');","estado.textContent = 'Portão aberto';","const estado = document.querySelector('#estado');",SC],
+ blocks:["const estado = document.getElementById('___');", "estado.___ = 'Portão aberto';", "const estado = document.getElementById('#estado');"],
  goals:[['getElementById recebe o id sem #',(r,c)=>/getElementById\(\s*['"`][^#'"`]/.test(js_(c))&&!/getElementById\(\s*['"`]#/.test(js_(c))||(/querySelector\(\s*['"`]#estado/.test(js_(c))&&!/getElementById/.test(js_(c)))],['textContent está bem escrito',(r,c)=>/\.textContent\b/.test(js_(c))&&!/\.textcontent\b/.test(js_(c))],['A placa diz "Portão aberto"',(r,c,it,x)=>x.ran&&all(r,'h1').some(h=>/port[aã]o aberto/i.test(h.textContent))],['A consola não mostra erros',(r,c,it,x)=>x.ran&&!x.err]]},
 click:{id:'n-click',m:'DOM',step:'Clique',t:'O botão do portão',diff:4,js:true,ui:true,kind:'Completa o código',snap:r=>!!r.querySelector('#livre .camiao'),act:[['press','#abrir']],
  story:'Instalaram um botão para abrir o portão ao TRK-2190. A função já está escrita, mas não está ligada ao botão. Liga-a ao clique, carrega em Executar e depois carrega no botão "Abrir portão" do painel da página.',
@@ -774,7 +780,7 @@ click:{id:'n-click',m:'DOM',step:'Clique',t:'O botão do portão',diff:4,js:true
  tip:'Na sebenta viste também <code>onclick="..."</code> no HTML. Funciona, mas o <code>addEventListener</code> separa o HTML do JavaScript e é a forma recomendada.',
  hint:'<code>botao.addEventListener(\'click\', abrirPortao);</code>',
  start:JB()+'\n<button id="abrir">Abrir portão</button>'+scr(ABR+"  // Liga a função ao clique do botão (sem parênteses!)\n\n"),sol:JB()+'\n<button id="abrir">Abrir portão</button>'+scr(ABR+"  botao.addEventListener('click', abrirPortao);\n"),
- blocks:['<script>',"botao.addEventListener('click', abrirPortao);","botao.addEventListener('click', abrirPortao());",SC],
+ blocks:["botao.addEventListener('___', ___);", "botao.addEventListener('click', abrirPortao());"],
  goals:[['Ligas a função ao clique com addEventListener',(r,c)=>/addEventListener\(\s*['"`]click/.test(js_(c))],['Antes do clique, o cais livre continua vazio',(r,c,it,x)=>x.ran&&x.snaps.length>0&&x.snaps[0]===false],['Depois de carregares no botão, o TRK-2190 entra no cais livre',(r,c,it,x)=>x.ran&&x.clicks>0&&/2190/.test(txtOf(r,'#livre'))]]},
 toggle:{id:'n-toggle',m:'DOM',step:'Toggle',t:'As luzes dos cais',diff:4,js:true,ui:true,kind:'Completa o código',snap:r=>{const d=r.querySelector('.docas');return!!d&&d.classList.contains('realce')},act:[['press','#luzes'],['press','#luzes']],
  story:'De noite, os motoristas precisam de ver os cais. O botão "Luzes dos cais" tem de acender as luzes e, no clique seguinte, apagá-las. Completa a função e experimenta no painel da página.',
@@ -783,7 +789,7 @@ toggle:{id:'n-toggle',m:'DOM',step:'Toggle',t:'As luzes dos cais',diff:4,js:true
  hint:'Dentro da função: <code>docas.classList.toggle(\'realce\');</code>',
  start:JB('.docas.realce .cais { background: gold; }')+'\n<button id="luzes">Luzes dos cais</button>'+scr(LUZ0+"    // Liga e desliga a classe \"realce\" nas docas\n\n  });\n"),
  sol:JB('.docas.realce .cais { background: gold; }')+'\n<button id="luzes">Luzes dos cais</button>'+scr(LUZ0+"    docas.classList.toggle('realce');\n    console.log('Luzes:', docas.classList.contains('realce'));\n  });\n"),
- blocks:['<script>',"docas.classList.toggle('realce');","docas.classList.add('realce');","console.log('Luzes:', docas.classList.contains('realce'));",SC],
+ blocks:["docas.classList.___('realce');", "console.log('Luzes:', docas.classList.contains('___'));", "docas.classList.add('realce');"],
  goals:[['Usas classList.toggle',(r,c)=>/classList\.toggle\s*\(/.test(js_(c))],['O 1.º clique acende as luzes dos cais',(r,c,it,x)=>x.ran&&x.clicks>0&&x.snaps.slice(1).includes(true)],['O clique seguinte apaga-as outra vez',(r,c,it,x)=>{const s=x.snaps,i=s.indexOf(true,1);return x.ran&&i>0&&s.slice(i+1).includes(false)}]]},
 submit:{id:'n-submit',m:'DOM',step:'Submit',t:'Check-in na portaria',diff:5,js:true,ui:true,kind:'Completa o código',
  snap:r=>({v:(r.querySelector('#matricula')||{}).value||'',n:r.querySelectorAll('#livre .camiao').length,m:txtOf(r,'#msg')}),
@@ -794,7 +800,7 @@ submit:{id:'n-submit',m:'DOM',step:'Submit',t:'Check-in na portaria',diff:5,js:t
  tip:'<code>role="status"</code> na mensagem faz os leitores de ecrã anunciarem a mudança de texto.',
  hint:'Dentro do submit: <code>e.preventDefault();</code>, lê a matrícula com <code>.value.trim()</code>, se for <code>\'\'</code> escreve "Indica a matrícula" em <code>msg</code> e faz <code>return</code>; senão cria o camião em <code>#livre</code>.',
  start:FB()+scr(SUB0+"    // 1. Impede o envio normal (a página recarregava!)\n    // 2. Lê a matrícula com .value.trim()\n    // 3. Se estiver vazia, pede-a na mensagem e sai (return)\n    // 4. Senão, cria o camião no cais livre e dá as boas-vindas\n\n  });\n"),sol:FB()+scr(SUB0+SUB1+"  });\n"),
- blocks:['<script>','e.preventDefault();',"const matricula = document.getElementById('matricula').value.trim();","if (matricula === '') {","msg.textContent = 'Indica a matrícula';",'return;','}',"const c = document.createElement('div');","c.className = 'camiao';",'c.textContent = matricula;',"document.getElementById('livre').appendChild(c);","msg.textContent = 'Bem-vindo, ' + matricula + '!';",SC],
+ blocks:["e.___();", "const matricula = document.getElementById('matricula').value.___();", "if (matricula === ___) {", "msg.textContent = '___';", "return;", "}", "const c = document.createElement('div');", "c.className = '___';", "c.textContent = ___;", "document.getElementById('___').appendChild(c);", "msg.textContent = 'Bem-vindo, ' + matricula + '! Segue para o cais livre.';", "const matricula = document.getElementById('matricula').value;"],
  goals:[['O submit usa e.preventDefault()',(r,c,it,x)=>x.ran&&x.submits>0&&x.prevented&&/preventDefault/.test(js_(c))],['Usas .value.trim()',(r,c)=>/\.value\.trim\(\)/.test(js_(c))],['Com TRK-5005, o camião entra no cais livre',(r,c,it,x)=>x.ran&&x.submits>0&&/5005/.test(txtOf(r,'#livre'))],['Só com espaços, nenhum camião entra e a placa pede a matrícula',(r,c,it,x)=>{const s=x.snaps;return x.ran&&s.some((q,i)=>i>0&&q&&q.v.length>0&&!q.v.trim()&&s[i-1]&&q.n===s[i-1].n&&/matr/i.test(q.m))}]]}
 };
 const O=i=>L0[i-1];
@@ -1664,8 +1670,8 @@ let tmr=0,htmr=0;
 function setCode(v,fromBlocks){
  if(isLocked()){ta.value=st.code[st.lv];paintEditor();if(fromBlocks){lines=toLines(st.code[st.lv]);drawWS()}lockMsg();return}
  st.code[st.lv]=v;ran=false;if(fromBlocks)ta.value=v;paintEditor();
- clearTimeout(tmr);tmr=setTimeout(()=>update(false),200);
- clearTimeout(htmr);htmr=setTimeout(()=>{const h=hist[st.lv];if(h.a[h.i]!==v){h.a=h.a.slice(0,h.i+1);h.a.push(v);h.i++}save()},600);
+ const lv=st.lv;clearTimeout(tmr);tmr=setTimeout(()=>{if(st.lv===lv)update(false)},200);
+ clearTimeout(htmr);htmr=setTimeout(()=>{const h=hist[lv];if(h.a[h.i]!==v){h.a=h.a.slice(0,h.i+1);h.a.push(v);h.i++}save()},600);
 }
 $('#undoB').onclick=()=>{const h=hist[st.lv];if(h.i>0){h.i--;loadCode(h.a[h.i])}};
 $('#redoB').onclick=()=>{const h=hist[st.lv];if(h.i<h.a.length-1){h.i++;loadCode(h.a[h.i])}};
@@ -1674,18 +1680,36 @@ function loadCode(v){if(isLocked()){lockMsg();return}st.code[st.lv]=v;ta.value=v
 const pal=$('#pal'),ws=$('#ws');
 const toLines=c=>c.split('\n').map(s=>s.trim()).filter(Boolean);
 function indent(ls){let d=0;return ls.map(l=>{if(/^<\//.test(l)||/^[}\])]/.test(l))d=Math.max(0,d-1);const o='  '.repeat(d)+l;if((/^<([a-z][\w-]*)\b[^>]*>$/i.test(l)&&!/<\//.test(l)&&!/^<(br|img|hr|input)\b/i.test(l))||/[{[(]\s*$/.test(l))d++;return o})}
-function drawPal(){pal.innerHTML='<small>Arrasta um bloco para o código, ou toca nele para o juntar no fim.</small>'+L[st.lv].blocks.map(b=>`<button class="blk" draggable="true" data-code="${esc(b)}">${highlight(b)}</button>`).join('')}
-function drawWS(){ws.innerHTML=lines.length?indent(lines).map((l,i)=>`<div class="ln" draggable="true" data-i="${i}"><code>${highlight(l)}</code><button class="x" data-i="${i}" aria-label="Remover linha">×</button></div>`).join(''):'<p class="empty">Arrasta blocos para aqui</p>'}
+/* blocos com lacunas: ___ é um espaço que o aluno escreve */
+const GAP='___';
+const gapRe=t=>new RegExp('^'+t.split(GAP).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$');
+function palOrder(i){const b=L[i].blocks,h=x=>{let v=2166136261^(i+1)*97;for(const c of x){v^=c.charCodeAt(0);v=Math.imul(v,16777619)>>>0}return v};
+ let o=b.map((x,k)=>k).sort((p,q)=>h(b[p]+'#'+p)-h(b[q]+'#'+q));if(o.length>1&&o.every((x,k)=>x===k))o.push(o.shift());return o}
+const gapView=t=>t.split(GAP).map(highlight).join('<span class="gapv" aria-label="espaço para escrever"></span>');
+function drawPal(){const b=L[st.lv].blocks;pal.innerHTML='<small>Arrasta um bloco para o código, ou toca nele para o juntar no fim. Os espaços <span class="gapv"></span> escreves tu.</small>'+palOrder(st.lv).map(k=>`<button class="blk" draggable="true" data-code="${esc(b[k])}">${gapView(b[k])}</button>`).join('')}
+let startSet=new Set();
+function gapTpl(l){const b=L[st.lv].blocks;if(b.includes(l)&&!l.includes(GAP))return -1;if(!l.includes(GAP)&&startSet.has(l))return -1;let best=-1,bl=-1;
+ b.forEach((t,k)=>{if(!t.includes(GAP))return;if(gapRe(t).test(l)){const n=t.split(GAP).join('').length;if(n>bl){bl=n;best=k}}});return best}
+function lnHTML(l,i){const k=gapTpl(l);if(k<0)return highlight(l);const t=L[st.lv].blocks[k],ps=t.split(GAP),m=l.match(gapRe(t)),dis=isLocked()?' disabled':'';
+ let h='';ps.forEach((p,j)=>{h+=highlight(p);if(j<ps.length-1){const v=m[j+1]===GAP?'':m[j+1];h+=`<input class="gap" data-i="${i}" data-k="${k}" value="${esc(v)}" size="${Math.max(3,v.length+1)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Escreve aqui" placeholder=" "${dis}>`}});return h}
+function drawWS(){startSet=new Set(toLines(L[st.lv].start));ws.innerHTML=lines.length?indent(lines).map((l,i)=>`<div class="ln" draggable="true" data-i="${i}"><code>${l.match(/^ */)[0]}${lnHTML(lines[i],i)}</code><button class="x" data-i="${i}" aria-label="Remover linha">×</button></div>`).join(''):'<p class="empty">Arrasta blocos para aqui</p>'}
+function focusGap(i){const g=ws.querySelector(`.ln[data-i="${i}"] input.gap`);if(g){g.focus();g.select()}}
+ws.addEventListener('input',e=>{const g=e.target.closest('input.gap');if(!g)return;if(isLocked()){drawWS();lockMsg();return}
+ const i=+g.dataset.i,ps=L[st.lv].blocks[+g.dataset.k].split(GAP),ins=[...ws.querySelectorAll(`input.gap[data-i="${i}"]`)];
+ let v=ps[0];ins.forEach((x,j)=>{v+=(x.value.trim()?x.value.trim():GAP)+ps[j+1]});lines[i]=v;g.size=Math.max(3,g.value.length+1);setCode(indent(lines).join('\n')+'\n',true)});
+ws.addEventListener('change',e=>{if(!e.target.closest('input.gap'))return;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input.gap')&&ws.contains(a)))drawWS()},0)});
+ws.addEventListener('keydown',e=>{const g=e.target.closest('input.gap');if(!g||e.key!=='Enter')return;e.preventDefault();const all=[...ws.querySelectorAll('input.gap')],n=all[all.indexOf(g)+1];if(n&&n.dataset.i===g.dataset.i)n.focus();else g.blur()});
+ws.addEventListener('mousedown',e=>{const ln=e.target.closest('.ln');if(ln)ln.draggable=!e.target.closest('input.gap')});
 const commitLines=()=>{if(isLocked()){lines=toLines(st.code[st.lv]);drawWS();lockMsg();return}drawWS();setCode(indent(lines).join('\n')+'\n',true)};
 let drag=null;
 const idxAt=y=>{const ls=[...ws.querySelectorAll('.ln')];for(let i=0;i<ls.length;i++){const r=ls[i].getBoundingClientRect();if(y<r.top+r.height/2)return i}return ls.length};
 const clearMark=()=>{ws.querySelectorAll('.mark').forEach(e=>e.classList.remove('mark'));ws.classList.remove('mark-end')};
 pal.addEventListener('dragstart',e=>{const b=e.target.closest('.blk');if(!b)return;drag={src:'pal',code:b.dataset.code};e.dataTransfer.setData('text/plain',b.dataset.code);e.dataTransfer.effectAllowed='copyMove'});
-pal.addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;lines.push(b.dataset.code);commitLines()});
+pal.addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;lines.push(b.dataset.code);commitLines();if(b.dataset.code.includes(GAP))focusGap(lines.length-1)});
 ws.addEventListener('dragstart',e=>{const l=e.target.closest('.ln');if(!l)return;drag={src:'ws',i:+l.dataset.i};e.dataTransfer.setData('text/plain','linha')});
 ws.addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();clearMark();const i=idxAt(e.clientY),ls=ws.querySelectorAll('.ln');if(ls[i])ls[i].classList.add('mark');else ws.classList.add('mark-end')});
 ws.addEventListener('dragleave',e=>{if(!ws.contains(e.relatedTarget))clearMark()});
-ws.addEventListener('drop',e=>{e.preventDefault();clearMark();if(!drag)return;const at=idxAt(e.clientY);if(drag.src==='pal')lines.splice(at,0,drag.code);else{const[m]=lines.splice(drag.i,1);lines.splice(at>drag.i?at-1:at,0,m)}drag=null;commitLines()});
+ws.addEventListener('drop',e=>{e.preventDefault();clearMark();if(!drag)return;const at=idxAt(e.clientY);let fi=-1;if(drag.src==='pal'){lines.splice(at,0,drag.code);if(drag.code.includes(GAP))fi=at}else{const[m]=lines.splice(drag.i,1);lines.splice(at>drag.i?at-1:at,0,m)}drag=null;commitLines();if(fi>=0)focusGap(fi)});
 ws.addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;lines.splice(+x.dataset.i,1);commitLines()});
 pal.addEventListener('dragover',e=>{if(drag&&drag.src==='ws')e.preventDefault()});
 pal.addEventListener('drop',e=>{e.preventDefault();if(drag&&drag.src==='ws'){lines.splice(drag.i,1);commitLines()}drag=null});
@@ -1712,7 +1736,7 @@ function applyLock(){const lk=isLocked();ta.readOnly=lk;$('#codeMode').classList
 function startSummary(l){const f=parseH(l.start),out=[];
  for(const[q,a,b]of HAS){const n=f.querySelectorAll(q).length;if(n)out.push(n+' '+(n>1?b:a))}
  return out}
-function go(i){if(!unlocked(i))return;if(typeof disarm==='function')disarm();
+function go(i){if(!unlocked(i))return;if(typeof disarm==='function')disarm();clearTimeout(tmr);
  st.lv=i;const l=L[i];save();ran=false;prevK=new Set();
  $('#lvlTag').textContent=`Nível ${i+1} de ${L.length}`;
  $('#mTitle').textContent=l.t;$('#mStory').textContent=l.story;
@@ -1728,7 +1752,7 @@ function go(i){if(!unlocked(i))return;if(typeof disarm==='function')disarm();
  update(false,true);$('#cbody').scrollTop=0;applyLock();
  const ss=startSummary(l);$('#mStart').hidden=!ss.length||isLocked();$('#mStart').innerHTML=ss.length?'<b>Ponto de partida no pátio</b> (é isto que o botão Repor repõe): '+esc(ss.join(', '))+'.':'';
 }
-function execute(){if(L[st.lv].js){ran=true;update(true)}else{update(false);fit(lastMaxY)}}
+function execute(){clearTimeout(tmr);if(L[st.lv].js){ran=true;update(true)}else{update(false);fit(lastMaxY)}}
 $('#runB').onclick=execute;
 let armed='';
 const ARMB={h:'#hintB',p:'#solP',s:'#solF'},ARML={h:'Confirmar dica <small>−25%</small>',p:'Confirmar: ver parte da solução <b>−50%</b>',s:'Confirmar: ver a solução completa <b>−80%</b>'};
@@ -1975,7 +1999,7 @@ function start(){
  requestAnimationFrame(loop);
  const ro=new ResizeObserver(()=>{sizeCam();fit(lastMaxY)});ro.observe(cv);
  window.__view={cam,ctr,anim};
- window.__dc={grade,totPts,unlocked,isLocked,items:()=>lastItems.map(i=>i.type+(i.e.id?'#'+i.e.id:'')+(['camiao','cais','palete'].includes(i.type)?'['+(i.e.childNodes[0]&&i.e.childNodes[0].nodeType===3?i.e.childNodes[0].textContent.trim():'')+']':'')),reportPDF,useHelp,keys:()=>({KS:Object.keys(KS),CONTS:Object.keys(CONTS)}),issue:c=>extraIssue(L[st.lv],c),domTex,L,go,loadCode,execute,refresh,answer,press,fill:fillIn,vp:w=>{vpW=w;update(false,true)},st:()=>st,ctx:()=>ctx,goals:()=>[...document.querySelectorAll('#goals li')].map(li=>li.className==='ok'?1:0)};
+ window.__dc={GAP,gapRe,palOrder,grade,totPts,unlocked,isLocked,items:()=>lastItems.map(i=>i.type+(i.e.id?'#'+i.e.id:'')+(['camiao','cais','palete'].includes(i.type)?'['+(i.e.childNodes[0]&&i.e.childNodes[0].nodeType===3?i.e.childNodes[0].textContent.trim():'')+']':'')),reportPDF,useHelp,keys:()=>({KS:Object.keys(KS),CONTS:Object.keys(CONTS)}),issue:c=>extraIssue(L[st.lv],c),domTex,L,go,loadCode,execute,refresh,answer,press,fill:fillIn,vp:w=>{vpW=w;update(false,true)},st:()=>st,ctx:()=>ctx,goals:()=>[...document.querySelectorAll('#goals li')].map(li=>li.className==='ok'?1:0)};
 }
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(start);
 }
