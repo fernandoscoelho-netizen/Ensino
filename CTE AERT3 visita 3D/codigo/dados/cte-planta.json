@@ -1726,44 +1726,6 @@
    }
   },
   {
-   "id": "m026",
-   "tipo": "carro",
-   "codigo": "CALLERO DUPLO GRATNELLS SSET13",
-   "descricao": "Carro duplo de tabuleiros (Gratnells SSET13)",
-   "espaco": "sala_e6",
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF",
-   "r": [
-    1.813,
-    6.797,
-    2.507,
-    7.221
-   ],
-   "altura": {
-    "v": 0.9,
-    "origem": "estimado"
-   }
-  },
-  {
-   "id": "m027",
-   "tipo": "carro",
-   "codigo": "CALLERO DUPLO GRATNELLS SSET13",
-   "descricao": "Carro duplo de tabuleiros (Gratnells SSET13)",
-   "espaco": "sala_e6",
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF",
-   "r": [
-    3.421,
-    0.727,
-    4.107,
-    1.15
-   ],
-   "altura": {
-    "v": 0.9,
-    "origem": "estimado"
-   }
-  },
-  {
    "id": "m028",
    "tipo": "carro",
    "codigo": "CALLERO DUPLO GRATNELLS SSET13",
@@ -1909,25 +1871,6 @@
     13.859,
     22.031,
     14.494
-   ],
-   "altura": {
-    "v": 1.0,
-    "origem": "estimado"
-   }
-  },
-  {
-   "id": "m036",
-   "tipo": "carregador",
-   "codigo": "E32CPLUS",
-   "descricao": "Carro de carregamento EU Aver E32C (32 dispositivos)",
-   "espaco": "sala_e6",
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF",
-   "r": [
-    1.067,
-    6.594,
-    1.711,
-    7.221
    ],
    "altura": {
     "v": 1.0,
@@ -2594,38 +2537,6 @@
    }
   },
   {
-   "id": "m070",
-   "tipo": "bancada_rodada",
-   "codigo": "GAC100",
-   "descricao": "Bancada Actiflex 1500×900×780 mm",
-   "espaco": "sala_e6",
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF",
-   "quad": [
-    [
-     2.473,
-     6.442
-    ],
-    [
-     1.719,
-     5.951
-    ],
-    [
-     2.541,
-     4.698
-    ],
-    [
-     3.294,
-     5.189
-    ]
-   ],
-   "altura": {
-    "v": 0.78,
-    "origem": "cota",
-    "fonte": "legenda (LxPxA)"
-   }
-  },
-  {
    "id": "m072",
    "tipo": "mesa",
    "codigo": "N3L T50 030",
@@ -3236,44 +3147,6 @@
    }
   },
   {
-   "id": "m097",
-   "tipo": "rover",
-   "codigo": "RSET 01 Rover",
-   "descricao": "Rover com 3 tabuleiros F25",
-   "espaco": "sala_e6",
-   "r": [
-    3.743,
-    2.886,
-    4.31,
-    3.648
-   ],
-   "origem": "observado",
-   "fonte": "cor da legenda; contorno dos traços medido no PDF",
-   "altura": {
-    "v": 0.9,
-    "origem": "estimado"
-   }
-  },
-  {
-   "id": "m098",
-   "tipo": "rover",
-   "codigo": "RSET 01 Rover",
-   "descricao": "Rover com 3 tabuleiros F25",
-   "espaco": "sala_e6",
-   "r": [
-    5.208,
-    2.886,
-    5.775,
-    3.648
-   ],
-   "origem": "observado",
-   "fonte": "cor da legenda; contorno dos traços medido no PDF",
-   "altura": {
-    "v": 0.9,
-    "origem": "estimado"
-   }
-  },
-  {
    "id": "m099",
    "tipo": "rover",
    "codigo": "RSET 01 Rover",
@@ -3559,28 +3432,56 @@
    "fonte": "cor da legenda; posição medida no PDF"
   },
   {
+   "id": "m117",
+   "tipo": "armario_curvo",
+   "codigo": "AAC115",
+   "descricao": "Armário curvo Actiflex Wave",
+   "espaco": "sala_e6",
+   "arco": {
+    "c": [
+     4.226,
+     5.52
+    ],
+    "raioExt": 1.27,
+    "raioInt": 0.72,
+    "angulo": 115
+   },
+   "r": [
+    2.981,
+    4.249,
+    5.47,
+    5.917
+   ],
+   "altura": {
+    "v": 0.8,
+    "origem": "estimado"
+   },
+   "origem": "interpretado",
+   "fonte": "cor da legenda; arco ajustado ao contorno (forma aproximada)"
+  },
+  {
    "id": "m115",
    "tipo": "mesa_diamond",
    "codigo": "MESA DIAMOND",
    "descricao": "Mesa Diamond (conjunto hexagonal)",
    "espaco": "sala_e6",
    "c": [
-    2.215,
-    1.865
+    2.2,
+    2.2
    ],
    "raio": 0.918,
    "r": [
-    1.296,
-    1.006,
-    3.133,
-    2.725
+    1.282,
+    1.282,
+    3.118,
+    3.118
    ],
    "altura": {
     "v": 0.75,
     "origem": "estimado"
    },
    "origem": "observado",
-   "fonte": "cor da legenda; forma simplificada a hexágono"
+   "fonte": "cor da legenda; forma simplificada a hexágono; reposicionada para libertar passagem"
   },
   {
    "id": "m116",
@@ -3589,22 +3490,22 @@
    "descricao": "Mesa Diamond (conjunto hexagonal)",
    "espaco": "sala_e6",
    "c": [
-    2.215,
-    3.631
+    4.7,
+    2.85
    ],
    "raio": 0.918,
    "r": [
-    1.296,
-    2.776,
-    3.133,
-    4.486
+    3.782,
+    1.932,
+    5.618,
+    3.768
    ],
    "altura": {
     "v": 0.75,
     "origem": "estimado"
    },
    "origem": "observado",
-   "fonte": "cor da legenda; forma simplificada a hexágono"
+   "fonte": "cor da legenda; forma simplificada a hexágono; reposicionada para libertar passagem"
   }
  ],
  "cadeiras": {
@@ -4243,23 +4144,7 @@
    },
    {
     "c": [
-     6.592,
-     2.873
-    ],
-    "rot": 1.571,
-    "espaco": "sala_e6"
-   },
-   {
-    "c": [
-     6.592,
-     3.584
-    ],
-    "rot": 1.571,
-    "espaco": "sala_e6"
-   },
-   {
-    "c": [
-     6.592,
+     6.35,
      1.256
     ],
     "rot": 1.571,
@@ -4267,7 +4152,7 @@
    },
    {
     "c": [
-     6.592,
+     6.35,
      1.967
     ],
     "rot": 1.571,
@@ -4275,8 +4160,24 @@
    },
    {
     "c": [
+     6.35,
+     2.873
+    ],
+    "rot": 1.571,
+    "espaco": "sala_e6"
+   },
+   {
+    "c": [
+     6.35,
+     3.584
+    ],
+    "rot": 1.571,
+    "espaco": "sala_e6"
+   },
+   {
+    "c": [
      5.017,
-     1.243
+     1.45
     ],
     "rot": 3.142,
     "espaco": "sala_e6"
@@ -4284,73 +4185,73 @@
    {
     "c": [
      5.728,
-     1.243
+     1.45
     ],
     "rot": 3.142,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     1.821,
-     1.345
+     1.39,
+     1.39
     ],
-    "rot": 0.0,
+    "rot": 0.785,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     1.33,
-     2.166
+     1.39,
+     3.01
     ],
-    "rot": 0.0,
+    "rot": 2.356,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     2.609,
-     1.345
+     3.01,
+     1.39
     ],
-    "rot": 0.0,
+    "rot": -0.785,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     3.099,
-     2.166
+     3.01,
+     3.01
     ],
-    "rot": 0.0,
+    "rot": -2.356,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     1.821,
-     4.152
+     3.89,
+     2.04
     ],
-    "rot": 0.0,
+    "rot": 0.785,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     1.33,
-     3.326
+     3.89,
+     3.66
     ],
-    "rot": 0.0,
+    "rot": 2.356,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     2.609,
-     4.152
+     5.51,
+     2.04
     ],
-    "rot": 0.0,
+    "rot": -0.785,
     "espaco": "sala_e6"
    },
    {
     "c": [
-     3.099,
-     3.326
+     5.51,
+     3.66
     ],
-    "rot": 0.0,
+    "rot": -2.356,
     "espaco": "sala_e6"
    },
    {
