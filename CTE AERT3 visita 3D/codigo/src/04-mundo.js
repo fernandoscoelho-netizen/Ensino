@@ -1250,7 +1250,7 @@ const Mundo = {
   exterior() {
     const sc = this.scene, L = Lote(sc);
     const tronco = this.mat('#6b5440', { roughness: 0.9 }), copa = this.mat('#5f8a4f', { roughness: 0.9, flatShading: true }), copa2 = this.mat('#76a05f', { roughness: 0.9, flatShading: true });
-    const arvores = [[-3, 4], [-4, 11], [-3, 18], [26, 6], [26, 14], [25.5, 21], [4, 26], [12, 27], [19, 26.5], [-18, -6], [45, -5], [-17, 3], [44, 4]];
+    const arvores = [[3, -6], [5.5, -9], [21, -7], [24, -3], [-3, 4], [-4, 11], [-3, 18], [26, 6], [26, 14], [25.5, 21], [4, 26], [12, 27], [19, 26.5], [-2.5, -4]];
     const geoCopa = new THREE.IcosahedronGeometry(1, 1);
     arvores.forEach(([x, z], i) => {
       L.cyl(tronco, x, 1.1, z, 0.13, 2.2);
@@ -1262,8 +1262,7 @@ const Mundo = {
     this.blocosVizinhos();
   },
 
-  /* ---------- blocos vizinhos à volta do pátio de entrada (fechados, fora do jogo) ----------
-     um bloco igual em frente, com entrada ao centro, e um bloco de cada lado com uma entrada pequena virada para o pátio */
+  /* ---------- bloco vizinho em frente ao pátio de entrada (fechado, fora do jogo), igual ao CTE, com entrada ao centro ---------- */
   blocosVizinhos() {
     const sc = this.scene, H = PLANTA.peDireito, M = this.M, L = Lote(sc);
     const cobertura = this.mat('#5b6569', { roughness: 0.92 }), soco = this.mat('#8d9497', { roughness: 0.85 });
@@ -1271,9 +1270,7 @@ const Mundo = {
     const aro = M.caixilho, pala = this.mat('#d8d9d6', { roughness: 0.6 });
     // [x0, z0, x1, z1], porta: { face: 'n'|'s'|'e'|'o', t: posição ao longo da face (0–1), w: largura }
     const blocos = [
-      { r: [0, -33.42, 22.59, -11.15], porta: { face: 's', t: 0.585, w: 2.2 } },
-      { r: [-15.3, -11.15, 6.75, -0.4], porta: { face: 'e', t: 0.32, w: 1.0 } },
-      { r: [19.85, -11.15, 41.9, -0.4], porta: { face: 'o', t: 0.32, w: 1.0 } }
+      { r: [0, -33.42, 22.59, -11.15], porta: { face: 's', t: 0.585, w: 2.2 } }
     ];
     this.blocosViz = blocos.map(b => b.r);
     const NOR = { n: [0, -1], s: [0, 1], o: [-1, 0], e: [1, 0] };
