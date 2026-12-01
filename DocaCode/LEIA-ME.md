@@ -14,9 +14,21 @@ Jogo educativo em 3D (three.js) para aprender **HTML, CSS e JavaScript** numa zo
 - Folha de validação em PDF, numa só página A4, com a classificação, os pontos por nível, as ajudas usadas e um código de verificação.
 - Cenário vivo: camiões a entrar e sair pelo portão, operários em corredores pedonais, camionista a entrar no cais, painéis com números a mudar.
 - Estrelas e patentes; o progresso fica guardado no navegador.
-- Funciona no computador e no telemóvel. Precisa de ligação à Internet para carregar o three.js (CDN jsDelivr).
+- Funciona no computador e no telemóvel. O three.js r187 vem embutido no ficheiro, por isso não depende de nenhum CDN.
 
 Abrir: `index.html`
+
+## Novidades da versão r187
+
+Os 39 desafios, a verificação, a classificação em 200 pontos e a folha de validação mantêm-se. O progresso já guardado no navegador continua a valer.
+
+- **three.js r187 embutido no ficheiro**: não depende de nenhum CDN e funciona sem Internet (só as fontes vêm do Google Fonts, com alternativas do sistema).
+- **Cenário mais rico**: terminal ferroviário do Porto Seco com comboio de contentores, pórtico (RMG) a descarregar, pilhas de contentores, empilhador de contentores e passagens de nível; painéis solares no telhado, bandeiras na entrada; ciclo dia/noite com iluminação noturna e chuva.
+- **Interface nova**: tema escuro em vidro, tipografia Space Grotesk, Inter e JetBrains Mono.
+- **Modo Turno** (pode ser desligado em ⚙): meta de tempo e medalhas por nível, fila de camiões na portaria que só sai quando o desafio é concluído, combo por desafios seguidos sem ajudas, eventos surpresa (tempestade, inspeção, camião refrigerado), reputação em XP e 16 conquistas. Não altera a classificação em 200 pontos.
+- **Sem WebGL** (por exemplo, aceleração gráfica desligada no Edge): aparece um aviso com os passos para a ativar e o jogo continua em modo planta 2D, com a mesma verificação.
+- **Qualidade gráfica** Alta, Média ou Baixa, com ajuste automático se a imagem ficar lenta.
+- **Créditos** na ficha do jogador: desenvolvido com IA (Claude, da Anthropic, através do Claude Code) a partir das instruções do autor; lista das ferramentas usadas.
 
 ## Materiais
 
