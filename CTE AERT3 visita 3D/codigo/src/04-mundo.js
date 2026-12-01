@@ -60,7 +60,7 @@ const PORTAS = {};
   });
   PLANTA.portas.forEach(p => {
     const vista = p.liga.includes('escadas');   // vão aberto para ver as escadas, sem passagem
-    const ch = vista ? gFill(p.ab, BLOCK, v => v === WALL || v === WIN) : p.jogavel === false ? [] : gFill(p.ab, WALK, v => v === WALL || v === WIN);
+    const ch = vista || p.vitrine ? gFill(p.ab, BLOCK, v => v === WALL || v === WIN) : p.jogavel === false ? [] : gFill(p.ab, WALK, v => v === WALL || v === WIN);
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     ch.forEach(k => { const i = k % GW, j = (k / GW) | 0; x0 = Math.min(x0, GX0 + i * RES); x1 = Math.max(x1, GX0 + (i + 1) * RES); z0 = Math.min(z0, GZ0 + j * RES); z1 = Math.max(z1, GZ0 + (j + 1) * RES); });
     if (!ch.length) { [x0, z0, x1, z1] = p.ab; }
@@ -70,7 +70,7 @@ const PORTAS = {};
     const lados = vertical ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
     const peso = n => { const e = espacoEm(cx + n[0] * 0.5, cz + n[1] * 0.5); if (!e) return 0; return e.tipoJogo === 'sala' ? 3 : e.id === 'entrada' ? 2 : e.tipoJogo === 'bloqueado' ? 2.5 : 1; };
     const lado = peso(lados[0]) >= peso(lados[1]) ? lados[0] : lados[1];
-    PORTAS[p.id] = { ...p, box: [x0, z0, x1, z1], vertical, lado, vistaAberta: vista, trancada: p.jogavel === false && !vista, abertura: (p.jogavel === false && !vista) ? 0 : 1 };
+    PORTAS[p.id] = { ...p, box: [x0, z0, x1, z1], vertical, lado, vistaAberta: vista, trancada: p.jogavel === false && !vista && !p.vitrine, abertura: (p.jogavel === false && !vista) ? 0 : 1 };
   });
   // obstáculos: mobiliário observado, elementos a construir, objetos do jogo
   DP.mobiliario.forEach(m => {
@@ -778,7 +778,7 @@ const Mundo = {
     Object.values(PORTAS).forEach(p => {
       const b = p.box, [cx, cz] = centroR(b), w = b[2] - b[0], d = b[3] - b[1];
       if (p.vistaAberta) return;   // escadas: abertas para o átrio até ao teto, sem verga nem aro (fotografias)
-      if (p.jogavel !== false) {
+      if (p.jogavel !== false || p.vitrine) {
         L.box(M.parede, cx, (hp + H) / 2, cz, w, H - hp, d);
         L.box(M.paredeTopo, cx, H + 0.012, cz, w, 0.024, d);
         if (p.id === 'p_exterior' || p.id === 'p_rampa') return;
@@ -878,7 +878,7 @@ const Mundo = {
       for (let k = 0; k < n; k++) {
         const pivot = new THREE.Group(), orient = new THREE.Group();
         const sinal = k === 0 ? 1 : -1;   // segunda folha abre ao contrário
-        const folha = this.folhaPorta(larg, alt, 0.045, p.jogavel === false && !p.vistaAberta ? Object.assign({}, mats, { folha: mats.fechada }) : mats);
+        const folha = this.folhaPorta(larg, alt, 0.045, p.jogavel === false && !p.vistaAberta && !p.vitrine ? Object.assign({}, mats, { folha: mats.fechada }) : mats);
         // a folha vai de x = 0 (dobradiça) a x = larg; na segunda folha, espelhada
         folha.scale.x = sinal; orient.add(folha);
         if (p.vertical) {
@@ -896,17 +896,25 @@ const Mundo = {
       }
       this.folhas[p.id] = leaves;
       p.abertura = 0;
-      if (p.jogavel === false && !p.vistaAberta) {
+      if (p.vitrine) { this.bastidor(p); this.placaVitrine(p); }
+      else if (p.jogavel === false && !p.vistaAberta) {
         // porta fechada (arrecadação, espaços técnicos): a parede continua, a folha e o aro ficam encostados à face do lado jogável
         const f = this.faceFechada(p);
         if (f) {
           leaves.forEach(l => { sc.remove(l.pivot); });
-          const g = this.folhaPorta(span - 0.06, alt - 0.03, 0.03, Object.assign({}, mats, { folha: mats.fechada }));
+          const altF = p.alturaFolha || alt, baixa = !!p.alturaFolha;
           const ang = Math.atan2(f.n[0], f.n[1]);
-          const piv = new THREE.Group(); piv.position.set(f.x + f.n[0] * 0.02, alt / 2, f.z + f.n[1] * 0.02); piv.rotation.y = ang; sc.add(piv);
-          g.position.x = -(span - 0.06) / 2; piv.add(g);
+          const piv = new THREE.Group(); piv.position.set(f.x + f.n[0] * 0.02, altF / 2, f.z + f.n[1] * 0.02); piv.rotation.y = ang; sc.add(piv);
+          if (baixa) {   // porta baixa de armário técnico, à altura do lambrim: painel liso com puxador
+            const pn = new THREE.Mesh(new THREE.BoxGeometry(span - 0.06, altF - 0.03, 0.03), this.mat('#d9dcdb', { roughness: 0.5 })); pn.castShadow = true; piv.add(pn);
+            const pux = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.18, 0.03), mats.inox); pux.position.set((span - 0.06) / 2 - 0.08, 0.05, 0.03); piv.add(pux);
+            const fech = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 14), mats.inox); fech.rotation.x = Math.PI / 2; fech.position.set((span - 0.06) / 2 - 0.08, -0.08, 0.02); piv.add(fech);
+          } else {
+            const g = this.folhaPorta(span - 0.06, alt - 0.03, 0.03, Object.assign({}, mats, { folha: mats.fechada }));
+            g.position.x = -(span - 0.06) / 2; piv.add(g);
+          }
           const aro = this.mat('#f4f4f1', { roughness: 0.5 });
-          [[-(span / 2), alt / 2, 0.05, alt], [span / 2, alt / 2, 0.05, alt], [0, alt, span + 0.05, 0.06]].forEach(([dx, y, w, hh]) => {
+          [[-(span / 2), altF / 2, 0.05, altF], [span / 2, altF / 2, 0.05, altF], [0, altF, span + 0.05, 0.06]].forEach(([dx, y, w, hh]) => {
             const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 0.04), aro);
             m.position.set(f.x + f.n[0] * 0.02 + Math.cos(ang) * dx, y, f.z + f.n[1] * 0.02 - Math.sin(ang) * dx); m.rotation.y = ang; sc.add(m);
           });
@@ -915,6 +923,74 @@ const Mundo = {
         this.sinalFechado(p);
       }
     });
+  },
+  // compartimento técnico: atrás da porta (abre para dentro ao aproximar), um bastidor de 24U com switches, painéis, cabos e UPS em baixo
+  bastidor(p) {
+    const sc = this.scene, b = p.box, [cx, cz] = centroR(b), L = Lote(sc);
+    const n = p.lado;   // aponta para dentro do compartimento
+    const U = 0.0445, W = 0.6, D = 0.6, base = 0.1, Hc = base + 24 * U + 0.08;
+    const dist = 1.15;   // afastado da porta para a folha abrir
+    let fx = (p.vertical ? (n[0] > 0 ? b[2] : b[0]) : cx) + n[0] * dist, fz = (p.vertical ? cz : (n[1] > 0 ? b[3] : b[1])) + n[1] * dist;   // face da frente
+    const ax = n[0] !== 0;
+    if (ax) fz += 0.25; else fx += 0.25;   // afastado do lado da dobradiça, para a folha aberta não o tapar
+    const ox = fx + n[0] * D / 2, oz = fz + n[1] * D / 2;   // centro do armário
+    const box = (mat, du, y, dd, sw, sh, sd) => {   // du: lateral, dd: profundidade a partir da frente (positivo para trás)
+      const x = ax ? fx + n[0] * dd : fx + du, z = ax ? fz + du : fz + n[1] * dd;
+      L.box(mat, x, y, z, ax ? sd : sw, sh, ax ? sw : sd);
+    };
+    const preto = this.mat('#1b1e20', { roughness: 0.55, metalness: 0.3 }), grafite = this.mat('#2a2f33', { roughness: 0.5, metalness: 0.4 });
+    const cinzaP = this.mat('#b9bec1', { roughness: 0.45, metalness: 0.5 }), porto = this.mat('#0c0d0e', { roughness: 0.8 });
+    const verde = new THREE.MeshStandardMaterial({ color: '#39ff7a', emissive: '#39ff7a', emissiveIntensity: 1.4 }), ambar = new THREE.MeshStandardMaterial({ color: '#ffb52e', emissive: '#ffb52e', emissiveIntensity: 1.2 });
+    const azul = this.mat('#2a6fd6', { roughness: 0.6 }), amarelo = this.mat('#e8c22a', { roughness: 0.6 }), cinzaCabo = this.mat('#9aa3a8', { roughness: 0.6 });
+    const ecraUps = new THREE.MeshStandardMaterial({ color: '#7fd0ff', emissive: '#4fb6ff', emissiveIntensity: 1 });
+    // armário: laterais, topo, fundo, base e montantes da frente
+    [-1, 1].forEach(s => box(preto, s * (W / 2 - 0.01), Hc / 2, D / 2, 0.02, Hc, D));
+    box(preto, 0, Hc - 0.01, D / 2, W, 0.02, D); box(preto, 0, Hc / 2, D - 0.01, W, Hc, 0.02); box(grafite, 0, base / 2, D / 2, W, base, D);
+    [-1, 1].forEach(s => box(grafite, s * (W / 2 - 0.05), base + 12 * U, 0.03, 0.03, 24 * U, 0.02));
+    const yU = u => base + (u + 0.5) * U;   // centro da unidade u (0 em baixo)
+    const cores = [azul, amarelo, azul, cinzaCabo];
+    // UPS (3U) no fundo do bastidor
+    box(grafite, 0, base + 1.5 * U * 1 + 0.0 + U * 0, 0.25, W - 0.12, 3 * U - 0.004, 0.46);
+    box(ecraUps, 0.12, base + 1.9 * U, 0.015, 0.09, 0.035, 0.01); box(verde, 0.2, base + 1.9 * U, 0.015, 0.012, 0.012, 0.01);
+    [-0.2, -0.12, -0.04].forEach(d => box(porto, d, base + 1.5 * U, 0.015, 0.05, 2 * U, 0.01));
+    // de baixo para cima: painéis de ligação (1U), passa-cabos (1U) e switches (1U)
+    const seq = ['vazio', 'patch', 'guia', 'switch', 'switch', 'guia', 'patch', 'patch', 'guia', 'switch', 'switch', 'guia', 'patch', 'patch', 'guia', 'switch', 'guia', 'patch', 'vazio', 'servidor', 'servidor'];
+    seq.forEach((t, i) => {
+      const u = 3 + i, y = yU(u);
+      if (t === 'vazio') return;
+      if (t === 'servidor') { box(grafite, 0, y, 0.3, W - 0.12, U - 0.004, 0.55); box(verde, -0.2, y, 0.015, 0.01, 0.01, 0.01); return; }
+      if (t === 'guia') { box(preto, 0, y, 0.03, W - 0.1, U - 0.006, 0.05); box(porto, 0, y, 0.005, W - 0.16, U * 0.45, 0.01); return; }
+      const sw = t === 'switch';
+      box(sw ? preto : cinzaP, 0, y, 0.15, W - 0.12, U - 0.004, 0.3);
+      for (let k = 0; k < 24; k++) {
+        const du = -0.2 + (k % 12) * 0.031 + (k % 12 >= 6 ? 0.012 : 0), dy = y + (k < 12 ? 0.008 : -0.008);
+        box(porto, du, dy, -0.002, 0.012, 0.009, 0.006);
+        if (sw && (k * 7 + i) % 3) box((k + i) % 5 ? verde : ambar, du, dy + 0.009, -0.004, 0.004, 0.003, 0.004);
+        if ((k * 5 + i) % 4 !== 0) {   // cabo de ligação a sair da porta e a cair para o lado (laço)
+          const c = cores[(k + i) % cores.length], lado = du < 0 ? -1 : 1, desce = 0.03 + ((k * 3 + i) % 5) * 0.012;
+          box(c, du, dy, -0.018, 0.005, 0.005, 0.03);
+          box(c, du, dy - desce / 2, -0.033, 0.005, desce, 0.005);
+          box(c, (du + lado * (W / 2 - 0.06)) / 2, dy - desce, -0.033, Math.abs(lado * (W / 2 - 0.06) - du), 0.005, 0.005);
+        }
+      }
+      if (sw) box(cinzaP, 0.22, y, -0.002, 0.03, 0.012, 0.006);
+    });
+    // feixes de cabos verticais nos guias laterais
+    [-1, 1].forEach(s => { box(azul, s * (W / 2 - 0.05), base + 13 * U, -0.03, 0.03, 19 * U, 0.03); box(amarelo, s * (W / 2 - 0.035), base + 14 * U, -0.03, 0.012, 15 * U, 0.03); });
+    L.fechar(true);
+    // luz fria dentro do compartimento
+    const luz = new THREE.PointLight('#cfe6ff', 1.4, 3, 1.6); luz.position.set(ox - n[0] * 0.5, 2.2, oz - n[1] * 0.5); sc.add(luz);
+  },
+  placaVitrine(p) {
+    const f = this.faceFechada(p); if (!f) return;
+    const nome = (PLANTA.espacos.find(s => p.liga.includes(s.id) && s.tipoJogo === 'bloqueado') || {}).nome || 'Compartimento técnico';
+    const n = f.n, fx = f.x + n[0] * 0.04 + (f.n[0] ? 0 : 0), fz = f.z + n[1] * 0.04;
+    const off = p.vertical ? [0, (p.box[3] - p.box[1]) / 2 + 0.4] : [(p.box[2] - p.box[0]) / 2 + 0.4, 0];   // ao lado da porta, na parede
+    this.placa(fx + off[0], fz + off[1], n, 0.5, 0.26, 1.55, (c, w, h) => {
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f3d50'; c.fillRect(0, 0, w, h * 0.12);
+      c.fillStyle = '#14232b'; c.font = `700 ${h * 0.17}px ${FONT}`; wrapText(c, nome, w * 0.06, h * 0.38, w * 0.88, h * 0.19, 2);
+      c.fillStyle = '#1f3d50'; c.font = `700 ${h * 0.13}px ${FONT}`; c.fillText('Bastidor de rede · só ver', w * 0.06, h * 0.9);
+    }, 384);
   },
   faceFechada(p) {
     const b = p.box, [cx, cz] = centroR(b);
