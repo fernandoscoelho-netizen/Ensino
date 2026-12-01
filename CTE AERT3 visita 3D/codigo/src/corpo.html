@@ -15,7 +15,7 @@
 </div>
 <canvas id="minimapa" width="360" height="400" hidden title="Abrir a planta"></canvas>
 <div id="toque" hidden><div id="joy"><i></i></div><button id="btnUsar" class="btn btn-ambar" data-acao="usar">Usar</button></div>
-<button id="vistaSala" class="btn btn-ambar" data-acao="voltarTerminal" hidden>Voltar ao terminal</button>
+<button id="vistaSala" class="btn btn-ambar" data-acao="voltarTerminal" hidden>Voltar aos desafios</button>
 
 <section id="planta" hidden aria-label="Mapa 2D do CTE">
   <header class="mapa-topo">
@@ -57,7 +57,7 @@
         <button class="btn btn-light btn-sm" data-z="ajustar">Ajustar</button>
         <button class="btn btn-light btn-sm" data-z="aluno">Seguir o aluno</button>
       </div>
-      <p id="mapaDicaJogo" class="mapa-dica"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar · <kbd>E</kbd> consola · clicar numa sala para ir à consola</p>
+      <p id="mapaDicaJogo" class="mapa-dica"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar · <kbd>E</kbd> explorar · clicar numa sala para ir à lupa</p>
     </div>
     <aside id="mapaLado" class="mapa-lado" aria-live="polite"></aside>
   </div>
@@ -100,7 +100,7 @@
     <div class="t-titulo"><p class="eyebrow mb-0" id="tEyebrow"></p><h2 id="tTitulo"></h2></div>
     <nav class="niveis" id="tNiveis" aria-label="Níveis"></nav>
     <button class="btn btn-outline-primary btn-sm" data-acao="verSala">Ver na sala</button>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar o terminal"></button>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar os desafios"></button>
   </div>
   <div class="offcanvas-body" id="tCorpo"></div>
 </div>

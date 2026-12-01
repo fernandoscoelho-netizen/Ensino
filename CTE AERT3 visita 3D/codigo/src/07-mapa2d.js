@@ -236,8 +236,8 @@ const Mapa2D = {
     // objetos do jogo
     if (Cm.jogo) {
       Object.entries(SALAS).forEach(([mid, S]) => {
-        const st = UI.estadoSala(mid), [x, y] = P(S.consola.x, S.consola.y), [px, py] = P(S.ponto.x, S.ponto.y);
-        c.strokeStyle = 'rgba(226,168,44,.55)'; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.arc(px, py, S.raio * s, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+        const st = UI.estadoSala(mid), L = S.lupa || S.ponto, [x, y] = P(L.x, L.y), [px, py] = [x, y];
+        c.strokeStyle = 'rgba(226,168,44,.55)'; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.arc(px, py, 1.15 * s, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
         const t = Math.max(7, 0.3 * s); c.fillStyle = COR_EST[st]; c.strokeStyle = '#14232b'; c.lineWidth = 1.5;
         c.beginPath(); c.moveTo(x, y - t); c.lineTo(x + t, y); c.lineTo(x, y + t); c.lineTo(x - t, y); c.closePath(); c.fill(); c.stroke();
         if (S.ecra && S.ecra.tipo === 'ficcional') { const e = S.ecra, n = e.n, hw = e.w / 2; const r = n[0] ? [e.x - 0.06, e.y - hw, e.x + 0.06, e.y + hw] : [e.x - hw, e.y - 0.06, e.x + hw, e.y + 0.06]; R(r, '#e2a82c'); }
@@ -305,7 +305,9 @@ const Mapa2D = {
     const mid = salaDeEspaco(esp.id);
     if (mid && UI.desbloqueada(mid) && (!el || el.tipo === 'espaco' || el.tipo === 'consola')) {
       const S = SALAS[mid];
-      Mundo.teleporte(S.ponto.x, S.ponto.y, Math.atan2(S.consola.x - S.ponto.x, S.consola.y - S.ponto.y));
+      const P = S.lupa || S.ponto, n = S.consola.n, q = [P.x + n[0] * 0.7, P.y + n[1] * 0.7], ok = Mundo.livre(q[0], q[1]);
+      const fx = ok ? q[0] : S.ponto.x, fz = ok ? q[1] : S.ponto.y;
+      Mundo.teleporte(fx, fz, Math.atan2(P.x - fx, P.y - fz));
       Mundo.foco = Mundo.interativos.find(i => i.mid === mid) || null;
       this.desenhar();
       UI.abrirTerminal(mid);
@@ -314,7 +316,8 @@ const Mapa2D = {
   elementoEm(x, y) {
     const near = (r, m = 0) => x >= r[0] - m && x <= r[2] + m && y >= r[1] - m && y <= r[3] + m;
     for (const [mid, S] of Object.entries(SALAS)) {
-      if (Math.hypot(x - S.consola.x, y - S.consola.y) < 0.45) return { tipo: 'consola', titulo: 'Consola de missão', bbox: [S.consola.x - 0.3, S.consola.y - 0.3, S.consola.x + 0.3, S.consola.y + 0.3], linhas: [['Missão', missao(mid).title], ['Origem', ROTULO_ORIGEM.ficcional], ['Posição', 'calculada junto à porta, com chão livre e alcançável']] };
+      const Lp = S.lupa || S.consola;
+      if (Math.hypot(x - Lp.x, y - Lp.y) < 0.45) return { tipo: 'consola', titulo: 'Ponto de descoberta', bbox: [Lp.x - 0.3, Lp.y - 0.3, Lp.x + 0.3, Lp.y + 0.3], linhas: [['Missão', missao(mid).title], ['Origem', ROTULO_ORIGEM.ficcional], ['Posição', 'calculada junto à porta, com chão livre e alcançável']] };
     }
     for (const m of DP.mobiliario) {
       let b = m.r; if (m.quad) { const xs = m.quad.map(q => q[0]), ys = m.quad.map(q => q[1]); b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
@@ -446,4 +449,4 @@ const Mapa2D = {
     c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.sin(Mundo.yaw) * 10, py + Math.cos(Mundo.yaw) * 10); c.stroke();
   }
 };
-Mundo.interativos = Object.keys(SALAS).map(mid => ({ x: SALAS[mid].ponto.x, z: SALAS[mid].ponto.y, r: SALAS[mid].raio, mid }));
+Mundo.interativos = Object.keys(SALAS).map(mid => { const P = SALAS[mid].lupa || SALAS[mid].ponto; return { x: P.x, z: P.y, r: 1.15, mid }; });   // é preciso chegar perto da lupa

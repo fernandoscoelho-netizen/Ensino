@@ -57,7 +57,7 @@ const UI = {
   nivelAberto(m, j) { return S.unlockAll || m.extra || j === 0 || UI.feito(m.levels[j - 1].id); },
   contagem() { let n = 0; PRINCIPAIS.forEach(m => m.levels.forEach(L => { if (UI.feito(L.id)) n++; })); return n; },
   msgBloqueio(mid) {
-    if (mid === 'm1') return 'Conclui primeiro o tutorial, no terminal da entrada.';
+    if (mid === 'm1') return 'Conclui primeiro o tutorial, na lupa da entrada.';
     if (mid === 'extra') return 'O Lab Apoio 3.1 abre quando concluíres os níveis 1 e 2 da Sala E3.';
     if (mid === 'final') return 'O centro de controlo abre quando todas as salas tiverem os níveis 1 e 2 concluídos.';
     const i = PRINCIPAIS.findIndex(m => m.id === mid);
@@ -70,7 +70,7 @@ const UI = {
     const box = $('#interacao');
     if (!it || UI.modo !== 'jogo') { box.hidden = true; return; }
     const m = missao(it.mid), st = UI.estadoSala(it.mid);
-    $('#intT1').textContent = st === 'bloqueada' ? 'Terminal bloqueado' : 'Terminal · ' + m.title;
+    $('#intT1').textContent = st === 'bloqueada' ? 'Ponto de descoberta bloqueado' : 'Descoberta · ' + m.title;
     $('#intT2').textContent = st === 'bloqueada' ? UI.msgBloqueio(it.mid) : (m.final ? 'Desafio final' : m.extra ? 'Desafios extra' : m.n ? 'Missão ' + m.n + ' · ' + m.learn : 'Tutorial');
     box.hidden = false;
   },
@@ -93,7 +93,7 @@ const UI = {
     if (document.body.classList.contains('toque')) $('#toque').hidden = false;
     UI.atualizarHud();
     $('#mundo').focus({ preventScroll: true });
-    if (!S.visto) { S.visto = true; guardar(); setTimeout(() => UI.toast('Entra no edifício e usa o terminal da entrada.'), 600); }
+    if (!S.visto) { S.visto = true; guardar(); setTimeout(() => UI.toast('Entra no edifício e procura a lupa na entrada.'), 600); }
   },
   abrirPlanta() {
     UI.modoAntes = UI.modo === 'planta' ? UI.modoAntes : UI.modo;

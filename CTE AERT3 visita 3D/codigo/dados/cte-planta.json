@@ -2626,38 +2626,6 @@
    }
   },
   {
-   "id": "m071",
-   "tipo": "bancada_rodada",
-   "codigo": "GAC100",
-   "descricao": "Bancada Actiflex 1500×900×780 mm",
-   "espaco": "sala_e6",
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF",
-   "quad": [
-    [
-     5.927,
-     6.442
-    ],
-    [
-     6.681,
-     5.951
-    ],
-    [
-     5.868,
-     4.698
-    ],
-    [
-     5.115,
-     5.189
-    ]
-   ],
-   "altura": {
-    "v": 0.78,
-    "origem": "cota",
-    "fonte": "legenda (LxPxA)"
-   }
-  },
-  {
    "id": "m072",
    "tipo": "mesa",
    "codigo": "N3L T50 030",
@@ -3572,25 +3540,6 @@
    "fonte": "cor da legenda; posição medida no PDF"
   },
   {
-   "id": "m113",
-   "tipo": "mesa_redonda",
-   "codigo": "N3L TDD 41D",
-   "descricao": "Mesa para professor, altura 1050 mm, diâmetro 600 mm",
-   "espaco": "sala_e6",
-   "c": [
-    5.195,
-    6.386
-   ],
-   "raio": 0.3,
-   "altura": {
-    "v": 1.05,
-    "origem": "cota",
-    "fonte": "legenda"
-   },
-   "origem": "observado",
-   "fonte": "cor da legenda; posição medida no PDF"
-  },
-  {
    "id": "m114",
    "tipo": "mesa_redonda",
    "codigo": "N3L TDD 41D",
@@ -3656,34 +3605,6 @@
    },
    "origem": "observado",
    "fonte": "cor da legenda; forma simplificada a hexágono"
-  },
-  {
-   "id": "m117",
-   "tipo": "armario_curvo",
-   "codigo": "AAC115",
-   "descricao": "Armário curvo Actiflex Wave",
-   "espaco": "sala_e6",
-   "arco": {
-    "c": [
-     4.226,
-     5.52
-    ],
-    "raioExt": 1.27,
-    "raioInt": 0.72,
-    "angulo": 115
-   },
-   "r": [
-    2.981,
-    4.249,
-    5.47,
-    5.917
-   ],
-   "altura": {
-    "v": 0.8,
-    "origem": "estimado"
-   },
-   "origem": "interpretado",
-   "fonte": "cor da legenda; arco ajustado ao contorno (forma aproximada)"
   }
  ],
  "cadeiras": {
@@ -4319,14 +4240,6 @@
     ],
     "rot": 0.0,
     "espaco": "sala_e2"
-   },
-   {
-    "c": [
-     5.551,
-     6.607
-    ],
-    "rot": -1.571,
-    "espaco": "sala_e6"
    },
    {
     "c": [

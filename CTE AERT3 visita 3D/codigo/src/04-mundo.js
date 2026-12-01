@@ -86,6 +86,21 @@ const PORTAS = {};
   (DP.a_construir || []).concat(DP.existente_sem_tipo || []).forEach(c => gFill(c.r, c.tipo === 'cacifos' ? ALTO : PROP, v => v === WALK));
   if (SALAS.m6 && SALAS.m6.impressora) gFill(SALAS.m6.impressora.r, PROP, v => v === WALK);
   (DP.limites.barreiras || []).forEach(b => gFill(b.r, BLOCK, v => v === WALK || v === VOID));
+  // pontos de descoberta (lupa num pequeno pedestal): dentro da sala, afastados da parede e da porta, com chão livre à volta
+  const livreEm = (x, z, rr) => { for (let a = 0; a < 16; a++) for (const f of [0.5, 1]) { const px = x + Math.cos(a * Math.PI / 8) * rr * f, pz = z + Math.sin(a * Math.PI / 8) * rr * f; if (gAt(px, pz) !== WALK) return false; } return gAt(x, z) === WALK; };
+  const longeDePortas = (x, z) => Object.values(PORTAS).every(p => Math.hypot(x - (p.box[0] + p.box[2]) / 2, z - (p.box[1] + p.box[3]) / 2) > 1.35);
+  Object.values(SALAS).forEach(S => {
+    const C = S.consola, n = C.n; let melhor = null;
+    for (const [rr, dp] of [[0.8, 1.35], [0.6, 1.2], [0.5, 1.1]]) {
+      for (let t = 1.0; t <= 3.4 && !melhor; t += 0.1) for (const lat of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5]) {
+        const x = C.x + n[0] * t + (n[1] !== 0 ? lat : 0), z = C.y + n[1] * t + (n[0] !== 0 ? lat : 0);
+        if (livreEm(x, z, rr) && longeDePortas(x, z)) { melhor = { x, y: z }; break; }
+      }
+      if (melhor) break;
+    }
+    S.lupa = melhor ? Object.assign(melhor, { pedestal: true }) : { x: S.ponto.x, y: S.ponto.y };
+    if (melhor) gFillFn([S.lupa.x - 0.2, S.lupa.y - 0.2, S.lupa.x + 0.2, S.lupa.y + 0.2], (x, z) => Math.hypot(x - S.lupa.x, z - S.lupa.y) <= 0.18, PROP);
+  });
 })();
 
 function caixasGulosas(tipo) {
@@ -875,9 +890,9 @@ const Mundo = {
           pivot.position.set(x0, alt / 2, faceZ - p.lado[1] * 0.03);
         }
         pivot.add(orient); sc.add(pivot);
-        // ângulo aberto: para o lado da sala
-        const abre = p.vertical ? -p.lado[0] * sinal * 1.45 : p.lado[1] * sinal * 1.45;
-        leaves.push({ pivot, abre });
+        // ângulo aberto: para dentro da sala (p.lado aponta para a sala)
+        const abre = p.vertical ? p.lado[0] * sinal * 1.45 : -p.lado[1] * sinal * 1.45;
+        leaves.push({ pivot, abre, orient, larg: larg * sinal });
       }
       this.folhas[p.id] = leaves;
       p.abertura = 0;
@@ -1118,9 +1133,11 @@ const Mundo = {
       }
     });
     // elementos a construir: cacifos no hall; restantes como armários brancos
+    const LABS = { lab_31: 'pcb', lab_e61: 'impressao3d' };
     (DP.a_construir || []).forEach(c => {
       const [cx, cz] = centroR(c.r), w = c.r[2] - c.r[0], d = c.r[3] - c.r[1];
       if (c.tipo === 'cacifos') { this.cacifos(L, c.r, Math.min(H, alt(c.altura, H))); return; }
+      if (LABS[c.espaco]) { this.bancadaLab(L, c, LABS[c.espaco], M); return; }
       const h = alt(c.altura, 0.9);
       L.box(M.armario, cx, h / 2 + 0.04, cz, w, h - 0.08, d); L.box(M.cinzaEsc, cx, 0.04, cz, w - 0.04, 0.08, d - 0.04); L.box(M.branco, cx, h - 0.015, cz, w + 0.01, 0.03, d + 0.01);
       // portas do armário (linhas e puxadores) do lado do espaço
@@ -1130,6 +1147,7 @@ const Mundo = {
     (DP.existente_sem_tipo || []).forEach(c => {
       const [cx, cz] = centroR(c.r), h = alt(c.altura, 0.9);
       if (/PELÍCULA/i.test(c.nota || '')) L.box(M.pelicula, cx, 1.0, cz, c.r[2] - c.r[0], 2.0, c.r[3] - c.r[1]);
+      else if (LABS[c.espaco]) this.bancadaLab(L, c, LABS[c.espaco], M);
       else L.box(M.armario, cx, h / 2, cz, c.r[2] - c.r[0], h, c.r[3] - c.r[1]);
     });
     (DP.quadros_eletricos || []).forEach(q => { const [cx, cz] = centroR(q.r), hc = alt(DP.alturas.quadroEletrico, 1.3); L.box(M.quadroEl, cx, hc, cz, Math.max(0.12, q.r[2] - q.r[0]) + 0.02, 0.6, Math.max(0.12, q.r[3] - q.r[1]) + 0.02); });
@@ -1244,6 +1262,77 @@ const Mundo = {
       const r = s.rects[0], l = new THREE.PointLight('#fff4e2', 0, 9, 1.2);
       l.position.set((r[0] + r[2]) / 2, H - 0.4, (r[1] + r[3]) / 2); sc.add(l); this.luzSala[s.id] = l;
     });
+  },
+
+  /* ---------- bancadas dos laboratórios de apoio: tampo em estrutura metálica, aberta por baixo ----------
+     Lab 3.1: equipamentos de circuitos impressos (fresadora CNC, insoladora, máquina de gravação, laminadora)
+     Lab E6.1: impressoras 3D */
+  bancadaLab(L, c, tipo, M) {
+    const r = c.r, [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1], h = 0.9;
+    const mt = this.matLab || (this.matLab = {
+      tampo: this.mat('#d8dbd8', { roughness: 0.5 }), orla: this.mat('#8e979b', { roughness: 0.5 }), estrutura: this.mat('#3d4447', { roughness: 0.45, metalness: 0.4 }),
+      maquina: this.mat('#e3e5e2', { roughness: 0.45 }), maquinaEsc: this.mat('#4b5357', { roughness: 0.5 }), azul: this.mat('#2f5d8a', { roughness: 0.5 }),
+      fumado: new THREE.MeshPhysicalMaterial({ color: '#7d8a90', roughness: 0.08, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }),
+      ecra: new THREE.MeshStandardMaterial({ color: '#0f2a3a', emissive: '#2a7ab0', emissiveIntensity: 0.6, roughness: 0.3 }),
+      filamento: [this.mat('#e8762b', { roughness: 0.4 }), this.mat('#2f8f6a', { roughness: 0.4 }), this.mat('#d9d9d4', { roughness: 0.4 })],
+      cobre: this.mat('#c27a45', { metalness: 0.8, roughness: 0.3 })
+    });
+    // tampo, orla, travessas e pés; prateleira em baixo
+    L.box(mt.tampo, cx, h - 0.02, cz, w, 0.04, d); L.box(mt.orla, cx, h - 0.045, cz, w - 0.02, 0.012, d - 0.02);
+    const lx = w >= d, len = lx ? w : d, prof = lx ? d : w, np = Math.max(2, Math.ceil(len / 1.4) + 1);
+    for (let k = 0; k < np; k++) {
+      const t = (lx ? r[0] : r[1]) + 0.04 + k * (len - 0.08) / (np - 1);
+      [-1, 1].forEach(sg => { const o = sg * (prof / 2 - 0.04); L.box(mt.estrutura, lx ? t : cx + o, (h - 0.04) / 2, lx ? cz + o : t, 0.045, h - 0.04, 0.045); });
+      L.box(mt.estrutura, lx ? t : cx, 0.16, lx ? cz : t, lx ? 0.04 : prof - 0.08, 0.035, lx ? prof - 0.08 : 0.04);
+    }
+    L.box(mt.estrutura, cx, h - 0.09, cz, lx ? len - 0.06 : 0.04, 0.06, lx ? 0.04 : len - 0.06);
+    L.box(mt.orla, cx, 0.19, cz, lx ? len - 0.1 : prof - 0.1, 0.018, lx ? prof - 0.1 : len - 0.1);
+    // frente da bancada: o lado virado para o centro do espaço
+    const esp = PLANTA.espacos.find(e => e.id === c.espaco), [ex, ez] = centroR(esp ? esp.rects[0] : r);
+    const fr = lx ? [0, ez > cz ? 1 : -1] : [ex > cx ? 1 : -1, 0];
+    const at = (u, v) => lx ? [r[0] + u, cz + fr[1] * v] : [cx + fr[0] * v, r[1] + u];   // u: ao longo da bancada; v: para a frente
+    const caixa = (m, u, v, y, a, b, alto) => { const [x, z] = at(u, v); L.box(m, x, h + y + alto / 2, z, lx ? a : b, alto, lx ? b : a); };
+    const n = Math.max(1, Math.floor((len - 0.2) / (tipo === 'pcb' ? 0.95 : 0.6)));
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) * len / n;
+      if (tipo === 'impressao3d') {
+        // impressora 3D fechada: estrutura preta, painéis fumados, mesa e peça a imprimir, ecrã à frente, bobine de filamento ao lado
+        const a = Math.min(0.42, prof - 0.1), al = 0.46;
+        caixa(mt.maquinaEsc, u, 0, 0, a, a, 0.06);
+        [-1, 1].forEach(su => [-1, 1].forEach(sv => caixa(M.preto, u + su * (a / 2 - 0.015), sv * (a / 2 - 0.015), 0.06, 0.03, 0.03, al - 0.06)));
+        caixa(M.preto, u, 0, al - 0.03, a, a, 0.03);
+        caixa(mt.fumado, u, 0, 0.06, a - 0.02, a - 0.02, al - 0.09);
+        caixa(mt.maquinaEsc, u, 0, 0.12, a - 0.08, a - 0.08, 0.012);
+        caixa(mt.filamento[k % 3], u, 0, 0.132, 0.08, 0.08, 0.06 + (k % 3) * 0.03);
+        caixa(M.preto, u, -0.02, al - 0.12, a - 0.06, 0.03, 0.025);   // eixo X com cabeça
+        caixa(mt.ecra, u, a / 2 + 0.004, 0.015, 0.1, 0.006, 0.035);
+        const [bx, bz] = at(u + a / 2 + 0.06 > len - 0.05 ? u - a / 2 - 0.06 : u + a / 2 + 0.06, -a / 4);
+        const bob = new THREE.Mesh(this.geoBobine || (this.geoBobine = new THREE.CylinderGeometry(0.1, 0.1, 0.07, 24)), mt.filamento[(k + 1) % 3]);
+        bob.position.set(bx, h + 0.1, bz); bob.rotation.set(lx ? 0 : Math.PI / 2, 0, lx ? Math.PI / 2 : 0); bob.castShadow = true; this.scene.add(bob);
+      } else {
+        // equipamentos de circuitos impressos (cinzento claro com faixa azul), alternados ao longo da bancada
+        const a = Math.min(0.5, prof - 0.08);
+        switch (k % 4) {
+          case 0:   // fresadora/furadora CNC com cobertura fumada
+            caixa(mt.maquina, u, 0, 0, 0.72, a, 0.12); caixa(mt.azul, u, a / 2, 0.03, 0.72, 0.008, 0.03);
+            caixa(mt.maquinaEsc, u, 0, 0.12, 0.6, a - 0.08, 0.012); caixa(mt.cobre, u, 0.02, 0.132, 0.3, 0.2, 0.004);
+            [-1, 1].forEach(s => caixa(mt.maquina, u + s * 0.33, -a / 2 + 0.06, 0.12, 0.05, 0.06, 0.3));
+            caixa(mt.maquina, u, -a / 2 + 0.06, 0.38, 0.71, 0.08, 0.06); caixa(mt.maquinaEsc, u - 0.05, -a / 2 + 0.13, 0.24, 0.07, 0.07, 0.16);
+            caixa(mt.fumado, u, 0, 0.12, 0.74, a + 0.02, 0.36);
+            break;
+          case 1:   // insoladora (caixa baixa com tampa)
+            caixa(mt.maquina, u, 0, 0, 0.62, a, 0.13); caixa(mt.maquinaEsc, u, 0, 0.13, 0.62, a, 0.03); caixa(mt.azul, u, a / 2, 0.04, 0.2, 0.008, 0.05);
+            caixa(mt.ecra, u + 0.2, a / 2, 0.06, 0.08, 0.006, 0.03);
+            break;
+          case 2:   // máquina de gravação por pulverização (tina com janela)
+            caixa(mt.maquina, u, 0, 0, 0.55, a, 0.5); caixa(mt.fumado, u, a / 2 + 0.004, 0.18, 0.4, 0.006, 0.24); caixa(mt.azul, u, a / 2, 0.44, 0.55, 0.008, 0.04);
+            caixa(mt.maquinaEsc, u, 0, 0.5, 0.5, a - 0.05, 0.03);
+            break;
+          default:  // laminadora
+            caixa(mt.maquina, u, 0, 0, 0.45, Math.min(0.32, a), 0.17); caixa(M.preto, u, Math.min(0.32, a) / 2 + 0.003, 0.07, 0.36, 0.006, 0.02); caixa(mt.azul, u, Math.min(0.32, a) / 2, 0.13, 0.45, 0.008, 0.025);
+        }
+      }
+    }
   },
 
   /* ---------- exterior: rampa, árvores, limites ---------- */
@@ -1389,16 +1478,34 @@ const Mundo = {
       }
       o.quadroCentro = new THREE.Vector3(E.x + n[0] * 0.05, E.y0, E.y + n[1] * 0.05); o.normal = n;
     }
-    // consola de missão (ficcional): painel de parede
+    // ponto de descoberta: lupa a flutuar junto à parede e um anel no chão; o aluno aproxima-se e abre os desafios
     const C = S.consola, n = C.n;
-    const grp = new THREE.Group(); grp.position.set(C.x + n[0] * 0.06, 1.25, C.y + n[1] * 0.06); grp.rotation.y = Math.atan2(n[0], n[1]); sc.add(grp);
-    const corpo = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.86, 0.1), this.M.consola); corpo.castShadow = true; grp.add(corpo);
-    const aro = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.04, 0.11), this.M.ambar); aro.position.y = -0.45; grp.add(aro);
-    const aro2 = aro.clone(); aro2.position.y = 0.45; grp.add(aro2);
+    const base = !!(S.lupa && S.lupa.pedestal), P = base ? S.lupa : { x: C.x + n[0] * 0.3, y: C.y + n[1] * 0.3 };   // sem espaço livre: lupa junto à parede
+    const grp = new THREE.Group(); grp.position.set(P.x, 1.3, P.y); grp.rotation.y = Math.atan2(n[0], n[1]); sc.add(grp);
+    if (base) {   // pedestal fino com tampo redondo
+      const ped = this.mat('#1f3d50', { roughness: 0.45 });
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.95, 16), ped); col.position.set(P.x, 0.475, P.y); col.castShadow = true; sc.add(col);
+      const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 28), ped); pe.position.set(P.x, 0.02, P.y); sc.add(pe);
+      const topo = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.04, 28), this.M.ambar); topo.position.set(P.x, 0.97, P.y); sc.add(topo);
+    }
+    const corLupa = new THREE.MeshStandardMaterial({ color: '#e2a82c', emissive: '#e2a82c', emissiveIntensity: 0.45, roughness: 0.35, metalness: 0.3 });
+    const lupa = new THREE.Group(); grp.add(lupa);
+    const aroL = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 14, 40), corLupa); lupa.add(aroL);
+    const lente = new THREE.Mesh(new THREE.CircleGeometry(0.15, 40), new THREE.MeshPhysicalMaterial({ color: '#cfe9f5', roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, emissive: '#7fc4e6', emissiveIntensity: 0.25 }));
+    lupa.add(lente);
+    const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.2, 14), this.mat('#1f3d50', { roughness: 0.4 }));
+    cabo.position.set(0.15, -0.15, 0); cabo.rotation.z = Math.PI / 4; lupa.add(cabo);
+    const ponteira = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.05, 12), corLupa); ponteira.position.set(0.105, -0.105, 0); ponteira.rotation.z = Math.PI / 4; lupa.add(ponteira);
+    lupa.rotation.z = -0.25;
+    // etiqueta por cima da lupa (missão e estado), sempre virada para a câmara
     const ecraTex = canvasTex(512, 640, (c, w, h) => this.desenharTerminal(c, w, h, mid));
-    const ecra = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.675), new THREE.MeshBasicMaterial({ map: ecraTex, toneMapped: false }));
-    ecra.position.z = 0.052; grp.add(ecra);
-    o.terminal = grp; o.ecraTex = ecraTex;
+    const etiqueta = new THREE.Sprite(new THREE.SpriteMaterial({ map: ecraTex, toneMapped: false, transparent: true, depthWrite: false }));
+    etiqueta.scale.set(0.34, 0.425, 1); etiqueta.position.set(0, 0.48, 0); grp.add(etiqueta);
+    // anel no chão onde o aluno se põe
+    const anel = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 56), new THREE.MeshBasicMaterial({ color: '#e2a82c', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+    anel.rotation.x = -Math.PI / 2; anel.position.set(base ? P.x : S.ponto.x, 0.021, base ? P.y : S.ponto.y); anel.renderOrder = 2; sc.add(anel);
+    const luzL = new THREE.PointLight('#ffd98a', 1.2, 2.2, 1.8); luzL.position.set(0, 0.1, 0); grp.add(luzL);
+    o.terminal = grp; o.ecraTex = ecraTex; o.lupa = lupa; o.corLupa = corLupa; o.anel = anel; o.luzLupa = luzL; o.lupaY = 1.3;
     // objetos de cada missão
     if (S.bancada) {
       o.caixas = [];
@@ -1455,9 +1562,9 @@ const Mundo = {
     c.fillStyle = '#9fb7c2'; c.font = `700 ${h * 0.055}px ${FONT}`;
     c.fillText(m.final ? 'DESAFIO FINAL' : m.extra ? 'DESAFIOS EXTRA' : m.n === 0 ? 'TUTORIAL' : 'MISSÃO ' + m.n, 30, h * 0.14);
     c.fillStyle = '#ffffff'; c.font = `700 ${h * 0.085}px ${FONT}`; wrapText(c, m.title, 30, h * 0.3, w - 60, h * 0.1, 3);
-    c.fillStyle = '#e2a82c'; c.font = `600 ${h * 0.045}px ${FONT}`; c.fillText('Consola do jogo', 30, h * 0.66);
+    c.fillStyle = '#e2a82c'; c.font = `600 ${h * 0.045}px ${FONT}`; c.fillText('Ponto de descoberta', 30, h * 0.66);
     c.fillStyle = cor; c.font = `700 ${h * 0.065}px ${FONT}`;
-    c.fillText(st === 'ligada' ? 'Sala ligada' : st === 'disponivel' ? 'Carrega em E' : 'Bloqueada', 30, h * 0.88);
+    c.fillText(st === 'ligada' ? 'Sala ligada' : st === 'disponivel' ? 'Aproxima-te · E' : 'Bloqueado', 30, h * 0.88);
   },
 
   desenharQuadroMissoes(c, w, h) {
@@ -1485,6 +1592,7 @@ const Mundo = {
     Object.keys(SALAS).forEach(mid => {
       const o = this.salas[mid], st = UI.estadoSala(mid), S = SALAS[mid];
       redraw(o.ecraTex, (c, w, h) => this.desenharTerminal(c, w, h, mid));
+      if (o.corLupa) { const cor = { bloqueada: '#d1503d', disponivel: '#e2a82c', ligada: '#3fae74' }[st]; o.corLupa.color.set(cor); o.corLupa.emissive.set(cor); o.anel.material.color.set(cor); o.luzLupa.intensity = st === 'disponivel' ? 1.2 : 0.4; }
       const esp = PLANTA.espacos.find(s => s.id === S.espaco);
       if (esp && esp.meshes && esp.tipoJogo === 'sala') esp.meshes.forEach(m => m.material.color.set(st === 'ligada' ? '#ffffff' : st === 'disponivel' ? '#c9cfd1' : '#68737a'));
       if (this.lumMesh[S.espaco]) this.lumMesh[S.espaco].material = st === 'ligada' ? this.lumOn : this.lumOff;
@@ -1688,13 +1796,25 @@ const Mundo = {
       if (gAt(px, pz) !== WALK) return false;
       for (const p of Object.values(PORTAS)) if (p.trancada && inRect(p.box, px, pz)) return false;
     }
+    if (this.segFolhas && this.distFolha(x, z) < raio - 0.04) return false;   // folhas abertas: o aluno contorna-as
     return gAt(x, z) === WALK;
+  },
+  distFolha(x, z) {
+    let m = 1e9;
+    for (const [ax, az, bx, bz] of this.segFolhas) {
+      const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      m = Math.min(m, Math.hypot(x - ax - t * dx, z - az - t * dz));
+    }
+    return m;
   },
   solidoCamara(x, z, y) {
     if (y > PLANTA.peDireito + 0.4) return false;
     const v = gAt(x, z);
     if (v === WALL || v === BLOCK || v === WIN || v === ALTO) return true;
     if (y < PLANTA.peDireito + 0.25 && (this.blocosViz || []).some(r => inRect(r, x, z))) return true;
+    if (y < PLANTA.alturaPorta + 0.05 && this.segFolhas && this.distFolha(x, z) < 0.2) return true;
+    // dentro de uma sala, a câmara fica na sala (perto da porta aproxima-se do ombro em vez de ficar no corredor atrás da porta)
+    if (this.espacoCam && this.espacoCam.tipoJogo === 'sala' && !(this.espacoCam.rects.some(r => inRect([r[0] - 0.55, r[1] - 0.55, r[2] + 0.55, r[3] + 0.55], x, z)))) return true;
     for (const p of Object.values(PORTAS)) if (inRect(p.box, x, z) && (y > PLANTA.alturaPorta || p.trancada)) return true;
     return false;
   },
@@ -1839,6 +1959,10 @@ const Mundo = {
     const red = UI.reduzir;
     if (this.alvoMarca && this.alvoMarca.visible) { const s = 1 + (red ? 0 : Math.sin((this.t - this.alvoMarca.userData.t0) * 6) * 0.12); this.alvoMarca.scale.set(s, s, s); }
     Object.values(this.salas).forEach(o => {
+      if (o.lupa) {   // lupa a rodar devagar e a flutuar; o anel pulsa
+        if (!red) { o.lupa.rotation.y += dt * 0.9; o.terminal.position.y = o.lupaY + Math.sin(this.t * 1.6 + o.lupaY) * 0.05; }
+        o.anel.material.opacity = 0.4 + (red ? 0.15 : Math.sin(this.t * 3) * 0.15);
+      }
       if (o.caixas) o.caixas.forEach(c => { if (c.visible && c.userData.alvo) c.position.lerp(c.userData.alvo, red ? 1 : Math.min(1, dt * 5)); });
       if (o.zonas) Object.values(o.zonas).forEach(z => {
         const alvo = z.on ? 1 : 0; z.v = (z.v || 0) + (alvo - (z.v || 0)) * (red ? 1 : Math.min(1, dt * 6));
@@ -1857,6 +1981,13 @@ const Mundo = {
       p.abertura += (alvo - p.abertura) * (red ? 1 : Math.min(1, dt * 3));
       leaves.forEach(l => { l.pivot.rotation.y = l.abre * p.abertura; });
     });
+    // folhas abertas: segmentos que também travam a câmara (a folha não tapa o aluno à entrada da sala)
+    const segs = this.segFolhas || (this.segFolhas = []); segs.length = 0;
+    const v0 = this.vTmp0 || (this.vTmp0 = new THREE.Vector3()), v1 = this.vTmp1 || (this.vTmp1 = new THREE.Vector3());
+    Object.entries(this.folhas).forEach(([id, leaves]) => {
+      if (PORTAS[id].abertura < 0.25) return;
+      leaves.forEach(l => { l.pivot.updateMatrixWorld(true); l.orient.localToWorld(v0.set(0, 0, 0)); l.orient.localToWorld(v1.set(l.larg, 0, 0)); segs.push([v0.x, v0.z, v1.x, v1.z]); });
+    });
   },
   posicionarCamara(dt) {
     const cam = this.cam;
@@ -1871,6 +2002,7 @@ const Mundo = {
     }
     setFov(58);
     const alvo = new THREE.Vector3(this.pos.x, 1.45, this.pos.z);
+    this.espacoCam = espacoEm(this.pos.x, this.pos.z);
     if (this.primeira) {
       cam.position.set(this.pos.x, 1.58, this.pos.z);
       const p = -Math.max(-0.9, Math.min(0.9, this.camPitch - 0.52));
@@ -1905,5 +2037,12 @@ const Mundo = {
     cam.position.lerp(want, this.cIni ? k : 1); this.cIni = true;
     this.olhar = (this.olhar || alvo.clone()).lerp(alvo, Math.min(1, dt * 12));
     cam.lookAt(this.olhar);
+    // uma folha aberta mesmo encostada à câmara esconde-se (não enche o ecrã com o vidro da porta)
+    if (this.vTmp0 && this.folhas) Object.entries(this.folhas).forEach(([id, leaves]) => leaves.forEach(l => {
+      l.orient.localToWorld(this.vTmp0.set(0, 0, 0)); l.orient.localToWorld(this.vTmp1.set(l.larg, 0, 0));
+      const ax = this.vTmp0.x, az = this.vTmp0.z, dx = this.vTmp1.x - ax, dz = this.vTmp1.z - az, x = cam.position.x, z = cam.position.z;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      l.pivot.visible = !(PORTAS[id].abertura > 0.05 && cam.position.y < PLANTA.alturaPorta + 0.3 && Math.hypot(x - ax - t * dx, z - az - t * dz) < 0.45);
+    }));
   }
 };
