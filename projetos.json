@@ -1,40 +1,20 @@
 {
-  "gerado": "2026-12-01T17:59:14+00:00",
+  "gerado": "2026-12-01T18:04:05+00:00",
   "pastas": [
     {
-      "pasta": "CTE-Online-AERT3",
-      "ficheiros": [
-        {
-          "nome": "CTE-Online-Instrucoes.pdf",
-          "caminho": "CTE-Online-AERT3/CTE-Online-Instrucoes.pdf",
-          "tamanho": 6378218
-        },
-        {
-          "nome": "LEIA-ME.md",
-          "caminho": "CTE-Online-AERT3/LEIA-ME.md",
-          "tamanho": 4269
-        }
-      ],
-      "principal": "CTE-Online-AERT3/Jogo/cte-online-aert3.html",
-      "paginas": [
-        "CTE-Online-AERT3/Jogo/cte-online-aert3.html",
-        "CTE-Online-AERT3/codigo/src/corpo.html"
-      ]
-    },
-    {
-      "pasta": "CTE-Online-AERT3 v1",
+      "pasta": "CTE AERT3 visita 3D",
       "ficheiros": [
         {
           "nome": "LEIA-ME.md",
-          "caminho": "CTE-Online-AERT3 v1/LEIA-ME.md",
+          "caminho": "CTE AERT3 visita 3D/LEIA-ME.md",
           "tamanho": 5222
         }
       ],
-      "principal": "CTE-Online-AERT3 v1/codigo/src/corpo.html",
+      "principal": "CTE AERT3 visita 3D/codigo/src/corpo.html",
       "paginas": [
-        "CTE-Online-AERT3 v1/codigo/src/corpo.html",
-        "CTE-Online-AERT3 v1/codigo/tools/rocketbox/converter.html",
-        "CTE-Online-AERT3 v1/jogo/cte-online-aert3.html"
+        "CTE AERT3 visita 3D/codigo/src/corpo.html",
+        "CTE AERT3 visita 3D/codigo/tools/rocketbox/converter.html",
+        "CTE AERT3 visita 3D/jogo/cte-online-aert3.html"
       ]
     },
     {
