@@ -48,6 +48,15 @@ code{font-family:var(--f-mono);font-size:.86em;color:var(--petroleo);background:
 .linha-av[hidden]{display:none}
 .inicio-acoes{display:flex;flex-wrap:wrap;gap:10px}
 .inicio-acoes .btn{padding:.7rem 1.2rem}
+.sobre-ia{align-self:center;justify-self:end;width:min(430px,100%);max-height:calc(100vh - 140px);overflow:auto;background:rgba(13,27,35,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px 22px;color:#d6e1e6;font-size:.88rem;line-height:1.45}
+.sobre-ia .eyebrow{color:var(--ambar)}
+.sobre-ia h2{font-size:1.25rem;font-weight:800;color:#fff;margin:0 0 .6rem}
+.sobre-ia h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#9fb7c2;margin:1rem 0 .4rem;font-family:var(--f-corpo);font-weight:700}
+.sobre-ia p{margin:0 0 .4rem}
+.sobre-ia strong{color:#fff}
+.sobre-ia ol{margin:0;padding-left:1.15rem;display:grid;gap:.3rem}
+.sobre-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sobre-chips li{background:rgba(226,168,44,.14);border:1px solid rgba(226,168,44,.4);color:#fbe7bd;border-radius:999px;padding:.15rem .6rem;font-size:.78rem}
 .inicio-teclas{font-size:.85rem;color:#9fb7c2;display:flex;flex-wrap:wrap;gap:6px 14px}
 kbd{background:#203a47;border:1px solid #3a5866;border-bottom-width:3px;color:#fff;font-family:var(--f-mono);font-size:.78rem;padding:.08rem .38rem;border-radius:5px}
 .faixa-fin{background:#fff;padding-block:10px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
@@ -240,6 +249,7 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
 .testframe{position:fixed;left:0;top:0;height:2000px;border:0;opacity:0;z-index:-1;pointer-events:none}
 @media (max-width:760px){
   .inicio-corpo{grid-template-columns:minmax(0,1fr)}
+  .sobre-ia{justify-self:stretch;width:auto;max-height:none}
   #inicio{background:rgba(13,27,35,.92)}
   #hudDir .prog{min-width:0}
   #hudDir .prog span{display:none}

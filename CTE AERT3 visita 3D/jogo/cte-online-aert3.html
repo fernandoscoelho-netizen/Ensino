@@ -65,6 +65,15 @@ code{font-family:var(--f-mono);font-size:.86em;color:var(--petroleo);background:
 .linha-av[hidden]{display:none}
 .inicio-acoes{display:flex;flex-wrap:wrap;gap:10px}
 .inicio-acoes .btn{padding:.7rem 1.2rem}
+.sobre-ia{align-self:center;justify-self:end;width:min(430px,100%);max-height:calc(100vh - 140px);overflow:auto;background:rgba(13,27,35,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px 22px;color:#d6e1e6;font-size:.88rem;line-height:1.45}
+.sobre-ia .eyebrow{color:var(--ambar)}
+.sobre-ia h2{font-size:1.25rem;font-weight:800;color:#fff;margin:0 0 .6rem}
+.sobre-ia h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#9fb7c2;margin:1rem 0 .4rem;font-family:var(--f-corpo);font-weight:700}
+.sobre-ia p{margin:0 0 .4rem}
+.sobre-ia strong{color:#fff}
+.sobre-ia ol{margin:0;padding-left:1.15rem;display:grid;gap:.3rem}
+.sobre-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sobre-chips li{background:rgba(226,168,44,.14);border:1px solid rgba(226,168,44,.4);color:#fbe7bd;border-radius:999px;padding:.15rem .6rem;font-size:.78rem}
 .inicio-teclas{font-size:.85rem;color:#9fb7c2;display:flex;flex-wrap:wrap;gap:6px 14px}
 kbd{background:#203a47;border:1px solid #3a5866;border-bottom-width:3px;color:#fff;font-family:var(--f-mono);font-size:.78rem;padding:.08rem .38rem;border-radius:5px}
 .faixa-fin{background:#fff;padding-block:10px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
@@ -257,6 +266,7 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
 .testframe{position:fixed;left:0;top:0;height:2000px;border:0;opacity:0;z-index:-1;pointer-events:none}
 @media (max-width:760px){
   .inicio-corpo{grid-template-columns:minmax(0,1fr)}
+  .sobre-ia{justify-self:stretch;width:auto;max-height:none}
   #inicio{background:rgba(13,27,35,.92)}
   #hudDir .prog{min-width:0}
   #hudDir .prog span{display:none}
@@ -380,7 +390,24 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
       </div>
       <div class="inicio-teclas"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> interagir</span><span>clicar no chão para caminhar</span><span>arrastar para rodar</span><span><kbd>V</kbd> muda a câmara</span><span><kbd>M</kbd> planta</span><span><kbd>Esc</kbd> menu</span></div>
     </div>
-    <div></div>
+    <aside class="sobre-ia" aria-labelledby="sobreTit">
+      <p class="eyebrow mb-1">Sobre o projeto</p>
+      <h2 id="sobreTit">Desenvolvido com inteligência artificial</h2>
+      <p>O CTE Online foi construído com o <strong>Claude Code</strong>, um agente de programação da Anthropic, a funcionar com o modelo <strong>Claude Opus 5.5</strong>. A ideia, a planta do edifício, as fotografias e a revisão de cada versão vieram da equipa do CTE.</p>
+      <h3>Como funciona o agente</h3>
+      <ol>
+        <li><strong>Pedido:</strong> o professor descreve em português o que quer mudar, às vezes com uma captura de ecrã.</li>
+        <li><strong>Código:</strong> o agente lê o projeto, altera os ficheiros e reconstrói o jogo.</li>
+        <li><strong>Teste:</strong> abre o jogo num navegador automático, tira fotografias das salas e corrige o que não está bem.</li>
+        <li><strong>Publicação:</strong> guarda as alterações no GitHub, e o jogo fica disponível no GitHub Pages.</li>
+      </ol>
+      <h3>O que o jogo faz</h3>
+      <p class="mb-2">Recria o CTE em 3D a partir da planta real, com salas, mobiliário, portas e laboratórios. Tem 24 níveis de HTML, CSS e JavaScript com correção automática, um mapa 2D, três câmaras e um relatório para o professor.</p>
+      <h3>Tecnologias</h3>
+      <ul class="sobre-chips">
+        <li>HTML · CSS · JavaScript</li><li>three.js r187 (WebGL)</li><li>Bootstrap 5</li><li>Modelos 3D glTF animados</li><li>Planta em JSON</li><li>Python (montagem num só ficheiro)</li><li>Puppeteer + Chromium (testes)</li><li>Git · GitHub Pages</li>
+      </ul>
+    </aside>
   </div>
   <div class="faixa-fin"><img data-img="barra" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Pessoas 2030, Portugal 2030, Cofinanciado pela União Europeia, Operação de Importância Estratégica, ANQEP e EQAVET"></div>
 </section>
