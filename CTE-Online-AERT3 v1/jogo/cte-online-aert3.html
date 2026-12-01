@@ -7702,7 +7702,7 @@ const Mundo = {
   exterior() {
     const sc = this.scene, L = Lote(sc);
     const tronco = this.mat('#6b5440', { roughness: 0.9 }), copa = this.mat('#5f8a4f', { roughness: 0.9, flatShading: true }), copa2 = this.mat('#76a05f', { roughness: 0.9, flatShading: true });
-    const arvores = [[3, -6], [5.5, -9], [21, -7], [24, -3], [-3, 4], [-4, 11], [-3, 18], [26, 6], [26, 14], [25.5, 21], [4, 26], [12, 27], [19, 26.5], [-2.5, -4]];
+    const arvores = [[-3, 4], [-4, 11], [-3, 18], [26, 6], [26, 14], [25.5, 21], [4, 26], [12, 27], [19, 26.5], [-18, -6], [45, -5], [-17, 3], [44, 4]];
     const geoCopa = new THREE.IcosahedronGeometry(1, 1);
     arvores.forEach(([x, z], i) => {
       L.cyl(tronco, x, 1.1, z, 0.13, 2.2);
@@ -7710,20 +7710,63 @@ const Mundo = {
     });
     // rampa: guardas
     if (PLANTA.rampa) { const r = PLANTA.rampa; const g = this.mat('#9aa3a7', { metalness: 0.6, roughness: 0.35 }); L.box(g, (r[0] + r[2]) / 2, 0.9, r[1] + 0.03, r[2] - r[0], 0.04, 0.04); L.box(g, (r[0] + r[2]) / 2, 0.9, r[3] - 0.03, r[2] - r[0], 0.04, 0.04); for (let x = r[0] + 0.2; x < r[2]; x += 1) { L.box(g, x, 0.45, r[1] + 0.03, 0.04, 0.9, 0.04); L.box(g, x, 0.45, r[3] - 0.03, 0.04, 0.9, 0.04); } }
-    // vedações baixas nos limites da área exterior (objeto do jogo)
-    const ved = this.mat('#e2a82c', { roughness: 0.6 }), poste = this.mat('#2b2b2a', { roughness: 0.6 });
-    (DP.limites.barreiras || []).filter(b => b.id.startsWith('b_ext')).forEach(b => {
-      const r = b.r, [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1];
-      L.box(ved, cx, 0.75, cz, Math.max(w, 0.05), 0.08, Math.max(d, 0.05)); L.box(ved, cx, 0.4, cz, Math.max(w, 0.05), 0.08, Math.max(d, 0.05));
-      const len = Math.max(w, d), n = Math.ceil(len / 2);
-      for (let k = 0; k <= n; k++) { const t = k / n; L.box(poste, w > d ? r[0] + t * w : cx, 0.45, w > d ? cz : r[1] + t * d, 0.07, 0.9, 0.07); }
+    L.fechar(true);
+    this.blocosVizinhos();
+  },
+
+  /* ---------- blocos vizinhos à volta do pátio de entrada (fechados, fora do jogo) ----------
+     um bloco igual em frente, com entrada ao centro, e um bloco de cada lado com uma entrada pequena virada para o pátio */
+  blocosVizinhos() {
+    const sc = this.scene, H = PLANTA.peDireito, M = this.M, L = Lote(sc);
+    const cobertura = this.mat('#5b6569', { roughness: 0.92 }), soco = this.mat('#8d9497', { roughness: 0.85 });
+    const vidroEsc = this.mat('#2c3b42', { roughness: 0.12, metalness: 0.55, envMapIntensity: 1.1 });
+    const aro = M.caixilho, pala = this.mat('#d8d9d6', { roughness: 0.6 });
+    // [x0, z0, x1, z1], porta: { face: 'n'|'s'|'e'|'o', t: posição ao longo da face (0–1), w: largura }
+    const blocos = [
+      { r: [0, -33.42, 22.59, -11.15], porta: { face: 's', t: 0.585, w: 2.2 } },
+      { r: [-15.3, -11.15, 6.75, -0.4], porta: { face: 'e', t: 0.32, w: 1.0 } },
+      { r: [19.85, -11.15, 41.9, -0.4], porta: { face: 'o', t: 0.32, w: 1.0 } }
+    ];
+    this.blocosViz = blocos.map(b => b.r);
+    const NOR = { n: [0, -1], s: [0, 1], o: [-1, 0], e: [1, 0] };
+    blocos.forEach(({ r, porta }) => {
+      const [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1];
+      L.box(M.parede, cx, H / 2, cz, w, H, d);
+      L.box(soco, cx, 0.17, cz, w + 0.03, 0.34, d + 0.03);
+      L.box(cobertura, cx, H + 0.09, cz, w + 0.08, 0.18, d + 0.08);
+      Object.entries(NOR).forEach(([f, n]) => {
+        const aoLongoX = n[1] !== 0, comp = aoLongoX ? w : d;
+        const fx = n[0] > 0 ? r[2] : n[0] < 0 ? r[0] : cx, fz = n[1] > 0 ? r[3] : n[1] < 0 ? r[1] : cz;
+        const pos = t => aoLongoX ? [r[0] + t * w, fz] : [fx, r[1] + t * d];
+        const tPorta = porta.face === f ? porta.t : -1, meiaPorta = porta.face === f ? (porta.w / 2 + 0.9) / comp : 0;
+        const nJan = Math.floor((comp - 1.2) / 3.2);
+        for (let k = 0; k < nJan; k++) {
+          const t = (k + 0.5) / nJan;
+          if (tPorta >= 0 && Math.abs(t - tPorta) < meiaPorta + 1.4 / comp) continue;
+          const [x, z] = pos(t), jw = 2.2, jh = PLANTA.alturaJanela || 1.6, y = (PLANTA.peitoril || 0.9) + jh / 2;
+          const sx = aoLongoX ? jw : 0.05, sz = aoLongoX ? 0.05 : jw;
+          L.box(vidroEsc, x + n[0] * 0.02, y, z + n[1] * 0.02, sx, jh, sz);
+          // caixilho: aro, travessa e montante
+          L.box(aro, x + n[0] * 0.035, y + jh / 2, z + n[1] * 0.035, aoLongoX ? jw + 0.06 : 0.04, 0.05, aoLongoX ? 0.04 : jw + 0.06);
+          L.box(aro, x + n[0] * 0.035, y - jh / 2, z + n[1] * 0.035, aoLongoX ? jw + 0.06 : 0.04, 0.05, aoLongoX ? 0.04 : jw + 0.06);
+          L.box(aro, x + n[0] * 0.035, y, z + n[1] * 0.035, aoLongoX ? 0.04 : 0.04, jh, aoLongoX ? 0.04 : 0.04);
+          [-1, 1].forEach(sg => L.box(aro, x + n[0] * 0.035 + (aoLongoX ? sg * jw / 2 : 0), y, z + n[1] * 0.035 + (aoLongoX ? 0 : sg * jw / 2), 0.05, jh, 0.05));
+          // peitoril exterior
+          L.box(M.peitoril, x + n[0] * 0.07, y - jh / 2 - 0.03, z + n[1] * 0.07, aoLongoX ? jw + 0.12 : 0.14, 0.04, aoLongoX ? 0.14 : jw + 0.12);
+        }
+        if (tPorta < 0) return;
+        // entrada: porta envidraçada com aro, degrau e pala
+        const [x, z] = pos(tPorta), pw = porta.w, ph = 2.2;
+        L.box(vidroEsc, x + n[0] * 0.025, ph / 2, z + n[1] * 0.025, aoLongoX ? pw : 0.05, ph, aoLongoX ? 0.05 : pw);
+        L.box(aro, x + n[0] * 0.05, ph + 0.04, z + n[1] * 0.05, aoLongoX ? pw + 0.16 : 0.06, 0.08, aoLongoX ? 0.06 : pw + 0.16);
+        [-1, 1].forEach(sg => L.box(aro, x + n[0] * 0.05 + (aoLongoX ? sg * (pw / 2 + 0.04) : 0), ph / 2, z + n[1] * 0.05 + (aoLongoX ? 0 : sg * (pw / 2 + 0.04)), 0.08, ph, 0.08));
+        if (pw > 1.5) L.box(aro, x + n[0] * 0.05, ph / 2, z + n[1] * 0.05, 0.05, ph, 0.05);
+        const pp = pw + 1.0, pf = pw > 1.5 ? 1.6 : 1.0;
+        L.box(pala, x + n[0] * pf / 2, ph + 0.35, z + n[1] * pf / 2, aoLongoX ? pp : pf, 0.12, aoLongoX ? pf : pp);
+        L.box(soco, x + n[0] * 0.35, 0.04, z + n[1] * 0.35, aoLongoX ? pw + 0.4 : 0.7, 0.08, aoLongoX ? 0.7 : pw + 0.4);
+      });
     });
     L.fechar(true);
-    (DP.limites.barreiras || []).filter(b => b.id.startsWith('b_ext')).forEach(b => {
-      const r = b.r, [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1];
-      const n = w > d ? [0, 1] : (cx < 10 ? [1, 0] : [-1, 0]);
-      this.placa(cx + (w > d ? 0 : n[0] * 0.06), cz + (w > d ? 0.06 : 0), n, 1.3, 0.34, 1.05, (c, W, Hh) => { c.fillStyle = '#e2a82c'; c.fillRect(0, 0, W, Hh); c.fillStyle = '#2a1d00'; c.font = `700 ${Hh * 0.36}px ${FONT}`; c.fillText('Limite da área de jogo', W * 0.05, Hh * 0.62); }, 512);
-    });
   },
 
   /* placa plana encostada a uma parede: (x, z) na face, n = normal [nx, nz] */
@@ -8106,6 +8149,7 @@ const Mundo = {
     if (y > PLANTA.peDireito + 0.4) return false;
     const v = gAt(x, z);
     if (v === WALL || v === BLOCK || v === WIN || v === ALTO) return true;
+    if (y < PLANTA.peDireito + 0.25 && (this.blocosViz || []).some(r => inRect(r, x, z))) return true;
     for (const p of Object.values(PORTAS)) if (inRect(p.box, x, z) && (y > PLANTA.alturaPorta || p.trancada)) return true;
     return false;
   },
