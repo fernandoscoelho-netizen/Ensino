@@ -1613,7 +1613,7 @@ const Mundo = {
     cv.addEventListener('pointermove', e => {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : -0.35, Math.min(1.4, this.camPitch + dy * 0.004));
+      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : -0.35, Math.min(this.primeira ? 1.25 : 0.8, this.camPitch + dy * 0.004));
     });
     cv.addEventListener('pointerup', e => {
       // clique curto sem arrastar: o aluno caminha até ao ponto do chão (contorna paredes e mesas)
@@ -1844,7 +1844,9 @@ const Mundo = {
       return null;
     };
     let pitch = this.camPitch, hit = bate(pitch);
-    while (hit !== null && pitch < 1.32) { pitch += 0.06; hit = bate(pitch); }
+    // perto de paredes a câmara aproxima-se do aluno (por cima do ombro) em vez de subir para uma vista de cima
+    const pitchMax = Math.max(this.camPitch, 0.6);
+    while (hit !== null && hit < 1.2 && pitch < pitchMax) { pitch += 0.05; hit = bate(pitch); }
     this.pitchEf = this.pitchEf == null ? pitch : this.pitchEf + (pitch - this.pitchEf) * (UI.reduzir ? 1 : Math.min(1, dt * 6));
     const pe = Math.max(this.pitchEf, pitch - 0.25);
     let dist = d;
