@@ -411,7 +411,10 @@ function aplicarAvatar() {
   if (!Mundo.aluno) return;
   const modelo = S.av.modelo || 'rapaz';
   if (Mundo.modeloAtual !== modelo && Mundo.pedidoModeloNome !== modelo) { Mundo.pedidoModeloNome = modelo; Mundo.trocarModelo(modelo); }
-  const m = Mundo.aluno.userData.mats; m.camisola.color.set(S.av.camisola); m.cabelo.color.set(S.av.cabelo); m.pele.color.set(S.av.pele);
+  // as cores só se aplicam ao boneco de reserva; os modelos 3D já trazem roupa, pele e cabelo próprios
+  const m = Mundo.aluno.userData.mats || {};
+  if (m.camisola) m.camisola.color.set(S.av.camisola); if (m.cabelo) m.cabelo.color.set(S.av.cabelo); if (m.pele) m.pele.color.set(S.av.pele);
+  document.querySelectorAll('.linha-av-cor').forEach(el => { el.hidden = !!Mundo.modeloAtual; });
 }
 
 document.addEventListener('click', async e => {

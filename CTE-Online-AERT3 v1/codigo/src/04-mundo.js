@@ -505,10 +505,10 @@ function animarAluno(g, fase, amp, t) {
   if (md) {   // modelo 3D animado: mistura parado / andar / correr consoante a velocidade
     const dt = md.t == null ? 0 : Math.min(0.1, Math.max(0, t - md.t)); md.t = t;
     const v = (typeof Mundo !== 'undefined' && Mundo.vel) || 0;
-    const anda = Math.min(1, v / 0.9), corre = Math.min(1, Math.max(0, (v - 2.4) / 0.9)), A = md.acoes;
+    const anda = Math.min(1, v / 0.6), corre = Math.min(1, Math.max(0, (v - 1.9) / 1.2)), A = md.acoes;
     if (A.Idle) A.Idle.setEffectiveWeight(1 - anda);
-    if (A.Walk) { A.Walk.setEffectiveWeight(anda * (1 - corre)); A.Walk.timeScale = Math.min(1.5, Math.max(0.7, v / 1.7)); }
-    if (A.Run) { A.Run.setEffectiveWeight(anda * corre); A.Run.timeScale = Math.min(1.3, Math.max(0.8, v / 3.4)); }
+    if (A.Walk) { A.Walk.setEffectiveWeight(anda * (1 - corre)); A.Walk.timeScale = Math.min(1.9, Math.max(0.6, v / md.vAnda)); }
+    if (A.Run) { A.Run.setEffectiveWeight(anda * corre); A.Run.timeScale = Math.min(1.4, Math.max(0.75, v / md.vCorre)); }
     md.mixer.update(dt);
     return;
   }
@@ -527,7 +527,7 @@ function animarAluno(g, fase, amp, t) {
   p.cab.position.y = 1.6 + sobe + resp; p.cab.rotation.y = -s * 0.04 * amp; p.cab.rotation.z = Math.sin(t * 0.7) * 0.02 * (1 - amp);
 }
 
-/* ---------- modelo 3D do aluno (glTF, Quaternius, CC0) ---------- */
+/* ---------- modelo 3D do aluno (glTF convertido da Microsoft Rocketbox, MIT) ---------- */
 const MODELOS = typeof MODELOS_ALUNO !== 'undefined' ? MODELOS_ALUNO : {};
 function dataUriParaBuffer(u) {
   const s = atob(u.slice(u.indexOf(',') + 1)), b = new Uint8Array(s.length);
@@ -537,43 +537,18 @@ function dataUriParaBuffer(u) {
 function prepararModeloAluno(gltf, sombra) {
   const raiz = gltf.scene, cx = new THREE.Group();
   raiz.updateMatrixWorld(true);
-  // proporções mais realistas: cabeça 20% menor (o modelo original é estilo "chibi")
-  const RED = 0.8, cabeca = raiz.getObjectByName('Head'), caixa = new THREE.Box3().setFromObject(raiz);
-  let topo = caixa.max.y;
-  if (cabeca) {
-    const yc = cabeca.getWorldPosition(new THREE.Vector3()).y;
-    topo = yc + (caixa.max.y - yc) * RED; cabeca.scale.setScalar(RED);
-  }
-  ['FistL', 'FistR'].forEach(n => { const o = raiz.getObjectByName(n); if (o) o.scale.setScalar(0.8); });
-  const fixos = new Set(['Head.scale', 'FistL.scale', 'FistR.scale']);
-  gltf.animations.forEach(a => { a.tracks = a.tracks.filter(t => !fixos.has(t.name)); });
-  const esc = 1.66 / (topo - caixa.min.y);
+  // os avatares são adultos: a 95% ficam com altura de aluno do secundário (cerca de 1,62 a 1,74 m)
+  const caixa = new THREE.Box3().setFromObject(raiz), esc = 0.95;
   raiz.scale.setScalar(esc); raiz.position.y = -caixa.min.y * esc;
-  const tons = { Pants: ['#34465e', 0.92], Belt: ['#2a2420', 0.6], Face: ['#1d1a19', 0.35] }, mats = {};
-  const sapatos = new THREE.MeshStandardMaterial({ color: '#e8e6e0', roughness: 0.6, name: 'Sapatos' });
-  // os pés fazem parte da pele no modelo: separa-os num segundo material (sapatilhas)
-  const separarPes = o => {
-    const g = o.geometry, pos = g.attributes.position, idx = g.index; if (!idx) return;
-    const a = [], b = [];
-    for (let i = 0; i < idx.count; i += 3) {
-      const i0 = idx.getX(i), i1 = idx.getX(i + 1), i2 = idx.getX(i + 2);
-      (Math.max(pos.getY(i0), pos.getY(i1), pos.getY(i2)) < 0.24 ? b : a).push(i0, i1, i2);
-    }
-    if (!b.length) return;
-    g.setIndex(a.concat(b)); g.clearGroups(); g.addGroup(0, a.length, 0); g.addGroup(a.length, b.length, 1);
-    o.material = [o.material, sapatos];
-  };
   raiz.traverse(o => {
     if (!o.isMesh) return;
-    const m = new THREE.MeshStandardMaterial({ color: o.material.color, roughness: 0.8, metalness: 0, name: o.material.name });
-    if (m.name === 'Skin') { m.roughness = 0.55; mats.pele = m; }
-    else if (m.name === 'Shirt') { m.roughness = 0.92; mats.camisola = m; }
-    else if (m.name === 'Hair') { m.roughness = 0.7; mats.cabelo = m; }
-    else if (tons[m.name]) { if (tons[m.name][0]) m.color.set(tons[m.name][0]); m.roughness = tons[m.name][1]; }
-    o.material = m; if (m.name === 'Skin') separarPes(o);
+    [].concat(o.material).forEach(m => {
+      m.envMapIntensity = 0.6;
+      if (m.name === 'opacity') { m.alphaTest = 0.4; m.side = THREE.DoubleSide; m.transparent = false; }   // cabelo e pestanas
+      if (m.map) m.map.anisotropy = 4;
+    });
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
   });
-  if (!mats.pele || !mats.camisola || !mats.cabelo) throw new Error('materiais em falta no modelo');
   cx.add(raiz); if (sombra) cx.add(sombra.clone());
   const mixer = new THREE.AnimationMixer(raiz), acoes = {};
   ['Idle', 'Walk', 'Run'].forEach(n => {
@@ -582,7 +557,8 @@ function prepararModeloAluno(gltf, sombra) {
   });
   if (!acoes.Idle || !acoes.Walk) throw new Error('animações em falta no modelo');
   mixer.update(0);
-  return { cx, mats, mixer, acoes, t: null };
+  // velocidades naturais das animações (m/s), para os passos acompanharem o chão
+  return { cx, mats: {}, mixer, acoes, t: null, vAnda: 1.1 * esc, vCorre: 2.8 * esc };
 }
 
 /* ---------- lotes de geometria repetida (InstancedMesh) ---------- */
@@ -1569,7 +1545,8 @@ const Mundo = {
     if (!uri || !THREE.GLTFLoader) return;
     const falhou = e => { if (pedido === this.pedidoModelo) console.warn('Modelo 3D do aluno indisponível; fica o boneco.', e); };
     try {
-      new THREE.GLTFLoader().parse(dataUriParaBuffer(uri), '', gltf => {
+      const ld = new THREE.GLTFLoader(); if (THREE.MeshoptDecoder) ld.setMeshoptDecoder(THREE.MeshoptDecoder);
+      ld.parse(dataUriParaBuffer(uri), '', gltf => {
         if (pedido !== this.pedidoModelo) return;
         try {
           const md = prepararModeloAluno(gltf, this.boneco.getObjectByName('sombra'));

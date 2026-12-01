@@ -50,7 +50,7 @@ python3 tools/preparar_fotos.py         # endireita a fotografia do painel centr
 | `src/01-data.js` | Lê os dados da planta e prepara salas, portas e consolas |
 | `src/02-missoes.js` | Missões e níveis (32 níveis) |
 | `src/03-motor.js` | Execução e verificação do código dos alunos (iframe isolado) |
-| `vendor/personagens/` | Modelos 3D animados do aluno (rapaz e rapariga, glTF, Quaternius, CC0), embutidos no HTML pelo `build.py` |
+| `vendor/personagens/` | Modelos 3D realistas e animados do aluno (rapaz e rapariga, glTF, Microsoft Rocketbox, MIT), embutidos no HTML pelo `build.py` |
 | `src/04-mundo.js` | Cena 3D (Three.js r187): paredes, portas com óculo, janelas e estores, cacifos, mobiliário, personagem, navegação por clique (A*), efeitos |
 | `src/05-ui.js` | Interface: consola, menu, relatório do professor |
 | `src/07-mapa2d.js` | Mapa 2D, comparação com a planta, ligações e editor de dados |

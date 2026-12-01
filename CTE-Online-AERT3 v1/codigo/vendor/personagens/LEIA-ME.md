@@ -2,10 +2,23 @@
 
 | Ficheiro | Origem | Licença |
 |---|---|---|
-| `aluno-rapaz.glb` | Quaternius, *Ultimate Animated Character Pack*, modelo `Casual2_Male` | CC0 1.0 (domínio público) |
-| `aluno-rapariga.glb` | Quaternius, *Ultimate Animated Character Pack*, modelo `Casual2_Female` | CC0 1.0 (domínio público) |
+| `aluno-rapaz.glb` | Microsoft Rocketbox Avatar Library, avatar `Male_Adult_06` | MIT (ver `LICENSE-Rocketbox.txt`) |
+| `aluno-rapariga.glb` | Microsoft Rocketbox Avatar Library, avatar `Female_Adult_08` | MIT (ver `LICENSE-Rocketbox.txt`) |
 
-Autor: [Quaternius](https://quaternius.com). Os modelos são CC0: podem ser usados, alterados e redistribuídos sem atribuição obrigatória; o crédito fica aqui por cortesia.
-Cópia obtida do repositório público `electronstudio/godot_vr_wave_shooter` (pasta `models/characters/`), que credita Quaternius.
+Fonte: <https://github.com/microsoft/Microsoft-Rocketbox>. Copyright (c) 2020 Microsoft.
 
-Cada modelo traz as animações `Idle`, `Walk`, `Run`, `PickUp`, `Punch`, `RecieveHit` e `SitDown`. O jogo usa `Idle`, `Walk` e `Run`, e muda as cores dos materiais `Shirt` (camisola), `Hair` (cabelo) e `Skin` (pele) conforme a escolha do aluno. Ajustes feitos no jogo (os ficheiros `.glb` ficam como vieram): a cabeça e as mãos ficam 20% mais pequenas para proporções mais realistas, os pés passam a sapatilhas brancas, os olhos ficam escuros e as calças em ganga. Se o modelo não carregar, o jogo usa a personagem desenhada em código (`criarAluno` em `src/04-mundo.js`).
+## Conteúdo
+
+- Malha de alta resolução, com texturas fotográficas de corpo e cabeça (cor a 1024 px e relevo a 512 px), e cabelo e pestanas com transparência.
+- Três animações da mesma biblioteca (`Assets/Animations`): `Idle` (`*_idle_neutral_01`, primeiros 6 s), `Walk` (`*_walk_neutral_01`) e `Run` (`*_run_neutral_01`). O deslocamento da raiz foi retirado para as animações ficarem no sítio; o jogo é que move o aluno.
+- Comprimido com meshopt (`EXT_meshopt_compression`), por isso o jogo usa o `MeshoptDecoder` do three.js.
+
+## Como foram gerados
+
+Os scripts estão em `codigo/tools/rocketbox/`:
+
+1. Converter as texturas TGA para PNG (1024 px para cor, 512 px para relevo; transparência quantizada).
+2. `converter.html` + `converter.js`: carrega o FBX com o `FBXLoader` num Chrome sem cabeça, junta as animações, limpa as faixas e exporta GLB com o `GLTFExporter`.
+3. `otimizar.mjs` (glTF-Transform + meshoptimizer): `dedup`, `prune`, `resample` e compressão meshopt.
+
+No jogo, o modelo fica a 95% do tamanho original, o que dá 1,74 m ao rapaz e 1,62 m à rapariga. Se o modelo não carregar, aparece a personagem desenhada em código (`criarAluno` em `src/04-mundo.js`), e aí podem escolher-se as cores.

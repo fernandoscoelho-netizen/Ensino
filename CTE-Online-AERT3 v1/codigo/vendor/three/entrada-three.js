@@ -4,3 +4,4 @@ export { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
