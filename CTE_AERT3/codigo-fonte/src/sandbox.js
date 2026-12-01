@@ -3,7 +3,7 @@ import {validate} from './validation.js';
 import p5source from 'p5/lib/p5.min.js?raw';
 const escScript=s=>s.replace(/<\/script/gi,'<\\/script');
 let assets;
-export async function brandData(){if(!assets)assets=Promise.all(['logo-cte.png','rodape.png'].map(async name=>{const b=await(await fetch(`/assets/${name}`)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});}));return assets;}
+export async function brandData(){if(!assets)assets=Promise.all(['logo-cte.png','rodape.png'].map(async name=>{const b=await(await fetch(`./assets/${name}`)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});}));return assets;}
 export function safeHTML(html,brands){const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script,iframe,object,embed,base,link,meta,style').forEach(e=>e.remove());for(const el of doc.querySelectorAll('*'))for(const a of [...el.attributes])if(a.name.startsWith('on')||a.name==='srcdoc'||/javascript:/i.test(a.value))el.removeAttribute(a.name);doc.querySelectorAll('img[data-brand]').forEach(e=>{e.src=brands[e.dataset.brand==='logo'?0:1];});return doc.body.innerHTML;}
 export async function runCode(host,mission,code,{verify=false,width=800}={}){
  host.replaceChildren();const token=crypto.randomUUID();let js;
