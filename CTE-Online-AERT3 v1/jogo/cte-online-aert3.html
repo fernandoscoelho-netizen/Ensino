@@ -356,7 +356,7 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
         <button class="btn btn-outline-light btn-lg" data-acao="entrarPlanta">Mapa 2D</button>
         <button class="btn btn-link link-light" data-acao="creditos">Créditos</button>
       </div>
-      <div class="inicio-teclas"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> interagir</span><span>clicar no chão para caminhar</span><span>arrastar para rodar</span><span><kbd>V</kbd> 1.ª pessoa</span><span><kbd>M</kbd> planta</span><span><kbd>Esc</kbd> menu</span></div>
+      <div class="inicio-teclas"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> interagir</span><span>clicar no chão para caminhar</span><span>arrastar para rodar</span><span><kbd>V</kbd> muda a câmara</span><span><kbd>M</kbd> planta</span><span><kbd>Esc</kbd> menu</span></div>
     </div>
     <div></div>
   </div>
@@ -380,7 +380,7 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
       <div class="menu-grid">
         <button class="btn btn-primary" data-acao="continuar">Continuar <kbd>Esc</kbd></button>
         <button class="btn btn-outline-primary" data-acao="planta">Mapa 2D e comparação com a planta <kbd>M</kbd></button>
-        <button class="btn btn-outline-primary" data-acao="camara">Trocar vista (1.ª / 3.ª pessoa) <kbd>V</kbd></button>
+        <button class="btn btn-outline-primary" data-acao="camara">Mudar câmara (atrás / livre / 1.ª pessoa) <kbd>V</kbd></button>
         <button class="btn btn-outline-primary" data-acao="voltarEntrada">Voltar à entrada</button>
         <button class="btn btn-outline-primary" data-acao="personagem">Mudar a personagem</button>
         <button class="btn btn-outline-primary" data-acao="professor">Relatório do professor</button>
@@ -6531,6 +6531,8 @@ const PORTAS = {};
     else if (m.c && m.raio) { const rr = m.raio * (m.tipo === 'mesa_diamond' ? 0.86 : 1); gFillFn([m.c[0] - rr, m.c[1] - rr, m.c[0] + rr, m.c[1] + rr], (x, y) => Math.hypot(x - m.c[0], y - m.c[1]) <= rr, PROP); }
     else if (m.r) gFill(m.r, PROP, v => v === WALK);
   });
+  // cadeiras: o aluno contorna-as (antes atravessava-as)
+  ((DP.cadeiras && DP.cadeiras.lista) || []).forEach(c => { const [x, z] = c.c, rr = 0.2; gFillFn([x - rr, z - rr, x + rr, z + rr], (px, pz) => Math.hypot(px - x, pz - z) <= rr, PROP); });
   (DP.a_construir || []).concat(DP.existente_sem_tipo || []).forEach(c => gFill(c.r, c.tipo === 'cacifos' ? ALTO : PROP, v => v === WALK));
   if (SALAS.m6 && SALAS.m6.impressora) gFill(SALAS.m6.impressora.r, PROP, v => v === WALK);
   (DP.limites.barreiras || []).forEach(b => gFill(b.r, BLOCK, v => v === WALK || v === VOID));
@@ -6628,7 +6630,7 @@ const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 function texRepetida(tamanhoM, draw, px = 512) {
   const t = canvasTex(px, px, draw);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData.tam = tamanhoM;
-  t.anisotropy = 8;
+  t.anisotropy = 16;   // limitado pelo GPU; reduz o cintilar dos pavimentos vistos de lado
   return t;
 }
 /* textura de dados (não-cor) para mapas de rugosidade/relevo */
@@ -6643,18 +6645,18 @@ function prepararTexturas() {
   // vinil das salas (cinzento claro, salpicado, como nas fotografias)
   TEX.vinil = texRepetida(2.0, (c, w, h) => {
     c.fillStyle = '#92969b'; c.fillRect(0, 0, w, h);
-    salpicos(c, w, h, 5200, ['rgba(70,80,88,.28)', 'rgba(255,255,255,.55)', 'rgba(120,132,140,.3)', 'rgba(40,48,56,.18)'], 0.6, 1.8);
+    salpicos(c, w, h, 3200, ['rgba(70,80,88,.16)', 'rgba(255,255,255,.26)', 'rgba(120,132,140,.18)', 'rgba(40,48,56,.1)'], 1.2, 2.6);
     const g = c.createRadialGradient(w * .3, h * .4, 10, w * .5, h * .5, w * .8); g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(0,0,0,.04)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   }, 1024);
   // vinil dos corredores: cinzento-azulado com pintas claras (fotografia do corredor)
   TEX.vinilCorr = texRepetida(1.6, (c, w, h) => {
     c.fillStyle = '#80858c'; c.fillRect(0, 0, w, h);
-    salpicos(c, w, h, 4200, ['rgba(225,230,236,.55)', 'rgba(185,195,205,.4)', 'rgba(45,55,66,.3)', 'rgba(110,125,140,.4)'], 0.5, 1.5);
+    salpicos(c, w, h, 2600, ['rgba(225,230,236,.26)', 'rgba(185,195,205,.22)', 'rgba(45,55,66,.14)', 'rgba(110,125,140,.2)'], 1.2, 2.6);
   }, 1024);
   TEX.vinilRug = texDados(1.6, (c, w, h) => { c.fillStyle = '#a8a8a8'; c.fillRect(0, 0, w, h); salpicos(c, w, h, 900, ['#d0d0d0', '#808080'], 1, 3); });
   TEX.terrazo = texRepetida(1.2, (c, w, h) => {
     c.fillStyle = '#d8d1c3'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { const g = rnd(); c.fillStyle = g < .35 ? 'rgba(120,108,92,.55)' : g < .7 ? 'rgba(250,248,240,.7)' : 'rgba(150,160,158,.5)'; c.beginPath(); c.arc(rnd() * w, rnd() * h, 1 + rnd() * 3.5, 0, 7); c.fill(); }
+    for (let i = 0; i < 2600; i++) { const g = rnd(); c.fillStyle = g < .35 ? 'rgba(120,108,92,.32)' : g < .7 ? 'rgba(250,248,240,.38)' : 'rgba(150,160,158,.3)'; c.beginPath(); c.arc(rnd() * w, rnd() * h, 1 + rnd() * 3.5, 0, 7); c.fill(); }
     c.strokeStyle = 'rgba(140,130,115,.6)'; c.lineWidth = 3; c.strokeRect(0, 0, w / 2, h / 2); c.strokeRect(w / 2, 0, w / 2, h / 2); c.strokeRect(0, h / 2, w / 2, h / 2); c.strokeRect(w / 2, h / 2, w / 2, h / 2);
   });
   TEX.calcada = texRepetida(1.6, (c, w, h) => {
@@ -6667,7 +6669,7 @@ function prepararTexturas() {
   TEX.relva = texRepetida(4, (c, w, h) => {
     c.fillStyle = '#6f8f5f'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(${rnd() < .5 ? '90,120,60' : '60,80,45'},.25)`; c.beginPath(); c.arc(rnd() * w, rnd() * h, 20 + rnd() * 70, 0, 7); c.fill(); }
-    for (let i = 0; i < 12000; i++) { c.strokeStyle = `rgba(${rnd() < .5 ? '55,85,40' : '160,190,115'},${0.15 + rnd() * 0.3})`; const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - .5) * 4, y - 3 - rnd() * 5); c.stroke(); }
+    for (let i = 0; i < 12000; i++) { c.strokeStyle = `rgba(${rnd() < .5 ? '55,85,40' : '160,190,115'},${0.08 + rnd() * 0.14})`; const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - .5) * 4, y - 3 - rnd() * 5); c.stroke(); }
   });
   TEX.madeira = texRepetida(1.0, (c, w, h) => {
     c.fillStyle = '#cfae84'; c.fillRect(0, 0, w, h);
@@ -6687,7 +6689,7 @@ function prepararTexturas() {
   // teto acústico perfurado (placas de 0,6 m)
   TEX.teto = texRepetida(1.2, (c, w, h) => {
     c.fillStyle = '#f3f3f0'; c.fillRect(0, 0, w, h);
-    c.fillStyle = 'rgba(70,72,74,.55)';
+    c.fillStyle = 'rgba(70,72,74,.16)';   // perfuração suave: com contraste forte a grelha regular cintila (moiré)
     const p = w / 2, n = 18, e = p / n;
     for (let by = 0; by < 2; by++) for (let bx = 0; bx < 2; bx++) for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) { c.beginPath(); c.arc(bx * p + i * e, by * p + j * e, 1.6, 0, 7); c.fill(); }
     c.fillStyle = 'rgba(150,150,145,.6)'; c.fillRect(0, 0, w, 2); c.fillRect(0, h / 2 - 1, w, 2); c.fillRect(0, 0, 2, h); c.fillRect(w / 2 - 1, 0, 2, h);
@@ -7049,7 +7051,7 @@ function Lote(scene) {
    ========================================================= */
 const Mundo = {
   pronto: false, pausa: true, qualidade: 'normal',
-  keys: {}, joy: { x: 0, y: 0 }, camYaw: 0, camPitch: 0.52, camDist: 4.8, primeira: false,
+  keys: {}, joy: { x: 0, y: 0 }, camYaw: 0, camPitch: 0.3, camDist: 3.6, primeira: false, modoCam: 'atras',
   pos: { x: PLANTA.inicio.x, z: PLANTA.inicio.y }, yaw: 0, vel: 0, fase: 0, t: 0,
   salas: {}, folhas: {}, interativos: [], foco: null, vista: null, faixa: 0, ecrasMonitor: [], pisos: {}, caminho: null,
 
@@ -7066,7 +7068,7 @@ const Mundo = {
     r.shadowMap.type = THREE.PCFShadowMap;
     const sc = this.scene = new THREE.Scene();
     sc.fog = new THREE.Fog('#dde6ec', 45, 110);
-    this.cam = new THREE.PerspectiveCamera(58, 1, 0.05, 220);
+    this.cam = new THREE.PerspectiveCamera(58, 1, 0.1, 160);
     this.hemi = new THREE.HemisphereLight('#f6f9ff', '#9aa29c', 0.9); sc.add(this.hemi);
     const sol = this.sol = new THREE.DirectionalLight('#fff1dc', 2.6);
     sol.position.set(-6, 22, -12); sol.target.position.set(11, 0, 9); sc.add(sol, sol.target);
@@ -7135,7 +7137,8 @@ const Mundo = {
     PLANTA.volumes.forEach(r => piso(r, TEX.vinilCorr, -0.006, '#8c9396'));
     PLANTA.espacos.forEach(s => {
       const tex = s.tipoJogo === 'sala' ? TEX.vinil : s.id === 'entrada' ? TEX.terrazo : TEX.vinilCorr;
-      s.meshes = s.rects.map(r => piso(r, tex, 0.001, s.tipoJogo === 'bloqueado' ? '#6d7578' : '#ffffff', tex === TEX.vinilCorr ? { roughnessMap: TEX.vinilRug, roughness: 0.8 } : {}));
+      const yP = 0.001 + (PLANTA.espacos.indexOf(s) % 7) * 0.0006;   // pisos vizinhos a alturas ligeiramente diferentes (sem z-fighting)
+      s.meshes = s.rects.map(r => piso(r, tex, yP, s.tipoJogo === 'bloqueado' ? '#6d7578' : '#ffffff', tex === TEX.vinilCorr ? { roughnessMap: TEX.vinilRug, roughness: 0.8 } : {}));
     });
     // paredes, rodapé e topos
     const L = Lote(sc);
@@ -7145,7 +7148,7 @@ const Mundo = {
       const [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1];
       L.box(M.parede, cx, H / 2, cz, w, H, d);
       L.box(M.paredeTopo, cx, H + 0.012, cz, w, 0.024, d);
-      const e2 = ext(r, 0.012); L.box(M.rodape, cx, 0.05, cz, e2[2] - e2[0], 0.1, e2[3] - e2[1]);
+      const e2 = ext(r, 0.02); L.box(M.rodape, cx, 0.05, cz, e2[2] - e2[0], 0.1, e2[3] - e2[1]);
     });
     // lambrim de painéis (1,4 m) só nas faces viradas para corredores, átrio e passagens (como nas fotografias)
     const HL = 1.4, circ = (x, z) => { const e = espacoEm(x, z); return !!e && e.tipoJogo === 'circulacao' && e.id !== 'entrada'; };
@@ -7209,7 +7212,8 @@ const Mundo = {
     const hp = PLANTA.alturaPorta;
     Object.values(PORTAS).forEach(p => {
       const b = p.box, [cx, cz] = centroR(b), w = b[2] - b[0], d = b[3] - b[1];
-      if (p.jogavel !== false || p.vistaAberta) {
+      if (p.vistaAberta) return;   // escadas: abertas para o átrio até ao teto, sem verga nem aro (fotografias)
+      if (p.jogavel !== false) {
         L.box(M.parede, cx, (hp + H) / 2, cz, w, H - hp, d);
         L.box(M.paredeTopo, cx, H + 0.012, cz, w, 0.024, d);
         if (p.id === 'p_exterior' || p.id === 'p_rampa') return;
@@ -7258,7 +7262,8 @@ const Mundo = {
         tex.anisotropy = 8;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(L, H), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
         m.rotation.y = rot; m.receiveShadow = true;
-        if (d.eixo === 'y') m.position.set(f + n[0] * 0.012, H / 2, meio); else m.position.set(meio, H / 2, f + n[1] * 0.012);
+        // 16 mm da parede: à frente do lambrim (12 mm); antes coincidia com ele e cintilava
+        if (d.eixo === 'y') m.position.set(f + n[0] * 0.016, H / 2, meio); else m.position.set(meio, H / 2, f + n[1] * 0.016);
         sc.add(m);
       }
     });
@@ -7368,19 +7373,27 @@ const Mundo = {
         L.box(degrau, (r[0] + r[2]) / 2, h / 2, z1 - cob / 2, r[2] - r[0], h, cob);
       }
     }
-    // guarda entre lanços
-    // guarda maciça entre lanços (cinzento-clara, a acompanhar a inclinação) com corrimão em inox, como na fotografia
-    const inox = this.mat('#c9ced0', { metalness: 0.9, roughness: 0.25 });
-    if (lancoDir && lancoEsq) {
-      const r = lancoDir.r, n = lancoDir.degraus, z0 = r[1], z1 = r[1] + n * cob, x = (lancoEsq.r[2] + r[0]) / 2, esp2 = 0.12;
-      const sh = new THREE.Shape(); sh.moveTo(z0 - 0.05, 0); sh.lineTo(z1, 0); sh.lineTo(z1, n * esp + 0.95); sh.lineTo(z0 + cob, esp + 0.95); sh.lineTo(z0 - 0.05, esp + 0.95);
-      const gg = new THREE.ExtrudeGeometry(sh, { depth: esp2, bevelEnabled: false }); gg.rotateY(-Math.PI / 2);
-      const guarda = new THREE.Mesh(gg, this.mat('#d9d9d4', { roughness: 0.6 })); guarda.position.set(x + esp2 / 2, 0, 0); guarda.castShadow = guarda.receiveShadow = true; sc.add(guarda);
-      const corr = (xx, ya, yb, za, zb) => { const a = new THREE.Vector3(xx, ya, za), b = new THREE.Vector3(xx, yb, zb), len = a.distanceTo(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 12), inox); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); c.castShadow = true; sc.add(c); };
-      corr(x, esp + 1.0, n * esp + 1.0, z0 + cob, z1);
-      // corrimão de parede do outro lado do lanço
-      corr(r[2] - 0.06, esp + 0.9, n * esp + 0.9, z0 + cob, z1);
+    // como nas fotografias: do lado da passagem, um muro baixo que acompanha a inclinação (sem corrimão por cima),
+    // e do lado da parede (painéis bege) um corrimão escuro fixo à parede
+    if (lancoDir) {
+      const r = lancoDir.r, n = lancoDir.degraus, z0 = r[1], z1 = r[1] + n * cob, eM = 0.12, hM = 0.95, xM = r[2] - eM / 2;
+      const zFim = PLANTA.espacos.find(s => s.id === 'escadas').rects[0][3];
+      const sh = new THREE.Shape();
+      sh.moveTo(z0 - 0.08, 0); sh.lineTo(zFim, 0); sh.lineTo(zFim, H); sh.lineTo(z1 + 0.3, H);
+      sh.lineTo(z1 + 0.3, n * esp + hM); sh.lineTo(z0 + cob, esp + hM); sh.lineTo(z0 - 0.08, esp + hM);
+      const gg = new THREE.ExtrudeGeometry(sh, { depth: eM, bevelEnabled: false }); gg.rotateY(-Math.PI / 2);
+      const muro = new THREE.Mesh(gg, this.mat('#e3e3de', { roughness: 0.65 })); muro.position.set(xM + eM / 2 + 0.015, 0, 0); /* 15 mm para fora: não coincide com as pontas dos degraus */ muro.castShadow = muro.receiveShadow = true; sc.add(muro);
+      // capeamento do muro (aresta mais clara)
+      const capa = (ya, yb, za, zb) => { const a = new THREE.Vector3(xM, ya, za), b2 = new THREE.Vector3(xM, yb, zb), len = a.distanceTo(b2); const c = new THREE.Mesh(new THREE.BoxGeometry(eM + 0.02, 0.025, len), this.mat('#f1f1ee', { roughness: 0.5 })); c.position.copy(a).add(b2).multiplyScalar(0.5); c.lookAt(b2); c.castShadow = true; sc.add(c); };
+      capa(esp + hM + 0.012, esp + hM + 0.012, z0 - 0.08, z0 + cob); capa(esp + hM + 0.012, n * esp + hM + 0.012, z0 + cob, z1 + 0.3);
+      const corrMat = this.mat('#3b3f42', { roughness: 0.4, metalness: 0.3 });
+      const xp = r[0] + 0.07, a = new THREE.Vector3(xp, esp + 0.9, z0 + cob), b2 = new THREE.Vector3(xp, n * esp + 0.9, z1), len = a.distanceTo(b2);
+      const corr = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 12), corrMat); corr.position.copy(a).add(b2).multiplyScalar(0.5);
+      corr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b2.clone().sub(a).normalize()); corr.castShadow = true; sc.add(corr);
+      [0.12, 0.5, 0.88].forEach(f => { const pz = a.z + (b2.z - a.z) * f, py = a.y + (b2.y - a.y) * f; const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.02, 0.02), corrMat); s2.position.set(xp - 0.035, py, pz); sc.add(s2); });
     }
+    // teto por cima da escada (o lanço superior não é modelado)
+    PLANTA.espacos.filter(s => s.id === 'escadas').forEach(s => s.rects.forEach(r => { const [cx, cz] = centroR(r); L.box(this.mat('#eeeeeb', { roughness: 0.8 }), cx, H - 0.02, cz, r[2] - r[0] + 0.04, 0.04, r[3] - r[1]); }));
     // tetos dos compartimentos fechados
     PLANTA.espacos.filter(s => s.tipoJogo === 'bloqueado' && s.id !== 'escadas' && s.id !== 'arrecadacao').forEach(s => s.rects.forEach(r => {
       const [cx, cz] = centroR(r); L.box(this.M.nucleo, cx, H - 0.02, cz, r[2] - r[0], 0.04, r[3] - r[1]);
@@ -7622,7 +7635,8 @@ const Mundo = {
       porta2: new THREE.MeshStandardMaterial({ color: '#e1dfd5', map: TEX.cacifo, roughness: 0.42 }),
       rodape: this.mat('#b9bab6', { roughness: 0.6 }), puxador: this.mat('#c9ced0', { metalness: 0.9, roughness: 0.25 })
     });
-    const base = 0.1, topo = H - 0.01, alto = topo - base, filas = 5, hp = alto / filas;
+    // 4 portas por coluna (fotografias): a 5.ª fila junto ao teto não existe, fica parede por cima
+    const base = 0.1, filas = 4, hp = (H - 0.01 - base) / 5, alto = hp * filas;
     const colunas = Math.max(1, Math.round(len / 0.42)), lc = len / colunas;
     const frente = lx ? (n[1] > 0 ? r[3] : r[1]) : (n[0] > 0 ? r[2] : r[0]);
     // corpo e rodapé recuado
@@ -8051,7 +8065,7 @@ const Mundo = {
     cv.addEventListener('pointermove', e => {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : 0.12, Math.min(1.25, this.camPitch + dy * 0.004));
+      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : -0.35, Math.min(1.4, this.camPitch + dy * 0.004));
     });
     cv.addEventListener('pointerup', e => {
       // clique curto sem arrastar: o aluno caminha até ao ponto do chão (contorna paredes e mesas)
@@ -8059,7 +8073,7 @@ const Mundo = {
       drag = null;
     });
     cv.addEventListener('pointercancel', () => { drag = null; });
-    cv.addEventListener('wheel', e => { e.preventDefault(); this.camDist = Math.max(2.4, Math.min(9, this.camDist + e.deltaY * 0.004)); }, { passive: false });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.camDist = Math.max(1.6, Math.min(9, this.camDist + e.deltaY * 0.004)); }, { passive: false });
     window.addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],.offcanvas,.modal')) return;
       this.keys[e.code] = true;
@@ -8093,7 +8107,14 @@ const Mundo = {
     for (const p of Object.values(PORTAS)) if (inRect(p.box, x, z) && (y > PLANTA.alturaPorta || p.trancada)) return true;
     return false;
   },
-  trocarVista() { this.primeira = !this.primeira; this.aluno.visible = !this.primeira; if (!this.primeira) this.camPitch = Math.max(0.3, this.camPitch); UI.toast(this.primeira ? 'Vista na primeira pessoa' : 'Vista na terceira pessoa'); },
+  // três câmaras: atrás do aluno (segue-o), livre (orbita com o rato) e primeira pessoa
+  trocarVista() {
+    const ordem = ['atras', 'livre', 'primeira'], prox = ordem[(ordem.indexOf(this.modoCam) + 1) % 3];
+    this.modoCam = prox; this.primeira = prox === 'primeira'; this.aluno.visible = !this.primeira;
+    if (prox === 'atras') { this.camYaw = this.yaw; this.camPitch = 0.3; this.camDist = 3.6; }
+    if (prox === 'livre') { this.camPitch = 0.55; this.camDist = 4.8; }
+    UI.toast({ atras: 'Câmara atrás do aluno (A/D rodam, W/S andam)', livre: 'Câmara livre (arrasta para rodar à volta)', primeira: 'Vista na primeira pessoa' }[prox]);
+  },
   teleporte(x, z, yaw = 0) { this.pararCaminho && this.alvoMarca && this.pararCaminho(); this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.camYaw = yaw; const e = espacoEm(x, z); this.salaAtual = e ? e.nome : 'Exterior'; UI.mostrarSala(this.salaAtual); this.cIni = false; },
 
   /* ---------- navegação por clique: caminho mais curto na grelha (A*) ---------- */
@@ -8207,8 +8228,13 @@ const Mundo = {
         if (Math.hypot(this.pos.x - x0, this.pos.z - z0) < 1e-4 && this.vel > 0.5) this.bloqueado = (this.bloqueado || 0) + dt; else this.bloqueado = 0;
         if (this.bloqueado > 0.6) this.pararCaminho();
         // a câmara roda suavemente para trás do aluno
-        let d = this.yaw - this.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.camYaw += d * Math.min(1, dt * 1.5);
+        let d = this.yaw - this.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.camYaw += d * Math.min(1, dt * (this.modoCam === 'atras' ? 3 : 1.5));
       }
+    } else if (this.modoCam === 'atras') {
+      // câmara atrás: A/D rodam o aluno e a câmara, W/S andam para a frente e para trás
+      if (Math.abs(ix) > 0.05) this.camYaw -= Math.max(-1, Math.min(1, ix)) * dt * 2.2;
+      this.passo(dt, 0, iz, true);
+      if (Math.abs(iz) < 0.05 && Math.abs(ix) > 0.05) { let d = this.camYaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 12); }
     } else this.passo(dt, ix, iz, true);
     const amp = Math.min(1, this.vel / 2.1);
     this.fase += dt * (5 + this.vel * 2.4) * (amp > 0.05 ? 1 : 0);
@@ -8279,6 +8305,8 @@ const Mundo = {
     if (PLANTA.volumes.some(r => inRect(r, this.pos.x, this.pos.z)) && !(espacoEm(this.pos.x, this.pos.z) || {}).id?.startsWith('escadas')) dist = Math.max(0.9, Math.min(dist, (PLANTA.peDireito - 0.25 - alvo.y) / Math.max(0.05, Math.sin(pe))));
     const cp = Math.cos(pe), sp = Math.sin(pe);
     const dir = new THREE.Vector3(-Math.sin(this.camYaw) * cp, sp, -Math.cos(this.camYaw) * cp);
+    if (dir.y < 0) dist = Math.max(0.8, Math.min(dist, (alvo.y - 0.3) / -dir.y));   // olhar de baixo: a câmara fica acima do chão
+    if (pe < 0.15) alvo.y += (0.15 - pe) * 0.6;
     const want = alvo.clone().addScaledVector(dir, dist);
     const k = UI.reduzir ? 1 : Math.min(1, dt * 9);
     cam.position.lerp(want, this.cIni ? k : 1); this.cIni = true;
