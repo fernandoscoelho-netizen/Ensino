@@ -73,9 +73,10 @@
       <p class="inicio-lead">Uma falha informática deixou o CTE em modo de segurança. Percorre as salas E1 a E6, resolve os desafios de HTML, CSS e JavaScript e volta a ligar cada espaço. O teu código muda a própria sala.</p>
       <div class="cartao-inicio">
         <div><label for="iNome" class="form-label mb-1">O teu nome</label><input id="iNome" class="form-control" autocomplete="off" maxlength="40" placeholder="Nome e apelido"></div>
-        <div class="linha-av"><span class="small fw-bold">Camisola</span><div class="amostras" data-av="camisola"></div></div>
-        <div class="linha-av"><span class="small fw-bold">Cabelo</span><div class="amostras" data-av="cabelo"></div></div>
-        <div class="linha-av"><span class="small fw-bold">Pele</span><div class="amostras" data-av="pele"></div></div>
+        <div class="linha-av"><span class="small fw-bold">Aluno</span><div class="amostras" data-av="modelo"></div></div>
+        <div class="linha-av linha-av-cor"><span class="small fw-bold">Camisola</span><div class="amostras" data-av="camisola"></div></div>
+        <div class="linha-av linha-av-cor"><span class="small fw-bold">Cabelo</span><div class="amostras" data-av="cabelo"></div></div>
+        <div class="linha-av linha-av-cor"><span class="small fw-bold">Pele</span><div class="amostras" data-av="pele"></div></div>
         <div class="d-flex flex-wrap gap-3 align-items-center">
           <div><label for="iQual" class="form-label mb-1">Gráficos</label><select id="iQual" class="form-select form-select-sm"><option value="baixa">Baixa (computadores fracos)</option><option value="normal">Normal (portáteis da escola)</option><option value="alta">Alta (sombras suaves)</option></select></div>
           <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="iReduzir"><label class="form-check-label" for="iReduzir">Reduzir movimento</label></div>
@@ -87,7 +88,7 @@
         <button class="btn btn-outline-light btn-lg" data-acao="entrarPlanta">Mapa 2D</button>
         <button class="btn btn-link link-light" data-acao="creditos">Créditos</button>
       </div>
-      <div class="inicio-teclas"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> interagir</span><span>arrastar para rodar</span><span><kbd>V</kbd> 1.ª pessoa</span><span><kbd>M</kbd> planta</span><span><kbd>Esc</kbd> menu</span></div>
+      <div class="inicio-teclas"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> interagir</span><span>clicar no chão para caminhar</span><span>arrastar para rodar</span><span><kbd>V</kbd> muda a câmara</span><span><kbd>M</kbd> planta</span><span><kbd>Esc</kbd> menu</span></div>
     </div>
     <div></div>
   </div>
@@ -111,7 +112,7 @@
       <div class="menu-grid">
         <button class="btn btn-primary" data-acao="continuar">Continuar <kbd>Esc</kbd></button>
         <button class="btn btn-outline-primary" data-acao="planta">Mapa 2D e comparação com a planta <kbd>M</kbd></button>
-        <button class="btn btn-outline-primary" data-acao="camara">Trocar vista (1.ª / 3.ª pessoa) <kbd>V</kbd></button>
+        <button class="btn btn-outline-primary" data-acao="camara">Mudar câmara (atrás / livre / 1.ª pessoa) <kbd>V</kbd></button>
         <button class="btn btn-outline-primary" data-acao="voltarEntrada">Voltar à entrada</button>
         <button class="btn btn-outline-primary" data-acao="personagem">Mudar a personagem</button>
         <button class="btn btn-outline-primary" data-acao="professor">Relatório do professor</button>

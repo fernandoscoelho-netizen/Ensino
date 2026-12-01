@@ -1,0 +1,49 @@
+<script src="three-conv.js"></script><script>
+const man = new THREE.LoadingManager(); man.setURLModifier(u => /\.tga$/i.test(u) ? 'tex/' + u.split(/[\\/]/).pop().replace(/\.tga$/i,'.png') : u);
+const tl = new THREE.TextureLoader();
+const tex = (n, srgb) => new Promise(r => tl.load('tex/' + n + '.png', t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.name = n; r(t); }, undefined, () => r(null)));
+function limpar(clip, nome, root) {
+  const dur = clip.duration;
+  clip.tracks = clip.tracks.filter(t => !/Footsteps|\.scale$/.test(t.name) && (!/\.position$/.test(t.name) || t.name === 'Bip01.position'));
+  const tp = clip.tracks.find(t => t.name === 'Bip01.position');
+  if (tp && root) { const v = tp.values, n = v.length / 3, t0 = tp.times[0], t1 = tp.times[n - 1];
+    const dx = v[(n-1)*3] - v[0], dz = v[(n-1)*3+2] - v[2];
+    for (let i = 0; i < n; i++) { const f = (tp.times[i] - t0) / (t1 - t0 || 1); v[i*3] -= dx * f; v[i*3+2] -= dz * f; } 
+    window.drift = window.drift || {}; window.drift[nome] = [dx, dz, dur]; }
+  // reduz chaves: amostra a 30 fps
+  clip.tracks.forEach(t => { if (t.times.length > dur * 30 + 2) { const step = Math.max(1, Math.round(t.times.length / (dur * 30))); const vs = t.getValueSize(); const T = [], V = [];
+    for (let i = 0; i < t.times.length; i += step) { T.push(t.times[i]); for (let k = 0; k < vs; k++) V.push(t.values[i*vs+k]); }
+    if (T[T.length-1] !== t.times[t.times.length-1]) { const i = t.times.length-1; T.push(t.times[i]); for (let k = 0; k < vs; k++) V.push(t.values[i*vs+k]); }
+    t.times = new Float32Array(T); t.values = new Float32Array(V); } });
+  clip.name = nome; clip.resetDuration(); return clip;
+}
+window.converter = async (avatar, pref, prefixoAnim, maxIdle) => {
+  const L = new THREE.FBXLoader(man);
+  const o = await L.loadAsync(avatar + '.fbx');
+  const mats = {};
+  for (const c of (() => { const a = []; o.traverse(x => { if (x.isMesh) a.push(x); }); return a; })()) {
+    c.material = [].concat(c.material).map(m => {
+      const parte = m.name.replace(pref + '_', '');  // body / head / opacity
+      if (mats[parte]) return mats[parte];
+      const nm = new THREE.MeshStandardMaterial({ name: parte, roughness: parte === 'head' ? 0.55 : 0.85, metalness: 0 });
+      mats[parte] = nm; return nm;
+    });
+    if (!Array.isArray(c.material) || c.material.length === 1) c.material = [].concat(c.material)[0];
+  }
+  for (const k in mats) { const m = mats[k];
+    m.map = await tex(pref + '_' + k + '_color', true);
+    if (k !== 'opacity') { m.normalMap = await tex(pref + '_' + k + '_normal', false); if (m.map) m.map.userData.mimeType = 'image/jpeg'; if (m.normalMap) m.normalMap.userData.mimeType = 'image/jpeg'; }
+    else { m.alphaTest = 0.4; m.side = THREE.DoubleSide; m.roughness = 0.7; }
+  }
+  const clips = [];
+  for (const [f, n] of [['idle_neutral_01','Idle'],['walk_neutral_01','Walk'],['run_neutral_01','Run']]) {
+    const a = await L.loadAsync(prefixoAnim + '_' + f + '.fbx'); let c = a.animations[0];
+    if (n === 'Idle' && c.duration > maxIdle) c = THREE.AnimationUtils.subclip(c, 'Idle', 0, Math.round(maxIdle * 30), 30);
+    clips.push(limpar(c, n, n !== 'Idle'));
+  }
+  o.scale.setScalar(0.01); o.name = avatar;
+  const glb = await new THREE.GLTFExporter().parseAsync(o, { binary: true, animations: clips });
+  const u8 = new Uint8Array(glb); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { b64: btoa(s), info: JSON.stringify({ drift: window.drift, mats: Object.keys(mats), dur: clips.map(c => c.name + ':' + c.duration.toFixed(2)) }) };
+};
+</script>

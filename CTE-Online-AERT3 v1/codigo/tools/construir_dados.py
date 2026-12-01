@@ -138,6 +138,9 @@ CONSTRUIR = [  # elementos a vermelho ("Construir" na legenda); tipo não especi
     dict(id='c_corredor', espaco='corredor', r=[11.66, 2.09, 12.06, 6.29]),
     dict(id='c_atrio', espaco='atrio', r=[9.48, 6.29, 12.06, 6.89]),
 ]
+# no hall de entrada, os elementos «Construir» são cacifos de alunos com a altura da parede (indicação do professor, 01-12-2026)
+CACIFOS = {'c_corredor', 'c_atrio'}
+NOTA_CACIFOS = 'cacifos de alunos com a altura da parede (indicação do professor); posição da planta'
 EXISTENTE_SEM_TIPO = [dict(id='x_e61', espaco='lab_e61', r=[8.05, 0.52, 8.75, 4.52], nota='contorno negro (existente) com indicação a tracejado vermelho; tipo não indicado'),
                       dict(id='x_e6_pelicula', espaco='sala_e6', r=[7.30, 0.71, 7.50, 5.82], nota='painel junto à parede com a indicação «PELÍCULA 3M»')]
 
@@ -504,7 +507,8 @@ FICCIONAIS = dict(
     caixas_m3=dict(missao='m3', sobre=bt['id'], nota='caixas animadas sobre a bancada técnica observada junto ao ecrã'),
     luzes_m5=dict(missao='m5', zonas=[dict(id='a', c=[2.25, 11.3]), dict(id='b', c=[4.05, 10.9]), dict(id='c', c=[6.35, 10.4])], altura=2.6),
     impressora_m6=dict(missao='m6', r=[5.85, 6.88, 6.4, 7.31]),
-    quadro_missoes=dict(parede=[10.5, 9.72], normal=[0, -1], largura=1.75, altura=1.15, centro=1.6),
+    quadro_missoes=dict(parede=[14.83, 3.4], normal=[-1, 0], largura=1.75, altura=1.15, centro=1.6,
+                        nota='no corredor, do lado da Sala E1; a parede central do átrio tem o painel dos CTE'),
     sinal_orientacao=dict(parede=[13.97, 9.72], normal=[0, -1], largura=1.5, altura=0.5, centro=2.45, esquerda='← E1 · E2 · E3', direita='E4 · E5 · E6 →', labs='Labs de apoio E6.1 e 3.1 →'),
     placa_logo=dict(parede=[14.89, -3.12], normal=[-1, 0], largura=1.0, altura=1.0, centro=1.8),
     totem_financiamento=dict(c=[10.0, -6.6], largura=2.7),
@@ -513,6 +517,26 @@ for f in [FICCIONAIS['impressora_m6']]:
     i0, i1 = int((f['r'][0] - GX0) / RES), int((f['r'][2] - GX0) / RES)
     j0, j1 = int((f['r'][1] - GY0) / RES), int((f['r'][3] - GY0) / RES)
     assert np.all(grid[j0:j1, i0:i1] == WALK), 'impressora sobre obstáculo'
+
+# decoração observada em fotografias do átrio (posições indicadas pelo professor)
+FOTO = 'fotografias do átrio e da passagem, 24-10-2026'
+DECORACAO = [
+    dict(id='painel_cte', tipo='painel', nome='Painel dos Centros Tecnológicos Especializados',
+         parede=[10.57, 9.72], normal=[0, -1], largura=dict(v=2.0, origem='estimado'), altura=dict(v=1.52, origem='estimado'),
+         base=dict(v=0.08, origem='estimado'), imagem='painel-central', origem='fotografia', fonte=FOTO,
+         nota='Parede central do núcleo, junto às escadas, de frente para o átrio. A imagem é a fotografia endireitada; '
+              'a largura cabe na parede da planta e a altura segue a proporção da fotografia (1,32).'),
+    dict(id='faixa_e2', tipo='faixa', nome='Faixa decorativa · parede da Sala E2',
+         eixo='y', linha=14.83, de=7.35, ate=13.55, normal=[-1, 0], inicio='de',
+         altura=dict(v=1.4, origem='estimado'), mural=dict(v=3.6, origem='estimado'), semente=11, origem='fotografia', fonte=FOTO,
+         nota='Lado esquerdo de quem vem da entrada, a seguir à porta da Sala E1. Lambrim com o desenho em polígonos azuis e '
+              'linhas pretas recriado no estilo da fotografia; não é uma cópia exata.'),
+    dict(id='faixa_e5', tipo='faixa', nome='Faixa decorativa · parede da Sala E5',
+         eixo='y', linha=8.04, de=9.75, ate=13.55, normal=[1, 0], inicio='de',
+         altura=dict(v=1.4, origem='estimado'), mural=dict(v=3.6, origem='estimado'), semente=23, origem='fotografia', fonte=FOTO,
+         nota='Lado direito, na passagem junto ao núcleo, ao longo da parede da Sala E5 (como aparece na fotografia do painel central). '
+              'Desenho recriado no estilo da fotografia; não é uma cópia exata.'),
+]
 
 # ------------------------------------------------------------------
 # 4. Escadas (referência espacial, fora da área de jogo)
@@ -587,7 +611,9 @@ dados = dict(
     quadros_eletricos=[dict(r=r, origem='observado', fonte='cor «Quadro elétrico» da legenda') for r in QUADROS_ELETRICOS],
     mobiliario=mob,
     cadeiras=dict(lista=cadeiras, origem='observado', nota='símbolos de cadeira; orientação inferida pela mesa mais próxima; não bloqueiam o movimento (simplificação de jogo)'),
-    a_construir=[dict(**c, origem='observado', tipo='não especificado', altura=dict(v=0.9, origem='estimado'),
+    a_construir=[dict(**c, origem='observado', tipo='cacifos', altura=dict(v=3.0, origem='derivado', nota='altura da parede (pé-direito)'),
+                      nota=NOTA_CACIFOS) if c['id'] in CACIFOS else
+                 dict(**c, origem='observado', tipo='não especificado', altura=dict(v=0.9, origem='estimado'),
                       nota='legenda «Construir»; a planta não indica o tipo de móvel') for c in CONSTRUIR],
     existente_sem_tipo=[dict(**c, origem='observado', altura=dict(v=0.9, origem='estimado')) for c in EXISTENTE_SEM_TIPO],
     escadas=escadas,
@@ -600,6 +626,7 @@ dados = dict(
     ecras_observados=[dict(id=it['id'], espaco=it['espaco'], r=it['r'], normal=it['normal'], **it['ecra']) for it in ecras.values()],
     consolas=consolas,
     ficcionais=dict(**FICCIONAIS, origem='ficcional'),
+    decoracao=DECORACAO,
     missoes=[dict(**ms, origem='proposta', nota='função pedagógica proposta para o jogo; não é a função real confirmada da sala') for ms in MISSOES],
     verificacao=dict(resultado=[dict(alvo=a, alcancavel=b) for a, b in verif], metodo='pesquisa em largura na grelha de 5 cm, com o raio do aluno (0,28 m)'),
     resumo=dict(mobiliario=dict(cont), cadeiras=len(cadeiras), paredes=len(paredes)),

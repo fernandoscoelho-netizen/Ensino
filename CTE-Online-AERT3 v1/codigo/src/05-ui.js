@@ -7,7 +7,7 @@ const PALETAS = {
   cabelo: ['#1b120c', '#4a2d1a', '#8a5a2b', '#d9b26b', '#9a9a9a'],
   pele: ['#f3d2b8', '#e2b48f', '#c68e63', '#a0693f', '#7a4a2a', '#4e2f1c']
 };
-const novoEstado = () => ({ v: 1, nome: '', av: { camisola: '#E2A82C', cabelo: '#2b1d14', pele: '#c68e63' }, qual: 'normal', reduzir: false, unlockAll: false, pin: '', lv: {}, cel: {} });
+const novoEstado = () => ({ v: 1, nome: '', av: { modelo: 'rapaz', camisola: '#E2A82C', cabelo: '#2b1d14', pele: '#c68e63' }, qual: 'normal', reduzir: false, unlockAll: false, pin: '', lv: {}, cel: {} });
 function ler(k) { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 function escrever(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 let S = (() => { const o = ler(KEY); return o && o.v === 1 ? Object.assign(novoEstado(), o) : novoEstado(); })();
@@ -398,7 +398,10 @@ const UI = {
 };
 
 /* ---------- eventos da interface ---------- */
+const MODELOS_NOMES = { rapaz: 'Rapaz', rapariga: 'Rapariga' };
 function preencherAmostras() {
+  const caixa = $('.amostras[data-av="modelo"]'), atual = S.av.modelo || 'rapaz';
+  if (caixa) caixa.innerHTML = Object.keys(MODELOS_NOMES).map(k => `<button class="amostra amostra-txt" data-av="modelo" data-cor="${k}" aria-pressed="${atual === k}">${MODELOS_NOMES[k]}</button>`).join('');
   Object.keys(PALETAS).forEach(k => {
     const box = $(`.amostras[data-av="${k}"]`);
     box.innerHTML = PALETAS[k].map(c => `<button class="amostra" style="background:${c}" data-av="${k}" data-cor="${c}" aria-label="${k} ${c}" aria-pressed="${S.av[k].toLowerCase() === c.toLowerCase()}"></button>`).join('');
@@ -406,7 +409,12 @@ function preencherAmostras() {
 }
 function aplicarAvatar() {
   if (!Mundo.aluno) return;
-  const m = Mundo.aluno.userData.mats; m.camisola.color.set(S.av.camisola); m.cabelo.color.set(S.av.cabelo); m.pele.color.set(S.av.pele);
+  const modelo = S.av.modelo || 'rapaz';
+  if (Mundo.modeloAtual !== modelo && Mundo.pedidoModeloNome !== modelo) { Mundo.pedidoModeloNome = modelo; Mundo.trocarModelo(modelo); }
+  // as cores só se aplicam ao boneco de reserva; os modelos 3D já trazem roupa, pele e cabelo próprios
+  const m = Mundo.aluno.userData.mats || {};
+  if (m.camisola) m.camisola.color.set(S.av.camisola); if (m.cabelo) m.cabelo.color.set(S.av.cabelo); if (m.pele) m.pele.color.set(S.av.pele);
+  document.querySelectorAll('.linha-av-cor').forEach(el => { el.hidden = !!Mundo.modeloAtual; });
 }
 
 document.addEventListener('click', async e => {

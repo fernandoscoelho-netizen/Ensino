@@ -42,7 +42,9 @@ code{font-family:var(--f-mono);font-size:.86em;color:var(--petroleo);background:
 .amostras{display:flex;flex-wrap:wrap;gap:8px}
 .amostra{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .amostra[aria-pressed="true"]{border-color:var(--ambar)}
+.amostra-txt{width:auto;height:34px;border-radius:17px;padding:0 14px;background:rgba(255,255,255,.08);color:inherit;font-weight:600;font-size:.85rem}
 .linha-av{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:10px}
+.linha-av[hidden]{display:none}
 .inicio-acoes{display:flex;flex-wrap:wrap;gap:10px}
 .inicio-acoes .btn{padding:.7rem 1.2rem}
 .inicio-teclas{font-size:.85rem;color:#9fb7c2;display:flex;flex-wrap:wrap;gap:6px 14px}
