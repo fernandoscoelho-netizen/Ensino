@@ -19,7 +19,8 @@ js = '\n'.join(rd('src/' + f) for f in ['01-data.js', '02-missoes.js', '03-motor
 import json as _json
 dados = _json.load(open(os.path.join(B, 'dados', 'cte-planta.json'), encoding='utf-8'))
 deco_imgs = {'painel-central': b64('dados/fotos/painel-central-jogo.jpg', 'image/jpeg')}
-consts = 'const IMG_DECORACAO = %s;\n' % _json.dumps(deco_imgs) + 'const LOGO_AERT3 = %r;\nconst BARRA_FIN = %r;\nconst PLANTA_REF_IMG = %r;\nconst DADOS_PLANTA = %s;\n' % (b64('vendor/logo.png', 'image/png'), b64('vendor/barra.png', 'image/png'), b64('dados/planta-referencia.jpg', 'image/jpeg'), _json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+modelos = {k: b64('vendor/personagens/aluno-%s.glb' % k, 'model/gltf-binary') for k in ('rapaz', 'rapariga')}
+consts = 'const IMG_DECORACAO = %s;\n' % _json.dumps(deco_imgs) + 'const MODELOS_ALUNO = %s;\n' % _json.dumps(modelos) + 'const LOGO_AERT3 = %r;\nconst BARRA_FIN = %r;\nconst PLANTA_REF_IMG = %r;\nconst DADOS_PLANTA = %s;\n' % (b64('vendor/logo.png', 'image/png'), b64('vendor/barra.png', 'image/png'), b64('dados/planta-referencia.jpg', 'image/jpeg'), _json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
 
 for name, s in [('three', three_iife), ('bootstrap', bs_js), ('jogo', js)]:
     assert '</script' not in s.lower(), name
