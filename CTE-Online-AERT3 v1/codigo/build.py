@@ -4,15 +4,12 @@ rd = lambda p: open(os.path.join(B, p), encoding='utf-8').read()
 def b64(p, mime):
     return 'data:%s;base64,%s' % (mime, base64.b64encode(open(os.path.join(B, p), 'rb').read()).decode())
 
-# three.js: troca o export final por um objeto THREE
-three = rd('vendor/three/build/three.module.min.js')
-m = re.search(r'export\{([^}]*)\};?\s*$', three)
-pairs = []
-for part in m.group(1).split(','):
-    a, _, b = part.strip().partition(' as ')
-    pairs.append('%s:%s' % (b or a, a))
-three = three[:m.start()] + 'return {' + ','.join(pairs) + '};'
-three_iife = 'const THREE = (function(){\n' + three + '\n})();'
+# three.js r187 (+ RoomEnvironment, RoundedBoxGeometry, mergeGeometries) num IIFE que define THREE.
+# Para voltar a gerar: npm i three@0.187.0 esbuild && npx esbuild vendor/three/entrada-three.js --bundle --minify
+#   --format=iife --global-name=THREE --legal-comments=none --outfile=vendor/three/build/three-r187.iife.min.js
+three = rd('vendor/three/build/three-r187.iife.min.js').strip()
+assert three.startswith('var THREE='), 'three: esperado um IIFE com global THREE'
+three_iife = '/* three.js r187 · MIT · (c) 2010-2025 three.js authors */\n' + three
 
 bs_css = re.sub(r'/\*# sourceMappingURL=.*?\*/', '', rd('vendor/bs/dist/css/bootstrap.min.css'))
 bs_js = re.sub(r'//# sourceMappingURL=.*', '', rd('vendor/bs/dist/js/bootstrap.bundle.min.js'))
@@ -21,7 +18,8 @@ corpo = rd('src/corpo.html')
 js = '\n'.join(rd('src/' + f) for f in ['01-data.js', '02-missoes.js', '03-motor.js', '04-mundo.js', '05-ui.js', '07-mapa2d.js', '06-arranque.js'])
 import json as _json
 dados = _json.load(open(os.path.join(B, 'dados', 'cte-planta.json'), encoding='utf-8'))
-consts = 'const LOGO_AERT3 = %r;\nconst BARRA_FIN = %r;\nconst PLANTA_REF_IMG = %r;\nconst DADOS_PLANTA = %s;\n' % (b64('vendor/logo.png', 'image/png'), b64('vendor/barra.png', 'image/png'), b64('dados/planta-referencia.jpg', 'image/jpeg'), _json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+deco_imgs = {'painel-central': b64('dados/fotos/painel-central-jogo.jpg', 'image/jpeg')}
+consts = 'const IMG_DECORACAO = %s;\n' % _json.dumps(deco_imgs) + 'const LOGO_AERT3 = %r;\nconst BARRA_FIN = %r;\nconst PLANTA_REF_IMG = %r;\nconst DADOS_PLANTA = %s;\n' % (b64('vendor/logo.png', 'image/png'), b64('vendor/barra.png', 'image/png'), b64('dados/planta-referencia.jpg', 'image/jpeg'), _json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
 
 for name, s in [('three', three_iife), ('bootstrap', bs_js), ('jogo', js)]:
     assert '</script' not in s.lower(), name

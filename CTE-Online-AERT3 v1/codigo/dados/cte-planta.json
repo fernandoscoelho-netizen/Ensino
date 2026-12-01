@@ -4829,12 +4829,13 @@
     6.29
    ],
    "origem": "observado",
-   "tipo": "não especificado",
+   "tipo": "cacifos",
    "altura": {
-    "v": 0.9,
-    "origem": "estimado"
+    "v": 3.0,
+    "origem": "derivado",
+    "nota": "altura da parede (pé-direito)"
    },
-   "nota": "legenda «Construir»; a planta não indica o tipo de móvel"
+   "nota": "cacifos de alunos com a altura da parede (indicação do professor); posição da planta"
   },
   {
    "id": "c_atrio",
@@ -4846,12 +4847,13 @@
     6.89
    ],
    "origem": "observado",
-   "tipo": "não especificado",
+   "tipo": "cacifos",
    "altura": {
-    "v": 0.9,
-    "origem": "estimado"
+    "v": 3.0,
+    "origem": "derivado",
+    "nota": "altura da parede (pé-direito)"
    },
-   "nota": "legenda «Construir»; a planta não indica o tipo de móvel"
+   "nota": "cacifos de alunos com a altura da parede (indicação do professor); posição da planta"
   }
  ],
  "existente_sem_tipo": [
@@ -5422,16 +5424,17 @@
   },
   "quadro_missoes": {
    "parede": [
-    10.5,
-    9.72
+    14.83,
+    3.4
    ],
    "normal": [
-    0,
-    -1
+    -1,
+    0
    ],
    "largura": 1.75,
    "altura": 1.15,
-   "centro": 1.6
+   "centro": 1.6,
+   "nota": "no corredor, do lado da Sala E1; a parede central do átrio tem o painel dos CTE"
   },
   "sinal_orientacao": {
    "parede": [
@@ -5471,6 +5474,89 @@
   },
   "origem": "ficcional"
  },
+ "decoracao": [
+  {
+   "id": "painel_cte",
+   "tipo": "painel",
+   "nome": "Painel dos Centros Tecnológicos Especializados",
+   "parede": [
+    10.57,
+    9.72
+   ],
+   "normal": [
+    0,
+    -1
+   ],
+   "largura": {
+    "v": 2.0,
+    "origem": "estimado"
+   },
+   "altura": {
+    "v": 1.52,
+    "origem": "estimado"
+   },
+   "base": {
+    "v": 0.08,
+    "origem": "estimado"
+   },
+   "imagem": "painel-central",
+   "origem": "fotografia",
+   "fonte": "fotografias do átrio e da passagem, 24-10-2026",
+   "nota": "Parede central do núcleo, junto às escadas, de frente para o átrio. A imagem é a fotografia endireitada; a largura cabe na parede da planta e a altura segue a proporção da fotografia (1,32)."
+  },
+  {
+   "id": "faixa_e2",
+   "tipo": "faixa",
+   "nome": "Faixa decorativa · parede da Sala E2",
+   "eixo": "y",
+   "linha": 14.83,
+   "de": 7.35,
+   "ate": 13.55,
+   "normal": [
+    -1,
+    0
+   ],
+   "inicio": "de",
+   "altura": {
+    "v": 1.4,
+    "origem": "estimado"
+   },
+   "mural": {
+    "v": 3.6,
+    "origem": "estimado"
+   },
+   "semente": 11,
+   "origem": "fotografia",
+   "fonte": "fotografias do átrio e da passagem, 24-10-2026",
+   "nota": "Lado esquerdo de quem vem da entrada, a seguir à porta da Sala E1. Lambrim com o desenho em polígonos azuis e linhas pretas recriado no estilo da fotografia; não é uma cópia exata."
+  },
+  {
+   "id": "faixa_e5",
+   "tipo": "faixa",
+   "nome": "Faixa decorativa · parede da Sala E5",
+   "eixo": "y",
+   "linha": 8.04,
+   "de": 9.75,
+   "ate": 13.55,
+   "normal": [
+    1,
+    0
+   ],
+   "inicio": "de",
+   "altura": {
+    "v": 1.4,
+    "origem": "estimado"
+   },
+   "mural": {
+    "v": 3.6,
+    "origem": "estimado"
+   },
+   "semente": 23,
+   "origem": "fotografia",
+   "fonte": "fotografias do átrio e da passagem, 24-10-2026",
+   "nota": "Lado direito, na passagem junto ao núcleo, ao longo da parede da Sala E5 (como aparece na fotografia do painel central). Desenho recriado no estilo da fotografia; não é uma cópia exata."
+  }
+ ],
  "missoes": [
   {
    "id": "tut",

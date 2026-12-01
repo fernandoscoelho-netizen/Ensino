@@ -5,13 +5,19 @@
    ========================================================= */
 const COR_EST = { bloqueada: '#5b666b', disponivel: '#e2a82c', ligada: '#3fae74' };
 const salaDeEspaco = id => Object.keys(SALAS).find(mid => SALAS[mid].espaco === id);
-const ROTULO_ORIGEM = { medido: 'Medido à escala', cota: 'Cota', observado: 'Observado', interpretado: 'Interpretado', estimado: 'Estimado', derivado: 'Derivado', ficcional: 'Do jogo (ficcional)', proposta: 'Proposta' };
+const ROTULO_ORIGEM = { medido: 'Medido à escala', cota: 'Cota', observado: 'Observado', interpretado: 'Interpretado', estimado: 'Estimado', derivado: 'Derivado', ficcional: 'Do jogo (ficcional)', proposta: 'Proposta', fotografia: 'Fotografia do espaço' };
 const NOME_TIPO = {
   mesa: 'Mesa', bancada_armario: 'Bancada com armário', bancada_tecnica: 'Bancada técnica', bancada_alta: 'Bancada alta', bancada_rodada: 'Bancada',
   mesa_professor: 'Mesa de professor', mesa_redonda: 'Mesa de professor (redonda)', mesa_diamond: 'Mesa Diamond', armario_curvo: 'Armário curvo',
   carro: 'Carro de tabuleiros', rover: 'Rover de tabuleiros', carregador: 'Carro de carregamento', ecra: 'Ecrã interativo'
 };
 
+/* retângulo em planta de uma decoração de parede (painel ou faixa), do lado do espaço */
+function rectDeco(d) {
+  const n = d.normal, e = 0.1;
+  if (d.tipo === 'painel') { const w = alt(d.largura, 2) / 2, [x, y] = d.parede; return n[0] ? [Math.min(x, x + n[0] * e), y - w, Math.max(x, x + n[0] * e), y + w] : [x - w, Math.min(y, y + n[1] * e), x + w, Math.max(y, y + n[1] * e)]; }
+  const l = d.linha; return d.eixo === 'y' ? [Math.min(l, l + n[0] * e), d.de, Math.max(l, l + n[0] * e), d.ate] : [d.de, Math.min(l, l + n[1] * e), d.ate, Math.max(l, l + n[1] * e)];
+}
 const Mapa2D = {
   aba: 'mapa', vista: null, modoComp: 'sobrepor', opac: 0.55, camadas: { arq: true, mob: true, constr: true, jogo: true, limites: true, rotulos: true, alcance: false },
   seguir: true, sel: null, img: null, alc: null,
@@ -219,6 +225,7 @@ const Mapa2D = {
         DP.cadeiras.lista.forEach(ch => { const [x, y] = P(ch.c[0], ch.c[1]), r = 0.2 * s; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(x - Math.sin(ch.rot) * r, y - Math.cos(ch.rot) * r); c.lineTo(x - Math.sin(ch.rot) * r * 1.8, y - Math.cos(ch.rot) * r * 1.8); c.stroke(); });
       }
       (DP.quadros_eletricos || []).forEach(q => R(q.r, '#cdbb85'));
+      (DP.decoracao || []).forEach(d => R(rectDeco(d), '#3f86c4', '#14304a', 1));
     }
     if (Cm.constr) {
       (DP.a_construir || []).forEach(k => { const [a, b] = P(k.r[0], k.r[1]); R(k.r, 'rgba(255,255,255,.6)', '#c8352a', 1.6); c.save(); c.beginPath(); c.rect(a, b, (k.r[2] - k.r[0]) * s, (k.r[3] - k.r[1]) * s); c.clip(); c.strokeStyle = 'rgba(200,53,42,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(a, b); c.lineTo(a + (k.r[2] - k.r[0]) * s, b + (k.r[3] - k.r[1]) * s); c.moveTo(a + (k.r[2] - k.r[0]) * s, b); c.lineTo(a, b + (k.r[3] - k.r[1]) * s); c.stroke(); c.restore(); });
@@ -317,7 +324,11 @@ const Mapa2D = {
         return { tipo: 'movel', titulo: NOME_TIPO[m.tipo] || m.tipo, bbox: b, linhas: [['Legenda', m.codigo], ['Descrição', m.descricao], ['Em planta', dim + ' · ' + ROTULO_ORIGEM.medido], ['Altura', `${alt(m.altura, '?')} m · ${ROTULO_ORIGEM[m.altura && m.altura.origem] || ''}`], ['Origem', ROTULO_ORIGEM[m.origem] + (m.fonte ? ' (' + m.fonte + ')' : '')], ...(m.nota ? [['Nota', m.nota]] : [])] };
       }
     }
-    for (const k of (DP.a_construir || [])) if (near(k.r)) return { tipo: 'construir', titulo: 'Elemento a construir', bbox: k.r, linhas: [['Tipo', 'não especificado na planta'], ['Em planta', `${(k.r[2] - k.r[0]).toFixed(2)} × ${(k.r[3] - k.r[1]).toFixed(2)} m`], ['Altura', `${alt(k.altura)} m · ${ROTULO_ORIGEM.estimado}`], ['Origem', 'Legenda «Construir»']] };
+    for (const d of (DP.decoracao || [])) { const b = rectDeco(d); if (near(b, 0.12)) return { tipo: 'decoracao', titulo: d.nome, bbox: b, linhas: [
+      ['Origem', ROTULO_ORIGEM.fotografia + (d.fonte ? ' (' + d.fonte + ')' : '')],
+      ...(d.tipo === 'painel' ? [['Dimensões', `${alt(d.largura)} × ${alt(d.altura)} m, a ${alt(d.base)} m do chão · ${ROTULO_ORIGEM.estimado}`]] : [['Comprimento', `${(d.ate - d.de).toFixed(2)} m (mural em ${Math.min(d.ate - d.de, alt(d.mural)).toFixed(1)} m) · posição indicada`], ['Altura do lambrim', `${alt(d.altura)} m · ${ROTULO_ORIGEM.estimado}`]]),
+      ['Nota', d.nota]] }; }
+    for (const k of (DP.a_construir || [])) if (near(k.r)) return { tipo: 'construir', titulo: k.tipo === 'cacifos' ? 'Cacifos de alunos' : 'Elemento a construir', bbox: k.r, linhas: [['Tipo', k.tipo === 'cacifos' ? 'cacifos com a altura da parede (indicação do professor)' : 'não especificado na planta'], ['Em planta', `${(k.r[2] - k.r[0]).toFixed(2)} × ${(k.r[3] - k.r[1]).toFixed(2)} m`], ['Altura', `${alt(k.altura)} m · ${ROTULO_ORIGEM[(k.altura && k.altura.origem) || 'estimado'] || ''}`], ['Origem', 'Legenda «Construir»']] };
     for (const k of (DP.existente_sem_tipo || [])) if (near(k.r)) return { tipo: 'existente', titulo: 'Elemento existente', bbox: k.r, linhas: [['Nota', k.nota], ['Altura', `${alt(k.altura)} m · ${ROTULO_ORIGEM.estimado}`]] };
     for (const p of Object.values(PORTAS)) if (near(p.ab, 0.1)) return { tipo: 'porta', titulo: 'Porta ' + p.id.replace('p_', ''), bbox: p.ab, linhas: [['Liga', p.liga.map(id => (PLANTA.espacos.find(e => e.id === id) || { nome: id }).nome).join(' ↔ ')], ['Largura', `${p.largura} m · ${ROTULO_ORIGEM.medido}`], ['Altura', `${PLANTA.alturaPorta} m · ${ROTULO_ORIGEM.estimado}`], ['Origem', ROTULO_ORIGEM[p.origem]], ['Nota', p.nota], ['No jogo', p.jogavel === false ? 'fechada (fora da área de jogo)' : p.trancada ? 'trancada até concluíres a sala anterior' : 'aberta']] };
     for (const j of DP.janelas) { const a = Math.min(j.face_interior, j.face_exterior), b = Math.max(j.face_interior, j.face_exterior); const r = j.eixo === 'x' ? [j.de, a, j.ate, b] : [a, j.de, b, j.ate]; if (near(r, 0.15)) return { tipo: 'janela', titulo: 'Janela · fachada ' + j.fachada.replace('_', ' '), bbox: r, linhas: [['Largura', `${(j.ate - j.de).toFixed(2)} m · ${ROTULO_ORIGEM.medido}`], ['Peitoril e altura', `${PLANTA.peitoril} m e ${PLANTA.alturaJanela} m · ${ROTULO_ORIGEM.estimado}`], ['Origem', ROTULO_ORIGEM[j.origem]]] }; }
@@ -376,7 +387,7 @@ const Mapa2D = {
         <ul class="legenda-mapa">${leg('#fff3d4', 'Sala disponível')}${leg('#ddf1e4', 'Sala ligada')}${leg('#dfe3e4', 'Sala bloqueada')}${leg('#d1503d', 'Porta trancada pelo progresso')}${leg('#e2a82c', 'Consola do jogo (ficcional)', 'd')}${leg('#b9c0c2', 'Fora da área de jogo', 'x')}</ul></section>`;
     } else if (a === 'comparar') {
       h += `<section><h3 class="h6 fw-bold">Comparar com a planta</h3><p class="small mb-2">A planta de referência é o PDF original, posicionado à mesma escala. Usa a roda do rato ou os botões para aproximar. Clica num elemento para ver de onde vem cada medida.</p>
-        <ul class="legenda-mapa">${leg('#36444a', 'Paredes (volume − espaços − vãos)')}${leg('#8fc8de', 'Janelas observadas')}${leg('#6f8c9c', 'Mobiliário observado (cor da legenda)', 'o')}${leg('#c8352a', 'Elemento «a construir»', 'o')}${leg('#e2a82c', 'Objetos do jogo (ficcionais)', 'd')}</ul>
+        <ul class="legenda-mapa">${leg('#36444a', 'Paredes (volume − espaços − vãos)')}${leg('#8fc8de', 'Janelas observadas')}${leg('#6f8c9c', 'Mobiliário observado (cor da legenda)', 'o')}${leg('#c8352a', 'Elemento «a construir»', 'o')}${leg('#3f86c4', 'Decoração vista em fotografia')}${leg('#e2a82c', 'Objetos do jogo (ficcionais)', 'd')}</ul>
         <p class="small text-secondary mb-0">${esc(DP.meta.aviso)}</p></section>`;
     } else if (a === 'ligacoes') {
       const R = this.resultado || { espacos: [], consolas: [], ligacoes: [], fora: [] };
@@ -391,7 +402,7 @@ const Mapa2D = {
         <h4 class="lbl">Fora da área de jogo</h4><p class="small mb-0">${R.fora.map(esc).join(' · ')}. As escadas ficam visíveis como referência, com barreira e sinal.</p></section>`;
     } else if (a === 'dados') {
       const cont = {}; const somar = o => { if (o && o.origem) cont[o.origem] = (cont[o.origem] || 0) + 1; };
-      DP.espacos.forEach(somar); DP.portas.forEach(somar); DP.janelas.forEach(somar); DP.mobiliario.forEach(somar); (DP.a_construir || []).forEach(somar); Object.values(DP.alturas).forEach(somar); DP.missoes.forEach(somar); DP.consolas.forEach(somar);
+      DP.espacos.forEach(somar); DP.portas.forEach(somar); DP.janelas.forEach(somar); DP.mobiliario.forEach(somar); (DP.a_construir || []).forEach(somar); Object.values(DP.alturas).forEach(somar); DP.missoes.forEach(somar); DP.consolas.forEach(somar); (DP.decoracao || []).forEach(somar);
       h += `<section><h3 class="h6 fw-bold">Dados e origem</h3>
         <p class="small mb-2">Tudo o que o jogo desenha vem destes dados: espaços, paredes, portas, janelas, obstáculos, posição inicial, consolas e missões. Cada valor indica a sua origem.</p>
         <ul class="verif">${Object.entries(cont).map(([k, n]) => `<li class="neutro"><span>${n}</span>${esc(ROTULO_ORIGEM[k] || k)}</li>`).join('')}</ul>

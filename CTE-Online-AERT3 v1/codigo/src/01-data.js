@@ -20,6 +20,7 @@ const ORIGENS = {
   interpretado: 'Leitura do desenho com alguma ambiguidade',
   estimado: 'Valor estimado (a planta não o define); editável',
   derivado: 'Calculado a partir de outros dados',
+  fotografia: 'Observado em fotografia do espaço; posição indicada pelo professor, medidas aproximadas',
   ficcional: 'Acrescentado para o jogo',
   proposta: 'Função pedagógica proposta, não confirmada'
 };
