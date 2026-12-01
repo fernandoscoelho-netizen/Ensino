@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-01T18:04:05+00:00",
+  "gerado": "2026-12-01T22:50:29+00:00",
   "pastas": [
     {
       "pasta": "CTE AERT3 visita 3D",
@@ -150,12 +150,12 @@
         {
           "nome": "LEIA-ME.md",
           "caminho": "DocaCode/LEIA-ME.md",
-          "tamanho": 3499
+          "tamanho": 5029
         },
         {
           "nome": "index.html",
           "caminho": "DocaCode/index.html",
-          "tamanho": 302035
+          "tamanho": 1283572
         }
       ],
       "principal": "DocaCode/index.html",
