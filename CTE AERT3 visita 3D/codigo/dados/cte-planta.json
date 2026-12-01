@@ -454,7 +454,7 @@
   },
   {
    "id": "compartimento",
-   "nome": "Compartimento (função não indicada)",
+   "nome": "Bastidores de apoio",
    "tipo": "fora_de_jogo",
    "rects": [
     [
@@ -973,7 +973,8 @@
    "largura": 0.85,
    "origem": "observado",
    "nota": "observado (arco)",
-   "jogavel": false
+   "jogavel": false,
+   "alturaFolha": 1.4
   },
   {
    "id": "p_tecnico",
@@ -990,8 +991,9 @@
    "folhas": 1,
    "largura": 0.84,
    "origem": "observado",
-   "nota": "observado (arco)",
-   "jogavel": false
+   "nota": "observado (arco); no jogo abre para mostrar o bastidor",
+   "jogavel": false,
+   "vitrine": true
   }
  ],
  "janelas": [
