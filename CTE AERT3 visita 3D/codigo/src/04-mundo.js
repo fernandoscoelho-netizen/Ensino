@@ -896,15 +896,36 @@ const Mundo = {
       }
       this.folhas[p.id] = leaves;
       p.abertura = 0;
-      if (p.jogavel === false && !p.vistaAberta) this.sinalFechado(p);
+      if (p.jogavel === false && !p.vistaAberta) {
+        // porta fechada (arrecadação, espaços técnicos): a parede continua, a folha e o aro ficam encostados à face do lado jogável
+        const f = this.faceFechada(p);
+        if (f) {
+          leaves.forEach(l => { sc.remove(l.pivot); });
+          const g = this.folhaPorta(span - 0.06, alt - 0.03, 0.03, Object.assign({}, mats, { folha: mats.fechada }));
+          const ang = Math.atan2(f.n[0], f.n[1]);
+          const piv = new THREE.Group(); piv.position.set(f.x + f.n[0] * 0.02, alt / 2, f.z + f.n[1] * 0.02); piv.rotation.y = ang; sc.add(piv);
+          g.position.x = -(span - 0.06) / 2; piv.add(g);
+          const aro = this.mat('#f4f4f1', { roughness: 0.5 });
+          [[-(span / 2), alt / 2, 0.05, alt], [span / 2, alt / 2, 0.05, alt], [0, alt, span + 0.05, 0.06]].forEach(([dx, y, w, hh]) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 0.04), aro);
+            m.position.set(f.x + f.n[0] * 0.02 + Math.cos(ang) * dx, y, f.z + f.n[1] * 0.02 - Math.sin(ang) * dx); m.rotation.y = ang; sc.add(m);
+          });
+          delete this.folhas[p.id];
+        }
+        this.sinalFechado(p);
+      }
     });
   },
-  sinalFechado(p) {
+  faceFechada(p) {
     const b = p.box, [cx, cz] = centroR(b);
     const esp = p.liga.map(id => PLANTA.espacos.find(s => s.id === id)).find(s => s && s.tipoJogo !== 'bloqueado');
-    if (!esp) return;
+    if (!esp) return null;
     const n = p.vertical ? [espacoEm(b[0] - 0.3, cz) === esp ? -1 : 1, 0] : [0, espacoEm(cx, b[1] - 0.3) === esp ? -1 : 1];
-    const fx = p.vertical ? (n[0] < 0 ? b[0] : b[2]) : cx, fz = p.vertical ? cz : (n[1] < 0 ? b[1] : b[3]);
+    return { n, x: p.vertical ? (n[0] < 0 ? b[0] : b[2]) : cx, z: p.vertical ? cz : (n[1] < 0 ? b[1] : b[3]) };
+  },
+  sinalFechado(p) {
+    const f = this.faceFechada(p); if (!f) return;
+    const n = f.n, fx = f.x + n[0] * 0.04, fz = f.z + n[1] * 0.04;
     const nome = (PLANTA.espacos.find(s => p.liga.includes(s.id) && s.tipoJogo === 'bloqueado') || {}).nome || 'Espaço técnico';
     this.placa(fx, fz, n, 0.62, 0.32, 1.55, (c, w, h) => {
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#b3392a'; c.fillRect(0, 0, w, h * 0.12);
@@ -1016,6 +1037,20 @@ const Mundo = {
         this.ecrasMonitor.push({ x: mx + (lx ? 0 : u[0] * 0.03), z: mz + (lx ? u[1] * 0.03 : 0), y: h + 0.34, rot: Math.atan2(u[0], u[1]), espaco: m.espaco });
       });
     };
+    // computador «tudo-em-um» (AIO): ecrã com corpo branco, queixo e pé em metal; o ecrã acende com a sala
+    const aio = (r, h, m, u) => {
+      const [cx, cz] = centroR(r), w = r[2] - r[0], d = r[3] - r[1], lx = w >= d;
+      const back = lx ? (u[1] > 0 ? r[1] + 0.16 : r[3] - 0.16) : (u[0] > 0 ? r[0] + 0.16 : r[2] - 0.16);
+      const mx = lx ? cx : back, mz = lx ? back : cz, rot = Math.atan2(u[0], u[1]);
+      L.box(M.metal, mx, h + 0.008, mz, lx ? 0.24 : 0.18, 0.016, lx ? 0.18 : 0.24);
+      L.box(M.metal, mx - u[0] * 0.04, h + 0.15, mz - u[1] * 0.04, lx ? 0.12 : 0.02, 0.28, lx ? 0.02 : 0.12);
+      L.box(M.branco, mx - u[0] * 0.012, h + 0.36, mz - u[1] * 0.012, lx ? 0.64 : 0.035, 0.42, lx ? 0.035 : 0.64);
+      L.box(M.branco, mx + u[0] * 0.006, h + 0.17, mz + u[1] * 0.006, lx ? 0.64 : 0.03, 0.05, lx ? 0.03 : 0.64);
+      const kx = lx ? cx : back + u[0] * 0.3, kz = lx ? back + u[1] * 0.3 : cz;
+      L.box(M.branco, kx, h + 0.01, kz, lx ? 0.4 : 0.13, 0.016, lx ? 0.13 : 0.4);
+      L.box(M.branco, kx + (lx ? 0.3 : u[0] * 0.02), h + 0.012, kz + (lx ? u[1] * 0.02 : 0.3), 0.06, 0.02, 0.09);
+      this.ecrasMonitor.push({ x: mx + u[0] * 0.01, z: mz + u[1] * 0.01, y: h + 0.39, rot, espaco: m.espaco });
+    };
     // braço robótico de bancada (sala de robótica, fotografia da E2)
     const braco = (x, z, h, ang) => {
       L.cyl(M.roboEsc, x, h + 0.04, z, 0.09, 0.08);
@@ -1036,6 +1071,7 @@ const Mundo = {
             pernas(r, h - 0.028, M.preto, 0.05, 0.05); travessa(r, h);
             const u = ladoUtilizador(r);
             if (u && m.espaco === 'sala_e1') monitor(r, h, m, u, true);
+            if (u && m.computador === 'aio') aio(r, h, m, u);
             break;
           }
           case 'bancada_armario': {
@@ -1481,12 +1517,12 @@ const Mundo = {
     // ponto de descoberta: lupa a flutuar junto à parede e um anel no chão; o aluno aproxima-se e abre os desafios
     const C = S.consola, n = C.n;
     const base = !!(S.lupa && S.lupa.pedestal), P = base ? S.lupa : { x: C.x + n[0] * 0.3, y: C.y + n[1] * 0.3 };   // sem espaço livre: lupa junto à parede
-    const grp = new THREE.Group(); grp.position.set(P.x, 1.3, P.y); grp.rotation.y = Math.atan2(n[0], n[1]); sc.add(grp);
+    const grp = new THREE.Group(); grp.position.set(P.x, 1.18, P.y); grp.rotation.y = Math.atan2(n[0], n[1]); sc.add(grp);
     if (base) {   // pedestal fino com tampo redondo
       const ped = this.mat('#1f3d50', { roughness: 0.45 });
       const col = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.95, 16), ped); col.position.set(P.x, 0.475, P.y); col.castShadow = true; sc.add(col);
-      const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 28), ped); pe.position.set(P.x, 0.02, P.y); sc.add(pe);
-      const topo = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.04, 28), this.M.ambar); topo.position.set(P.x, 0.97, P.y); sc.add(topo);
+      const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 28), ped); pe.position.set(P.x, 0.02, P.y); sc.add(pe);
+      const topo = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.04, 28), this.M.ambar); topo.position.set(P.x, 0.97, P.y); sc.add(topo);
     }
     const corLupa = new THREE.MeshStandardMaterial({ color: '#e2a82c', emissive: '#e2a82c', emissiveIntensity: 0.45, roughness: 0.35, metalness: 0.3 });
     const lupa = new THREE.Group(); grp.add(lupa);
@@ -1496,16 +1532,16 @@ const Mundo = {
     const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.2, 14), this.mat('#1f3d50', { roughness: 0.4 }));
     cabo.position.set(0.15, -0.15, 0); cabo.rotation.z = Math.PI / 4; lupa.add(cabo);
     const ponteira = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.05, 12), corLupa); ponteira.position.set(0.105, -0.105, 0); ponteira.rotation.z = Math.PI / 4; lupa.add(ponteira);
-    lupa.rotation.z = -0.25;
+    lupa.rotation.z = -0.25; lupa.scale.setScalar(0.62);
     // etiqueta por cima da lupa (missão e estado), sempre virada para a câmara
     const ecraTex = canvasTex(512, 640, (c, w, h) => this.desenharTerminal(c, w, h, mid));
     const etiqueta = new THREE.Sprite(new THREE.SpriteMaterial({ map: ecraTex, toneMapped: false, transparent: true, depthWrite: false }));
-    etiqueta.scale.set(0.34, 0.425, 1); etiqueta.position.set(0, 0.48, 0); grp.add(etiqueta);
+    etiqueta.scale.set(0.2, 0.25, 1); etiqueta.position.set(0, 0.3, 0); grp.add(etiqueta);
     // anel no chão onde o aluno se põe
-    const anel = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 56), new THREE.MeshBasicMaterial({ color: '#e2a82c', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+    const anel = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.49, 56), new THREE.MeshBasicMaterial({ color: '#e2a82c', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
     anel.rotation.x = -Math.PI / 2; anel.position.set(base ? P.x : S.ponto.x, 0.021, base ? P.y : S.ponto.y); anel.renderOrder = 2; sc.add(anel);
-    const luzL = new THREE.PointLight('#ffd98a', 1.2, 2.2, 1.8); luzL.position.set(0, 0.1, 0); grp.add(luzL);
-    o.terminal = grp; o.ecraTex = ecraTex; o.lupa = lupa; o.corLupa = corLupa; o.anel = anel; o.luzLupa = luzL; o.lupaY = 1.3;
+    const luzL = new THREE.PointLight('#ffd98a', 0.8, 1.6, 1.8); luzL.position.set(0, 0.1, 0); grp.add(luzL);
+    o.terminal = grp; o.etiqueta = etiqueta; o.ecraTex = ecraTex; o.lupa = lupa; o.corLupa = corLupa; o.anel = anel; o.luzLupa = luzL; o.lupaY = 1.18;
     // objetos de cada missão
     if (S.bancada) {
       o.caixas = [];
@@ -1960,6 +1996,7 @@ const Mundo = {
     if (this.alvoMarca && this.alvoMarca.visible) { const s = 1 + (red ? 0 : Math.sin((this.t - this.alvoMarca.userData.t0) * 6) * 0.12); this.alvoMarca.scale.set(s, s, s); }
     Object.values(this.salas).forEach(o => {
       if (o.lupa) {   // lupa a rodar devagar e a flutuar; o anel pulsa
+        if (o.etiqueta) o.etiqueta.visible = this.cam.position.distanceTo(o.terminal.position) > 1.0;
         if (!red) { o.lupa.rotation.y += dt * 0.9; o.terminal.position.y = o.lupaY + Math.sin(this.t * 1.6 + o.lupaY) * 0.05; }
         o.anel.material.opacity = 0.4 + (red ? 0.15 : Math.sin(this.t * 3) * 0.15);
       }
