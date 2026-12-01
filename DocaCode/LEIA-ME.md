@@ -18,6 +18,20 @@ Jogo educativo em 3D (three.js) para aprender **HTML, CSS e JavaScript** numa zo
 
 Abrir: `index.html`
 
+## Versão 3D r187 (`docacode-r187.html`)
+
+Uma versão nova do mesmo jogo, com os mesmos 39 desafios, a mesma verificação, a mesma classificação em 200 pontos e a mesma folha de validação. O progresso é partilhado com `index.html` no mesmo navegador.
+
+- **three.js r187 embutido no ficheiro**: não depende de nenhum CDN e funciona sem Internet (só as fontes vêm do Google Fonts, com alternativas do sistema).
+- **Cenário mais rico**: terminal ferroviário do Porto Seco com comboio de contentores, pórtico (RMG) a descarregar, pilhas de contentores, empilhador de contentores e passagens de nível; painéis solares no telhado, bandeiras na entrada; ciclo dia/noite com iluminação noturna e chuva.
+- **Interface nova**: tema escuro em vidro, tipografia Space Grotesk, Inter e JetBrains Mono.
+- **Modo Turno** (pode ser desligado em ⚙): meta de tempo e medalhas por nível, fila de camiões na portaria que só sai quando o desafio é concluído, combo por desafios seguidos sem ajudas, eventos surpresa (tempestade, inspeção, camião refrigerado), reputação em XP e 16 conquistas. Não altera a classificação em 200 pontos.
+- **Sem WebGL** (por exemplo, aceleração gráfica desligada no Edge): aparece um aviso com os passos para a ativar e o jogo continua em modo planta 2D, com a mesma verificação.
+- **Qualidade gráfica** Alta, Média ou Baixa, com ajuste automático se a imagem ficar lenta.
+- **Créditos** na ficha do jogador: desenvolvido com IA (Claude, da Anthropic, através do Claude Code) a partir das instruções do autor; lista das ferramentas usadas.
+
+Abrir: `docacode-r187.html`
+
 ## Materiais
 
 - **Caderno de missões do aluno** (`DocaCode_Enunciado_Aluno.pdf`, 27 páginas A4): como jogar, ecrã do jogo com legenda, regras e pontuação, um cartão por desafio (missão, «Aprende», boas práticas, erros frequentes, objetivos e espaço para registo), tabela «O meu percurso» e cábula de uma página. Não tem dicas nem soluções.
