@@ -268,6 +268,27 @@ table.rel .expl{max-width:40ch;color:var(--tinta-2);font-style:italic}
 </head>
 <body>
 <canvas id="mundo" tabindex="0" aria-label="Edifício do CTE em 3D. Usa WASD ou as setas para andar e E para interagir."></canvas>
+<div id="carga" role="progressbar" aria-label="A carregar o CTE Online" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#24485c,#0f1e26 70%);color:#fff;font-family:system-ui,sans-serif;transition:opacity .5s">
+  <div style="width:min(340px,80vw);text-align:center">
+    <div style="font-weight:800;font-size:1.6rem;letter-spacing:-.01em">CTE Online</div>
+    <div style="font-size:.85rem;opacity:.75;margin-bottom:1.4rem">Visita 3D</div>
+    <div style="height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden"><i id="cargaBarra" style="display:block;height:100%;width:0%;background:#E2A82C;border-radius:8px;transition:width .3s"></i></div>
+    <div id="cargaTxt" style="font-size:.85rem;opacity:.85;margin-top:.7rem">A descarregar o jogo e os modelos 3D…</div>
+  </div>
+</div>
+<script>
+(function () {
+  var t0 = Date.now(), alvo = 0, real = 0;
+  window.__carga = function (p, txt) { real = p; if (txt) document.getElementById('cargaTxt').textContent = txt; mostrar(); };
+  function mostrar() {
+    var b = document.getElementById('cargaBarra'), c = document.getElementById('carga'); if (!b) return;
+    var v = Math.max(real, alvo); b.style.width = v + '%'; c.setAttribute('aria-valuenow', Math.round(v));
+  }
+  // enquanto o ficheiro descarrega, a barra avança devagar até 80%; os passos reais completam-na
+  window.__cargaT = setInterval(function () { alvo = 80 * (1 - Math.exp(-(Date.now() - t0) / 3500)); mostrar(); }, 120);
+})();
+</script>
+
 
 <div id="hudEsq" class="hud vidro" hidden>
   <img data-img="logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Agrupamento de Escolas de Rio Tinto n.º 3">
@@ -9483,7 +9504,9 @@ Mundo.interativos = Object.keys(SALAS).map(mid => { const P = SALAS[mid].lupa ||
 /* =========================================================
    CTE Online · arranque
    ========================================================= */
-(function arrancar() {
+(async function arrancar() {
+  const passo = (p, t) => { if (window.__carga) window.__carga(p, t); return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); };
+  await passo(85, 'A construir o edifício 3D…');
   UI.imgLogo = new Image(); UI.imgLogo.src = LOGO_AERT3;
   $$('img[data-img="logo"]').forEach(i => i.src = LOGO_AERT3);
   $$('img[data-img="barra"]').forEach(i => i.src = BARRA_FIN);
@@ -9518,6 +9541,10 @@ Mundo.interativos = Object.keys(SALAS).map(mid => { const P = SALAS[mid].lupa ||
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Mundo.atualizarSalas(); Object.entries(FX.snaps || {}).forEach(([mid, snap]) => { try { Mundo.efeito(mid, snap); } catch (e) {} }); });
   }
   UI.atualizarHud();
+  await passo(100, 'Pronto!');
+  clearInterval(window.__cargaT);
+  const carga = document.getElementById('carga');
+  if (carga) { carga.style.opacity = '0'; carga.style.pointerEvents = 'none'; setTimeout(() => carga.remove(), 600); }
 
   $('#iQual').addEventListener('change', e => { S.qual = e.target.value; guardar(); if (Mundo.pronto) Mundo.setQualidade(S.qual); });
   $('#iReduzir').addEventListener('change', e => { S.reduzir = UI.reduzir = e.target.checked; $('#mReduzir').checked = S.reduzir; guardar(); });
@@ -9546,7 +9573,7 @@ Mundo.interativos = Object.keys(SALAS).map(mid => { const P = SALAS[mid].lupa ||
     let dx = (e.clientX - b.left - r) / r, dy = (e.clientY - b.top - r) / r; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
     Mundo.joy.x = dx; Mundo.joy.y = -dy; bola.style.transform = `translate(${dx * r * 0.6}px,${dy * r * 0.6}px)`;
   }
-})();
+})().catch(e => { console.error(e); clearInterval(window.__cargaT); const c = document.getElementById('carga'); if (c) c.remove(); });
 window.__cte = { UI, Mundo, MISSOES, avaliar, estado: () => S, PORTAS, Mapa2D, DP, SALAS };
 
 </script>
