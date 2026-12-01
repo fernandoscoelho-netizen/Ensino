@@ -4,7 +4,7 @@
    ========================================================= */
 const RES = 0.05, GX0 = -1, GZ0 = -12, GXN = 25.5, GZN = 24;
 const GW = Math.ceil((GXN - GX0) / RES), GH = Math.ceil((GZN - GZ0) / RES);
-const VOID = 0, WALK = 1, WALL = 2, BLOCK = 3, PROP = 4, WIN = 5, ALTO = 6;   // ALTO: móvel até ao teto (cacifos)
+const VOID = 0, WALK = 1, WALL = 2, BLOCK = 3, PROP = 4, WIN = 5, ALTO = 6;   // ALTO: móvel alto que também trava a câmara (cacifos, ecrãs em suporte)
 const grid = new Uint8Array(GW * GH);
 const gi = (x, z) => { const i = Math.floor((x - GX0) / RES), j = Math.floor((z - GZ0) / RES); return (i < 0 || j < 0 || i >= GW || j >= GH) ? -1 : j * GW + i; };
 const gAt = (x, z) => { const k = gi(x, z); return k < 0 ? VOID : grid[k]; };
@@ -77,7 +77,7 @@ const PORTAS = {};
     if (m.quad) gFillPoly(m.quad, PROP);
     else if (m.arco) gFillFn(m.r, (x, y) => arcoDentro(m.arco, x, y), PROP);
     else if (m.c && m.raio) { const rr = m.raio * (m.tipo === 'mesa_diamond' ? 0.86 : 1); gFillFn([m.c[0] - rr, m.c[1] - rr, m.c[0] + rr, m.c[1] + rr], (x, y) => Math.hypot(x - m.c[0], y - m.c[1]) <= rr, PROP); }
-    else if (m.r) gFill(m.r, PROP, v => v === WALK);
+    else if (m.r) gFill(m.r, m.tipo === 'ecra' ? ALTO : PROP, v => v === WALK);   // ecrãs grandes em suporte: também param a câmara
   });
   // escadas: sem o pilar de parede junto ao murete (fotografias); continua sólido para o aluno e para a câmara
   { const e = PLANTA.espacos.find(s => s.id === 'escadas'); if (e) { const r = e.rects[0]; gFill([r[2] - 0.15, r[1] - 0.12, r[2] + 0.02, r[1] + 0.02], BLOCK, v => v === WALL); } }
@@ -1893,9 +1893,9 @@ const Mundo = {
     this.pitchEf = this.pitchEf == null ? pitch : this.pitchEf + (pitch - this.pitchEf) * (UI.reduzir ? 1 : Math.min(1, dt * 6));
     const pe = Math.max(this.pitchEf, pitch - 0.25);
     let dist = d;
-    const h2 = bate(pe); if (h2 !== null) dist = Math.max(0.6, h2 - 0.2);
+    const h2 = bate(pe); if (h2 !== null) dist = Math.max(0.35, h2 - 0.2);   // encostado a um obstáculo, a câmara chega-se ao ombro em vez de o atravessar
     // dentro do edifício, a câmara fica abaixo do teto (aproxima-se em vez de atravessar o teto)
-    if (PLANTA.volumes.some(r => inRect(r, this.pos.x, this.pos.z)) && !(espacoEm(this.pos.x, this.pos.z) || {}).id?.startsWith('escadas')) dist = Math.max(0.9, Math.min(dist, (PLANTA.peDireito - 0.25 - alvo.y) / Math.max(0.05, Math.sin(pe))));
+    if (PLANTA.volumes.some(r => inRect(r, this.pos.x, this.pos.z)) && !(espacoEm(this.pos.x, this.pos.z) || {}).id?.startsWith('escadas')) dist = Math.min(dist, Math.max(0.9, (PLANTA.peDireito - 0.25 - alvo.y) / Math.max(0.05, Math.sin(pe))));   // sem nunca afastar a câmara para lá de um obstáculo
     const cp = Math.cos(pe), sp = Math.sin(pe);
     const dir = new THREE.Vector3(-Math.sin(this.camYaw) * cp, sp, -Math.cos(this.camYaw) * cp);
     if (dir.y < 0) dist = Math.max(0.8, Math.min(dist, (alvo.y - 0.3) / -dir.y));   // olhar de baixo: a câmara fica acima do chão
