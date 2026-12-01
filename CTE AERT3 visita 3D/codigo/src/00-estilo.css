@@ -34,6 +34,7 @@ code{font-family:var(--f-mono);font-size:.86em;color:var(--petroleo);background:
 .inicio-marca .eyebrow{color:#9fb7c2}
 .inicio h1,#inicio h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;margin:0;line-height:1.02}
 #inicio h1 span{color:var(--ambar)}
+.subtitulo-visita{font-family:var(--f-display);font-size:clamp(1.05rem,2vw,1.45rem);font-weight:700;color:#e6eef1;margin:4px 0 0;letter-spacing:.01em}
 .inicio-lead{color:#c9d6dc;max-width:46ch;font-size:1.05rem;margin:0}
 .cartao-inicio{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;display:grid;gap:14px}
 .cartao-inicio label{font-weight:700;font-size:.9rem;color:#dce7ec}
