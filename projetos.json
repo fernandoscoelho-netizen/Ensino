@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-01T17:55:58+00:00",
+  "gerado": "2026-12-01T17:58:45+00:00",
   "pastas": [
     {
       "pasta": "CTE-Online-AERT3",
@@ -35,8 +35,7 @@
       "paginas": [
         "CTE-Online-AERT3 v1/codigo/src/corpo.html",
         "CTE-Online-AERT3 v1/codigo/tools/rocketbox/converter.html",
-        "CTE-Online-AERT3 v1/jogo/cte-online-aert3.html",
-        "CTE-Online-AERT3 v1/missao-web/missao-web.html"
+        "CTE-Online-AERT3 v1/jogo/cte-online-aert3.html"
       ]
     },
     {
