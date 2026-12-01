@@ -79,6 +79,8 @@ const PORTAS = {};
     else if (m.c && m.raio) { const rr = m.raio * (m.tipo === 'mesa_diamond' ? 0.86 : 1); gFillFn([m.c[0] - rr, m.c[1] - rr, m.c[0] + rr, m.c[1] + rr], (x, y) => Math.hypot(x - m.c[0], y - m.c[1]) <= rr, PROP); }
     else if (m.r) gFill(m.r, PROP, v => v === WALK);
   });
+  // escadas: sem o pilar de parede junto ao murete (fotografias); continua sólido para o aluno e para a câmara
+  { const e = PLANTA.espacos.find(s => s.id === 'escadas'); if (e) { const r = e.rects[0]; gFill([r[2] - 0.15, r[1] - 0.12, r[2] + 0.02, r[1] + 0.02], BLOCK, v => v === WALL); } }
   // cadeiras: o aluno contorna-as (antes atravessava-as)
   ((DP.cadeiras && DP.cadeiras.lista) || []).forEach(c => { const [x, z] = c.c, rr = 0.2; gFillFn([x - rr, z - rr, x + rr, z + rr], (px, pz) => Math.hypot(px - x, pz - z) <= rr, PROP); });
   (DP.a_construir || []).concat(DP.existente_sem_tipo || []).forEach(c => gFill(c.r, c.tipo === 'cacifos' ? ALTO : PROP, v => v === WALK));
@@ -599,7 +601,7 @@ function Lote(scene) {
    ========================================================= */
 const Mundo = {
   pronto: false, pausa: true, qualidade: 'normal',
-  keys: {}, joy: { x: 0, y: 0 }, camYaw: 0, camPitch: 0.3, camDist: 3.6, primeira: false, modoCam: 'atras',
+  keys: {}, joy: { x: 0, y: 0 }, camYaw: 0, camPitch: 0.14, camDist: 3.2, primeira: false, modoCam: 'atras',
   pos: { x: PLANTA.inicio.x, z: PLANTA.inicio.y }, yaw: 0, vel: 0, fase: 0, t: 0,
   salas: {}, folhas: {}, interativos: [], foco: null, vista: null, faixa: 0, ecrasMonitor: [], pisos: {}, caminho: null,
 
@@ -1613,7 +1615,7 @@ const Mundo = {
     cv.addEventListener('pointermove', e => {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : -0.35, Math.min(this.primeira ? 1.25 : 0.8, this.camPitch + dy * 0.004));
+      this.camYaw -= dx * 0.006; this.camPitch = Math.max(this.primeira ? -0.9 : -0.2, Math.min(this.primeira ? 1.25 : 0.5, this.camPitch + dy * 0.004));
     });
     cv.addEventListener('pointerup', e => {
       // clique curto sem arrastar: o aluno caminha até ao ponto do chão (contorna paredes e mesas)
@@ -1621,7 +1623,7 @@ const Mundo = {
       drag = null;
     });
     cv.addEventListener('pointercancel', () => { drag = null; });
-    cv.addEventListener('wheel', e => { e.preventDefault(); this.camDist = Math.max(1.6, Math.min(9, this.camDist + e.deltaY * 0.004)); }, { passive: false });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.camDist = Math.max(1.6, Math.min(6, this.camDist + e.deltaY * 0.004)); }, { passive: false });
     window.addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],.offcanvas,.modal')) return;
       this.keys[e.code] = true;
@@ -1659,8 +1661,8 @@ const Mundo = {
   trocarVista() {
     const ordem = ['atras', 'livre', 'primeira'], prox = ordem[(ordem.indexOf(this.modoCam) + 1) % 3];
     this.modoCam = prox; this.primeira = prox === 'primeira'; this.aluno.visible = !this.primeira;
-    if (prox === 'atras') { this.camYaw = this.yaw; this.camPitch = 0.3; this.camDist = 3.6; }
-    if (prox === 'livre') { this.camPitch = 0.55; this.camDist = 4.8; }
+    if (prox === 'atras') { this.camYaw = this.yaw; this.camPitch = 0.14; this.camDist = 3.2; }
+    if (prox === 'livre') { this.camPitch = 0.3; this.camDist = 4.2; }
     UI.toast({ atras: 'Câmara atrás do aluno (A/D rodam, W/S andam)', livre: 'Câmara livre (arrasta para rodar à volta)', primeira: 'Vista na primeira pessoa' }[prox]);
   },
   teleporte(x, z, yaw = 0) { this.pararCaminho && this.alvoMarca && this.pararCaminho(); this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.camYaw = yaw; const e = espacoEm(x, z); this.salaAtual = e ? e.nome : 'Exterior'; UI.mostrarSala(this.salaAtual); this.cIni = false; },
@@ -1845,7 +1847,7 @@ const Mundo = {
     };
     let pitch = this.camPitch, hit = bate(pitch);
     // perto de paredes a câmara aproxima-se do aluno (por cima do ombro) em vez de subir para uma vista de cima
-    const pitchMax = Math.max(this.camPitch, 0.6);
+    const pitchMax = Math.max(this.camPitch, 0.4);
     while (hit !== null && hit < 1.2 && pitch < pitchMax) { pitch += 0.05; hit = bate(pitch); }
     this.pitchEf = this.pitchEf == null ? pitch : this.pitchEf + (pitch - this.pitchEf) * (UI.reduzir ? 1 : Math.min(1, dt * 6));
     const pe = Math.max(this.pitchEf, pitch - 0.25);
