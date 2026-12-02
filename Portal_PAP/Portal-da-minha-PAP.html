@@ -804,6 +804,12 @@ kbd { font: 11px var(--f-code); padding: 1px 5px; border: 1px solid var(--line-2
 .ab-link:hover { color: var(--fg); }
 .ab-link.perigo { color: var(--red); }
 .ab-link .i { width: 15px; height: 15px; }
+.rp-ops { display: grid; gap: 8px; }
+.rp-op { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; }
+.rp-op:has(input:checked) { border-color: var(--pcb-text); background: color-mix(in srgb, var(--pcb) 10%, transparent); }
+.rp-op input { margin-top: 3px; accent-color: var(--pcb); }
+.rp-op b { display: block; font-size: 13.5px; }
+.rp-op span span { display: block; font-size: 12.5px; color: var(--fg-2); margin-top: 2px; line-height: 1.45; }
 .rc-lista { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 3px; }
 @media (max-width: 860px) {
   .ab-in { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; }
@@ -915,6 +921,7 @@ kbd { font: 11px var(--f-code); padding: 1px 5px; border: 1px solid var(--line-2
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-repor" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+  <symbol id="i-importar" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
@@ -2062,7 +2069,7 @@ function guardar(ja) {
 /* ---------- Progresso na conta (capacidade db, pasta privada de cada pessoa) ---------- */
 const Nuvem = { ref: null, pronto: false, estado: 'a ligar', aEscrever: false, pendente: false, t: null, ultimo: null };
 function textoNuvem() {
-  return { 'a ligar': 'A ligar à tua conta…', ok: 'Guardado automaticamente na tua conta Claude: abre o portal noutro dispositivo e continuas onde ficaste.', erro: 'Não foi possível guardar na conta. O progresso fica neste navegador; exporta uma cópia por segurança.', off: 'O progresso fica guardado neste navegador. Para continuares noutro computador, usa Exportar cópia no fim da aula e Importar cópia na aula seguinte.' }[Nuvem.estado] || '';
+  return { 'a ligar': 'A ligar à tua conta…', ok: 'Guardado automaticamente na tua conta Claude: abre o portal noutro dispositivo e continuas onde ficaste.', erro: 'Não foi possível guardar na conta. O progresso fica neste navegador; exporta uma cópia por segurança.', off: 'O progresso fica guardado neste navegador. Para continuares noutro computador, descarrega o progresso (.json) no fim da aula e importa-o na aula seguinte. O ficheiro inclui as missões, o XP, os emblemas, o diário e o teu website.' }[Nuvem.estado] || '';
 }
 function agendarNuvem() { if (!Nuvem.pronto) return; clearTimeout(Nuvem.t); Nuvem.t = setTimeout(enviarNuvem, 1500); }
 async function enviarNuvem() {
@@ -2122,9 +2129,11 @@ const setorConcluido = n => PRINCIPAIS.filter(m => m.setor === n).every(m => con
 function nivel() { let n = 0; SETORES.forEach(s => { if (setorConcluido(s.n)) n++; }); return n; }
 function desbloqueada(m) {
   if (m.id === 'proto' || E.livre) return true;
-  if (m.setor === 'bonus') return setorConcluido(m.depois);
+  const alcancada = x => !!(E.missoes[x.id] && E.missoes[x.id].estado && E.missoes[x.id].estado !== 'nova');
+  if (m.setor === 'bonus') return setorConcluido(m.depois) || alcancada(m);
   const i = PRINCIPAIS.indexOf(m);
-  return i <= 0 || concluida(PRINCIPAIS[i - 1].id);
+  if (i <= 0 || concluida(PRINCIPAIS[i - 1].id)) return true;
+  return PRINCIPAIS.slice(i).some(alcancada);
 }
 function componentesVisiveis() {
   if (A.missao && A.missao.id === 'proto') return Object.keys(COMPONENTES);
@@ -2866,12 +2875,14 @@ const UI = (function () {
       '<div class="h-sec">Partilhar e entregar</div>' +
       '<button type="button" class="lado-btn" data-cartao="1">' + icone('medalha') + ' Cartão de técnico</button>' +
       '<button type="button" class="lado-btn" data-exportar="1">' + icone('export') + ' Exportar o meu website</button>' +
+      '<div class="h-sec">Ajuda</div>' +
+      '<button type="button" class="lado-btn" data-guia="1">' + icone('livro') + ' Descarregar o guia do portal (PDF)</button>' +
       '<div class="h-sec">Início e progresso</div>' +
       '<button type="button" class="lado-btn" data-abertura="1">' + icone('casa') + ' Voltar à página de abertura</button>' +
       '<label class="linha-check"><input type="checkbox" id="d-abertura"' + (E.def.abertura !== false ? ' checked' : '') + '> Mostrar a página de abertura ao abrir o portal</label>' +
       '<p class="vazio" id="nuvem-estado" role="status" style="padding-top:0">' + esc(textoNuvem()) + '</p>' +
-      '<button type="button" class="lado-btn" data-copia="exportar">' + icone('export') + ' Exportar cópia do progresso</button>' +
-      '<button type="button" class="lado-btn" data-copia="importar">' + icone('repor') + ' Importar cópia do progresso</button>' +
+      '<button type="button" class="lado-btn" data-copia="exportar">' + icone('export') + ' Descarregar o progresso (.json)</button>' +
+      '<button type="button" class="lado-btn" data-copia="importar">' + icone('importar') + ' Importar progresso (.json)</button>' +
       '<button type="button" class="lado-btn perigo-l" data-recomecar="1">' + icone('repor') + ' Repor o progresso e voltar ao início</button>' +
       '<div class="h-sec">Turma</div><p class="vazio" style="padding-top:0">Ranking por turma: desligado. O teu progresso não é partilhado com a turma.</p>';
     h += '<div class="h-sec">Modo Professor</div>';
@@ -2879,6 +2890,7 @@ const UI = (function () {
     else {
       h += '<label class="linha-check"><input type="checkbox" id="d-livre"' + (E.livre ? ' checked' : '') + '> Desbloquear todas as missões</label>' +
         '<button type="button" class="lado-btn" data-prof="exportar">' + icone('export') + ' Exportar progresso (JSON / CSV)</button>' +
+        '<button type="button" class="lado-btn" data-copia="importar">' + icone('importar') + ' Importar o progresso de um aluno (.json)</button>' +
         '<button type="button" class="lado-btn" data-prof="grelha">' + icone('check') + ' Grelha de avaliação (p. 48)</button>' +
         '<button type="button" class="lado-btn" data-prof="resumo">' + icone('missoes') + ' Resumo por missão</button>' +
         '<button type="button" class="lado-btn" data-prof="sair">Sair do Modo Professor</button>' +
@@ -2900,7 +2912,7 @@ const UI = (function () {
     $$('[data-fich]', c).forEach(b => b.onclick = () => { abrirFicheiro(b.dataset.fich); if (estreito()) fecharLateral(); });
     $$('[data-img]', c).forEach(b => b.onclick = () => modal({ titulo: 'imagens/' + b.dataset.img, corpo: '<img src="' + IMAGENS[b.dataset.img] + '" alt="Pré-visualização de ' + esc(b.dataset.img) + '" style="max-width:100%;border-radius:8px">' }));
     $$('[data-som]', c).forEach(b => b.onclick = () => { try { new Audio(WAV_BUZZER).play(); } catch (e) { } Bancada.buzz(900); });
-    $$('[data-repor]', c).forEach(b => b.onclick = () => modal({ titulo: 'Repor ficheiros', corpo: '<p>Os ficheiros da missão ' + esc(A.missao.id) + ' voltam ao estado inicial. O que escreveste nesta missão perde-se.</p>', acoes: [{ t: 'Cancelar' }, { t: 'Repor', cls: 'perigo', f: () => { const s = ms(A.missao.id); s.ficheiros = null; if (s.esp) s.esp.fich = null; Object.keys(docs).forEach(k => { if (k.startsWith(A.missao.id + ':')) delete docs[k]; }); guardar(true); abrirMissao(A.missao.id); } }] }));
+    $$('[data-repor]', c).forEach(b => b.onclick = () => reporMissao(A.missao.id));
     $$('[data-repor-pag]', c).forEach(b => b.onclick = () => { T.paginas.forEach(p => { if (E.projeto[p] == null) E.projeto[p] = PROJETO_INICIAL[p]; }); guardar(true); renderEditor(); renderLateral(); recarregar(); });
     $$('[data-copiar-diario]', c).forEach(b => b.onclick = () => copiar(E.diario.map(d => 'Missão ' + d.missao + ' · ' + d.titulo + '\nPrevisão: ' + d.previsao + '\nResultado: ' + d.resultado + '\nExplicação: ' + (d.explicacao || '') + '\n').join('\n')));
     const al = $('#d-aluno', c); if (al) al.oninput = () => { E.aluno = al.value; guardar(); };
@@ -2914,6 +2926,7 @@ const UI = (function () {
     $$('[data-copia]', c).forEach(b => b.onclick = () => b.dataset.copia === 'exportar' ? exportarCopia() : importarCopia());
     const ab = $('#d-abertura', c); if (ab) ab.onchange = () => { E.def.abertura = ab.checked; guardar(true); };
     $$('[data-exportar]', c).forEach(b => b.onclick = exportarWebsite);
+    $$('[data-guia]', c).forEach(b => b.onclick = descarregarGuia);
     $$('[data-pin]', c).forEach(b => b.onclick = async () => { const v = $('#d-pin').value.trim(); if (await verificarPalavraPasse(v)) { E.professor = true; guardar(true); renderLateral(); toast('Modo Professor', 'Ferramentas desbloqueadas.'); } else $('#pin-msg').textContent = 'Palavra-passe incorreta.'; });
     const li = $('#d-livre', c); if (li) li.onchange = () => { E.livre = li.checked; guardar(true); toast(E.livre ? 'Todas as missões desbloqueadas' : 'Progressão sequencial reposta'); };
     $$('[data-prof]', c).forEach(b => b.onclick = () => ({ exportar: exportarProgresso, grelha: grelhaAvaliacao, resumo: resumoMissoes, sair: () => { E.professor = false; E.livre = false; guardar(true); renderLateral(); } })[b.dataset.prof]());
@@ -2959,13 +2972,52 @@ const UI = (function () {
     if (m.miniProjeto) h += '<span class="chip">' + esc(m.miniProjeto) + '</span>';
     if (m.xp) h += '<span class="chip">' + m.xp + ' XP</span>';
     h += '</div></div><div class="acoes">';
+    if (m.id !== 'proto') h += '<button type="button" class="btn" id="b-repor" title="Repor esta missão">' + icone('repor') + 'Repor</button>';
     if (np) h += '<button type="button" class="btn" id="b-pista" title="Pedir pista (Ctrl+H)">' + icone('pista') + 'Pista <span class="cnt">' + s.pistas + '/' + np + '</span></button>';
     if (m.solucao) h += '<button type="button" class="btn" id="b-sol">' + icone('chave') + 'Solução</button>';
     h += '<button type="button" class="btn prim" id="b-run" title="Compilar e Carregar (Ctrl+Enter)">' + icone('play') + (m.id === 'proto' ? 'Carregar' : 'Testar') + '</button></div>';
     $('#mcab').innerHTML = h;
     const bp = $('#b-pista'); if (bp) bp.onclick = pedirPista;
     const bs = $('#b-sol'); if (bs) bs.onclick = verSolucao;
+    const br = $('#b-repor'); if (br) br.onclick = () => reporMissao(m.id);
     $('#b-run').onclick = correr;
+  }
+
+  /* ---------------- Repor uma missão ---------------- */
+  function temCodigo(m) { return !!(m.projeto || m.etapas || (m.ficheiros && Object.keys(m.ficheiros).length)); }
+  function limparDocsMissao(m, website) {
+    Object.keys(docs).forEach(k => { if (website ? k.startsWith('projeto:') : (k.startsWith(m.id + ':') || k.startsWith(m.id + '-'))) delete docs[k]; });
+  }
+  function reporMissao(id) {
+    const m = MAPA[id]; if (!m || id === 'proto') return;
+    const s = ms(id), feita = concluida(id), xpMissao = s.xp || 0;
+    const ops = [];
+    if (temCodigo(m) && !m.projeto) ops.push({ v: 'codigo', t: 'Só o código', d: 'Os ficheiros desta missão voltam ao início. ' + (feita ? 'A missão continua concluída e o XP mantém-se.' : 'As tentativas e as pistas mantêm-se.') });
+    ops.push({ v: 'missao', t: 'A missão inteira', d: (m.projeto ? 'As tentativas, as pistas, as previsões e as verificações desta missão voltam ao início. O website do Projeto PAP fica como está.' : (temCodigo(m) ? 'O código, as tentativas, as pistas, as previsões e as respostas voltam ao início.' : 'As respostas, as tentativas e as pistas voltam ao início.')) + (feita ? ' A missão deixa de estar concluída e saem ' + xpMissao + ' XP, que voltas a ganhar quando a concluíres outra vez.' : '') });
+    if (m.projeto) ops.push({ v: 'website', t: 'O website do Projeto PAP', d: 'As três páginas, o CSS e o JavaScript do projeto voltam ao início. Afeta as missões 08, 15, 19, 26 e 28. O estado das missões não muda.' });
+    const corpo = '<p>Missão <b>' + esc(m.id) + ' · ' + esc(m.titulo) + '</b>. O que queres repor?</p>' +
+      '<div class="rp-ops" role="radiogroup" aria-label="O que repor">' + ops.map((o, i) => '<label class="rp-op"><input type="radio" name="rp-op" value="' + o.v + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + o.t + '</b><span>' + o.d + '</span></span></label>').join('') + '</div>' +
+      '<p class="vazio" style="padding:8px 0 0">Os emblemas e os componentes já ganhos ficam. As outras missões não mudam.</p>';
+    modal({ titulo: 'Repor a missão ' + m.id, corpo, acoes: [
+      { t: 'Cancelar' },
+      { t: icone('export') + ' Descarregar o progresso primeiro', manter: true, f: () => { exportarCopia(); return false; } },
+      { t: icone('repor') + ' Repor', cls: 'perigo', f: () => {
+        const op = ($('input[name="rp-op"]:checked') || {}).value;
+        let msg = '';
+        if (op === 'codigo') { s.ficheiros = null; if (s.esp) s.esp.fich = null; limparDocsMissao(m); msg = 'O código voltou ao início.'; }
+        else if (op === 'missao') {
+          if (feita) E.xp = Math.max(0, E.xp - xpMissao);
+          E.missoes[id] = { estado: 'curso', inicio: Date.now(), tentativas: 0, pistas: 0, solucao: false, tempo: 0 };
+          delete E.manuais[id];
+          limparDocsMissao(m); msg = feita ? 'A missão voltou ao início (−' + xpMissao + ' XP).' : 'A missão voltou ao início.';
+        } else if (op === 'website') { E.projeto = clone(PROJETO_INICIAL); limparDocsMissao(m, true); msg = 'O website do Projeto PAP voltou ao início.'; }
+        else return false;
+        guardar(true);
+        abrirMissao(id); renderLateral(); renderTopo();
+        ohm('Missão ' + esc(id) + ' reposta. ' + esc(msg), 'a');
+        toast('Missão ' + id + ' reposta', msg);
+      } }
+    ] });
   }
 
   function caixasHtml(cx) {
@@ -3556,8 +3608,9 @@ const UI = (function () {
   }
   function exportarProgresso() {
     const d = dadosProgresso(), json = JSON.stringify(d, null, 2);
-    const csv = 'id;titulo;estado;xp;tentativas;pistas;solucao_antecipada;minutos;previsao\n' + d.missoes.map(x => [x.id, '"' + x.titulo + '"', x.estado, x.xp, x.tentativas, x.pistas, x.solucaoAntecipada ? 'sim' : 'nao', x.minutos, x.previsao].join(';')).join('\n');
-    modal({ titulo: 'Exportar progresso', corpo: '<p>Progresso de <b>' + esc(E.aluno || 'aluno sem nome') + '</b>. Copia o JSON ou o CSV (separador ;) para a tua folha de registo.</p><div class="h-sec">CSV</div><pre class="codigo-ro" style="max-height:180px">' + esc(csv) + '</pre>', acoes: [{ t: 'Fechar' }, { t: 'Copiar JSON', manter: true, f: () => { copiar(json); return false; } }, { t: 'Copiar CSV', cls: 'prim', manter: true, f: () => { copiar(csv); return false; } }, { t: 'Descarregar CSV', manter: true, f: () => { descarregar('progresso-' + (E.aluno || 'aluno').replace(/\s+/g, '-') + '.csv', new Blob(['﻿' + csv], { type: 'text/csv' })); return false; } }] });
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = 'aluno;turma;id;titulo;estado;xp;tentativas;pistas;solucao_antecipada;minutos;previsao\n' + d.missoes.map(x => [q(d.aluno), q(d.turma), x.id, q(x.titulo), x.estado, x.xp, x.tentativas, x.pistas, x.solucaoAntecipada ? 'sim' : 'nao', x.minutos, x.previsao].join(';')).join('\n');
+    modal({ titulo: 'Exportar progresso', corpo: '<p>Progresso de <b>' + esc(E.aluno || 'aluno sem nome') + '</b>. O <b>JSON</b> é o progresso completo (com o website): pode ser importado noutro computador, em Definições &gt; Importar progresso. O <b>CSV</b> (separador ;) tem uma linha por missão, com o nome e a turma, para a folha de registo.</p><div class="h-sec">CSV</div><pre class="codigo-ro" style="max-height:180px">' + esc(csv) + '</pre>', acoes: [{ t: 'Fechar' }, { t: 'Copiar JSON', manter: true, f: () => { copiar(json); return false; } }, { t: 'Copiar CSV', manter: true, f: () => { copiar(csv); return false; } }, { t: 'Descarregar CSV', manter: true, f: () => { descarregar('progresso-' + (E.aluno || 'aluno').replace(/\s+/g, '-') + '.csv', new Blob(['﻿' + csv], { type: 'text/csv' })); return false; } }, { t: icone('export') + ' Descarregar JSON', cls: 'prim', manter: true, f: () => { exportarCopia(); return false; } }] });
   }
   function grelhaAvaliacao() {
     const C = [['estrutura', 'Estrutura HTML, semântica e conteúdo', 25], ['css', 'CSS e organização visual', 20], ['resp', 'Responsividade', 20], ['js', 'JavaScript e clareza das interações', 15], ['acess', 'Acessibilidade e qualidade do código', 10], ['testes', 'Testes e explicação do trabalho', 10]];
@@ -3583,12 +3636,18 @@ const UI = (function () {
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       let d = null; try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
-      if (!d || d.formato !== 'portal-da-minha-pap' || !d.missoes || typeof d.missoes !== 'object') { toast('Ficheiro inválido', 'Escolhe um ficheiro .json exportado pelo portal.', 'aviso'); return; }
+      if (d && !d.formato && Array.isArray(d.missoes)) { toast('Este ficheiro é só o resumo', 'Não tem o código nem o website. Usa o ficheiro de Descarregar o progresso (.json).', 'aviso'); return; }
+      if (!d || d.formato !== 'portal-da-minha-pap' || !d.missoes || typeof d.missoes !== 'object' || Array.isArray(d.missoes)) { toast('Ficheiro inválido', 'Escolhe o ficheiro .json criado em Descarregar o progresso.', 'aviso'); return; }
       const feitas = Object.values(d.missoes).filter(s => s && s.estado === 'concluida').length;
       modal({ titulo: 'Importar cópia do progresso', corpo: '<p>Cópia de <b>' + esc(d.aluno || 'aluno sem nome') + '</b>' + (d.exportado ? ', exportada a ' + esc(String(d.exportado).slice(0, 10)) : '') + ': ' + (Number(d.xp) || 0) + ' XP e ' + feitas + ' missões concluídas.</p><p>O progresso atual é substituído por esta cópia.</p>', acoes: [{ t: 'Cancelar' }, { t: icone('repor') + ' Importar', cls: 'prim', f: () => {
         const prof = E.professor, livre = E.livre;
         delete d.formato; delete d.exportado;
         E = Object.assign(novoEstado(), d); E.professor = prof; E.livre = livre;
+        const base = novoEstado();
+        Object.keys(base).forEach(k => { const a = base[k], b = E[k]; if (b == null || typeof b !== typeof a || Array.isArray(a) !== Array.isArray(b)) E[k] = a; });
+        Object.keys(E.missoes).forEach(id => { if (!MAPA[id] || !E.missoes[id] || typeof E.missoes[id] !== 'object') delete E.missoes[id]; });
+        E.emblemas = E.emblemas.filter(k => EMBLEMAS[k]); E.componentes = E.componentes.filter(k => COMPONENTES[k]);
+        if (!MAPA[E.ultima]) E.ultima = '01';
         guardar(true); refrescar();
         toast('Progresso importado', feitas + ' missões concluídas.');
       } }] });
@@ -3603,6 +3662,18 @@ const UI = (function () {
     if (aberturaAberta()) renderAbertura();
   }
   function refrescarDefinicoes() { const el = $('#nuvem-estado'); if (el) el.textContent = textoNuvem(); }
+
+  /* ---------------- Guia do portal (PDF guardado no portal) ---------------- */
+  const GUIA_URL = 'Portal-da-minha-PAP-Guia.pdf';
+  async function descarregarGuia() {
+    try {
+      const r = await fetch(GUIA_URL);
+      if (!r.ok) throw new Error(String(r.status));
+      descarregar('Portal-da-minha-PAP-Guia.pdf', await r.blob());
+    } catch (e) {
+      toast('Não foi possível obter o guia', 'Confirma a ligação à Internet e tenta outra vez.', 'aviso');
+    }
+  }
 
   /* ---------------- Recomeçar do zero ---------------- */
   function recomecar() {
@@ -3683,7 +3754,7 @@ const UI = (function () {
         '<p class="ab-proximo">' + (prox ? 'Próxima promoção: <b>' + esc(NIVEIS[Math.min(n + 1, NIVEIS.length - 1)]) + '</b>, ao concluir o setor ' + prox.n + ' · ' + esc(prox.nome) + '.' : 'Concluíste os quatro setores. És Arquiteto/a IoT.') + '</p>' +
       '</section>' +
       '<div class="ab-pe"><label class="linha-check"><input type="checkbox" id="ab-mostrar"' + (E.def.abertura !== false ? ' checked' : '') + '> Mostrar esta página sempre que abro o portal</label>' +
-        '<div class="ab-ligacoes"><button type="button" class="ab-link" id="ab-prof">Professor/a? O Modo Professor está nas Definições</button>' +
+        '<div class="ab-ligacoes"><button type="button" class="ab-link" id="ab-guia">' + icone('livro') + 'Guia do portal (PDF)</button><button type="button" class="ab-link" id="ab-importar">' + icone('importar') + 'Importar progresso (.json)</button><button type="button" class="ab-link" id="ab-prof">Professor/a? O Modo Professor está nas Definições</button>' +
         (novo ? '' : '<button type="button" class="ab-link perigo" id="ab-recomecar">' + icone('repor') + 'Recomeçar do zero</button>') + '</div></div>';
     const liga = (id, f) => { const e = $('#' + id); if (e) e.oninput = () => { f(e.value); guardar(); renderTopo(); }; };
     liga('ab-aluno', v => { E.aluno = v; }); liga('ab-turma', v => { E.turma = v; }); liga('ab-proj', v => { E.projetoNome = v; });
@@ -3691,6 +3762,8 @@ const UI = (function () {
     $('#ab-missoes').onclick = () => { fecharAbertura(); abrirPainel('missoes'); };
     $('#ab-proto').onclick = () => fecharAbertura('proto');
     $('#ab-prof').onclick = () => { fecharAbertura(); abrirPainel('definicoes'); };
+    $('#ab-importar').onclick = importarCopia;
+    $('#ab-guia').onclick = descarregarGuia;
     $('#ab-mostrar').onchange = e => { E.def.abertura = e.target.checked; guardar(true); };
     const rc = $('#ab-recomecar'); if (rc) rc.onclick = recomecar;
   }
