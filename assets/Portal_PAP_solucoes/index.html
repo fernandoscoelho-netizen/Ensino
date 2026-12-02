@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Soluções do Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE: o livro do professor de uma bancada de eletrónica: sóbrio, técnico, de consulta rápida.
+   IDEA: a capa do caderno de soluções e uma tabela de consulta como a folha de respostas de um teste.
+   PICTURE: a capa do caderno (placa de circuito verde e cobre) com o botão para o descarregar.
+   COLOUR and TYPE: grafite e verde PCB do portal, cobre como acento; Chakra Petch nos títulos, Inter no texto.
+   LAYOUT: capa e descarga no topo; tabela de respostas por setor por baixo; uma coluna no telemóvel. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f6f1,#0d1117);--card:light-dark(#ffffff,#141b24);--ink:light-dark(#15212a,#dbe3ea);--mut:light-dark(#55636c,#93a3b1);
+  --line:light-dark(#d5dbd3,#24303c);--pcb:light-dark(#157a40,#5fd391);--pcbf:#1f8f4e;--cu:light-dark(#9a5418,#e09a5c);--warn:light-dark(#9a5b00,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.topo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,48px);align-items:center}
+h1{font:600 clamp(32px,4.6vw,50px)/1.05 "Chakra Petch",Inter,sans-serif;margin:0 0 14px;text-wrap:balance}
+.lead{color:var(--mut);max-width:58ch;margin:0 0 20px}
+.aviso{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 22px;font-weight:600;font-size:15px}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--pcbf);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)} button:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button[disabled]{opacity:.6;cursor:progress}
+.botao{display:inline-flex;align-items:center;font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:10px;background:var(--pcbf);color:#fff;text-decoration:none}
+.botao:hover{filter:brightness(1.08)}.botao:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.botao.sec{background:transparent;color:var(--pcb);border:1.5px solid var(--pcb)}
+#estado{color:var(--mut);font-size:14px}
+.capa{position:relative;aspect-ratio:210/297;max-height:460px;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#0d1117;color:#dbe3ea;
+  box-shadow:0 18px 40px rgba(0,0,0,.28);padding:9% 8%;display:flex;flex-direction:column;
+  background-image:repeating-linear-gradient(90deg,transparent 0 21px,rgba(196,122,58,.13) 21px 22px),repeating-linear-gradient(0deg,transparent 0 21px,rgba(196,122,58,.09) 21px 22px)}
+.capa .t{font:600 clamp(22px,3vw,32px)/1.05 "Chakra Petch",sans-serif;color:#fff;margin:22% 0 6px}
+.capa .tr{width:42%;height:4px;border-radius:2px;background:linear-gradient(90deg,#1f8f4e,#22d3ee);margin:0 0 12px}
+.capa .s{font:600 clamp(15px,1.8vw,19px)/1.2 "Chakra Petch",sans-serif;color:#5fd391}
+.capa .selo{margin-top:auto;border:1.5px solid #f59e0b;color:#fbbf24;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;align-self:flex-start}
+.capa svg{width:34px;height:34px}
+.fatos{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;color:var(--mut);font-size:14px}
+.fatos b{color:var(--ink)}
+h2{font:600 clamp(24px,3vw,32px)/1.1 "Chakra Petch",Inter,sans-serif;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.tabela{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;font-weight:600;color:var(--mut)}
+tr.grupo th{background:color-mix(in srgb,var(--pcbf) 10%,transparent);color:var(--pcb);font:600 15px "Chakra Petch",Inter,sans-serif;padding-top:14px}
+td.n{font:500 14px "JetBrains Mono",monospace;color:var(--cu);white-space:nowrap}
+td.pg{font:500 14px "JetBrains Mono",monospace;text-align:right;white-space:nowrap;color:var(--mut)}
+td .mec{display:block;font-size:13px;color:var(--mut)}
+td.r{overflow-wrap:anywhere}
+.pe{color:var(--mut);font-size:14px}
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}.capa{max-height:340px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(14px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font:400 13px Inter,sans-serif}.stack td:empty{display:none}.stack tr.grupo{display:table-row}}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .15s}}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="wrap topo">
+  <div>
+    <h1>Soluções do Portal da minha PAP</h1>
+    <p class="lead">O caderno do professor com a solução comentada de cada missão, o que o portal verifica, as respostas das previsões, os erros frequentes, as pistas, as autoavaliações e um projeto de referência.</p>
+    <p class="aviso">Só para o professor. Não partilhes esta página com os alunos: tem as respostas de todas as missões. Não aparece no índice do repositório, mas quem tiver o endereço consegue abri-la.</p>
+    <div class="acoes"><a class="botao" href="Portal-da-minha-PAP-Solucoes-Professor.pdf" download>Descarregar o caderno (PDF)</a><a class="botao sec" href="Portal-da-minha-PAP-Solucoes-Professor.pdf" target="_blank" rel="noopener">Abrir no browser</a></div>
+    <ul class="fatos"><li><b>51</b> páginas</li><li><b>28</b> missões e <b>5</b> extensões</li><li>Verificado a <b>2 de dezembro de 2026</b>: 33 de 33 missões concluem</li></ul>
+  </div>
+  <div class="capa" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="#1f8f4e"/><path d="M9 11h6v10M15 16h8M23 11v10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="9" cy="11" r="2" fill="#c47a3a"/><circle cx="23" cy="11" r="2" fill="#c47a3a"/><circle cx="23" cy="21" r="2" fill="#c47a3a"/></svg>
+    <div class="t">Portal da minha PAP</div><div class="tr"></div><div class="s">Caderno de soluções do professor</div>
+    <div class="selo">Uso exclusivo do professor</div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Consulta rápida</h2>
+  <p class="sub">A resposta curta de cada missão e a página do caderno onde está a solução completa. Nas missões de código, a solução está no PDF.</p>
+  <div class="tabela"><table class="stack">
+    <thead><tr><th scope="col">N.º</th><th scope="col">Missão</th><th scope="col">Resposta rápida</th><th scope="col" style="text-align:right">Página</th></tr></thead>
+    <tbody><tr class="grupo"><th colspan="4" scope="colgroup">Setor 1 · Alimentação · HTML</th></tr><tr><td class='n'>01</td><td><b>Arrumar a bancada</b><span class='mec'>Experimenta tu</span></td><td class='r'>Pastas: páginas na raiz, CSS em css/, JS em js/, imagens em imagens/; 3 nomes vão para «A corrigir». Pergunta final: uma página.</td><td class='pg'>4</td></tr><tr><td class='n'>02</td><td><b>Ligar a alimentação</b><span class='mec'>Completa o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>5</td></tr><tr><td class='n'>03</td><td><b>Ler o esquema</b><span class='mec'>Encontra o erro</span></td><td class='r'>Erro na linha 10 de index.html.</td><td class='pg'>6</td></tr><tr><td class='n'>04</td><td><b>Ficha técnica</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Previsão: 10³ Ω.</td><td class='pg'>7</td></tr><tr><td class='n'>05</td><td><b>Datasheets e ligações</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Previsão: ../imagens/arduino.svg.</td><td class='pg'>8</td></tr><tr><td class='n'>06</td><td><b>Lista de material (BOM)</b><span class='mec'>Experimenta tu</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>10</td></tr><tr><td class='n'>07</td><td><b>Painel de configuração</b><span class='mec'>Corrige o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>11</td></tr><tr><td class='n'>08</td><td><b>Arquitetura semântica</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>12</td></tr><tr><td class='n'>09</td><td><b>Demonstração em vídeo</b><span class='mec'>Experimenta tu</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>14</td></tr><tr><td class='n'>10</td><td><b>Janela para o simulador</b><span class='mec'>Experimenta tu</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>15</td></tr><tr class="grupo"><th colspan="4" scope="colgroup">Setor 2 · Placa de circuito · CSS</th></tr><tr><td class='n'>11</td><td><b>Primeira camada de tinta</b><span class='mec'>Corrige o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>17</td></tr><tr><td class='n'>12</td><td><b>Selecionar componentes</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Seletores: .led · #arduino · .resistencia · .vermelho · .led, .resistencia · .breadboard .fio · .destaque. Cascata: Verde-escuro.</td><td class='pg'>19</td></tr><tr><td class='n'>13</td><td><b>Painel legível</b><span class='mec'>Corrige o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>20</td></tr><tr><td class='n'>14</td><td><b>Fundos e dimensões</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Previsão: Preenche a área e pode cortar partes.</td><td class='pg'>21</td></tr><tr><td class='n'>15</td><td><b>Cartões de sensores</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>22</td></tr><tr><td class='n'>16</td><td><b>Raio-X da caixa</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Medidas: 284 · 304 · 196 · 260 px. Regra: *, *::before, *::after { box-sizing: border-box; }</td><td class='pg'>23</td></tr><tr><td class='n'>17</td><td><b>Barra de LEDs</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Previsão: Passa a vertical.</td><td class='pg'>24</td></tr><tr><td class='n'>18</td><td><b>Grelha do dashboard</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Previsão: 2.</td><td class='pg'>26</td></tr><tr><td class='n'>19</td><td><b>Painel no telemóvel</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>27</td></tr><tr class="grupo"><th colspan="4" scope="colgroup">Setor 3 · Firmware do browser · JavaScript</th></tr><tr><td class='n'>20</td><td><b>Primeiro firmware</b><span class='mec'>Encontra o erro</span></td><td class='r'>Erro na linha 2 de js/script.js.</td><td class='pg'>29</td></tr><tr><td class='n'>21</td><td><b>Leituras de sensores</b><span class='mec'>Qual será o resultado?</span></td><td class='r'>Previsão: &quot;23.51&quot;.</td><td class='pg'>30</td></tr><tr><td class='n'>22</td><td><b>Lógica de alarme</b><span class='mec'>Completa o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>31</td></tr><tr><td class='n'>23</td><td><b>Controlo pelo DOM</b><span class='mec'>Corrige o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>32</td></tr><tr><td class='n'>24</td><td><b>LED ligado/desligado</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>33</td></tr><tr><td class='n'>25</td><td><b>Detalhes técnicos</b><span class='mec'>Completa o código</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>34</td></tr><tr><td class='n'>26</td><td><b>Configurar o Arduino</b><span class='mec'>Modifica o exemplo</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>35</td></tr><tr class="grupo"><th colspan="4" scope="colgroup">Setor 4 · Prova de bancada · Projeto</th></tr><tr><td class='n'>27</td><td><b>Caça ao bug</b><span class='mec'>Desafio</span></td><td class='r'>A: rel=&quot;stylesheet&quot; e src · B: .cartao · C: 2 · D: getElementById(&quot;mensagem&quot;) e textContent · E: contador com let</td><td class='pg'>37</td></tr><tr><td class='n'>28</td><td><b>Projeto final da PAP</b><span class='mec'>Desafio</span></td><td class='r'>Sem solução única: projeto de referência no Anexo C.</td><td class='pg'>39</td></tr><tr class="grupo"><th colspan="4" scope="colgroup">Extensões · fora da sebenta</th></tr><tr><td class='n'>B1</td><td><b>Sequência Knight Rider</b><span class='mec'>Extensão</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>40</td></tr><tr><td class='n'>B2</td><td><b>Histórico de leituras</b><span class='mec'>Extensão</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>40</td></tr><tr><td class='n'>B3</td><td><b>LED a piscar só com CSS</b><span class='mec'>Extensão</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>41</td></tr><tr><td class='n'>B4</td><td><b>Ligar o Arduino real</b><span class='mec'>Extensão</span></td><td class='r'>Solução de código: ver o caderno.</td><td class='pg'>42</td></tr><tr><td class='n'>B5</td><td><b>Publicar o website</b><span class='mec'>Extensão</span></td><td class='r'>Cinco passos marcados pelo aluno; confirma o endereço publicado.</td><td class='pg'>43</td></tr></tbody>
+  </table></div>
+  <p class="pe">Outras soluções também são válidas: o portal verifica o resultado, não compara o código com o caderno.</p>
+</div></section>
+</main>
+<script>
+{
+  for (const c of document.querySelectorAll('.stack td')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').tHead.rows[0].cells[i]?.textContent || ''; }
+}
+</script>
+</body>
+</html>
