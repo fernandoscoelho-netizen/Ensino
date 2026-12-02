@@ -483,7 +483,7 @@ input[type=range]{width:96px;accent-color:var(--blue)}
       <div class="istep"><b><i>4</i>Corrige e melhora</b><p>As mensagens de erro em português ajudam a encontrar o problema. Tenta de novo até às 3 estrelas.</p></div>
     </div>
     <div class="iworlds">
-      <div class="iworld lab"><span>🤖</span><div><b>Laboratório de robótica</b><small>O JetBot anda, vira, mede distâncias com o lidar e reconhece cores numa pista de 240 × 160 cm.</small></div></div>
+      <div class="iworld lab"><span>🤖</span><div><b>Laboratório de robótica</b><small>O JetBot anda, vira, mede distâncias com o lidar e reconhece cores numa pista de 340 × 220 cm.</small></div></div>
       <div class="iworld port"><span>🏗️</span><div><b>Porto de Leixões</b><small>A grua pórtico move contentores entre o navio e o parque, com atenção ao vento e ao peso.</small></div></div>
     </div>
     <div class="iactions">
@@ -12802,8 +12802,8 @@ function v5light(l, dayI, nightI) {
         }
     }
   };
-  var fn = 240,
-    dn = 160,
+  var fn = 340,
+    dn = 220,
     Yl = 25,
     Mi = 3,
     Su = 11,
@@ -14034,7 +14034,7 @@ function v5light(l, dayI, nightI) {
   var Ya = class {
   constructor() {
     this.kind = "lab";
-    this.view = { pos: [-70, 200, 340], target: [0, 0, -20], min: 40, max: 640, near: 1, far: 3e3 };
+    this.view = { pos: [-95, 280, 470], target: [0, 0, -25], min: 40, max: 900, near: 1, far: 3e3 };
     this.tw = new Bs();
     this.night = !1;
     this.exposure = 1;
@@ -14105,7 +14105,7 @@ function v5light(l, dayI, nightI) {
       g.font = "800 40px Figtree, Arial";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      g.fillText("PISTA DE TESTES  \xB7  240 \xD7 160 cm", w / 2, h / 2 + 4);
+      g.fillText("PISTA DE TESTES  \xB7  340 \xD7 220 cm", w / 2, h / 2 + 4);
     });
     const skM = new ft({ color: "#16233d", roughness: 0.8 }),
       skirt = new G(new mt(fn + 30, 34, dn + 30), [skM, skM, skM, skM, new ft({ map: skirtTex, roughness: 0.8 }), skM]);
@@ -14208,7 +14208,10 @@ function v5light(l, dayI, nightI) {
     s(-t - Mi, n, t + Mi, n + Mi);
     s(-t - Mi, -n, -t, n);
     s(t, -n, t + Mi, n);
-    for (const a of e.walls || []) s(a[0], a[1], a[2], a[3]);
+    // missões desenhadas para a área de 240 x 160 cm: o labirinto leva a vedação original;
+    // as paredes que atravessavam a pista de lado a lado continuam a atravessá-la
+    if (e.fence) (s(-120 - Mi, -80 - Mi, 120 + Mi, -80), s(-120 - Mi, 80, 120 + Mi, 80 + Mi), s(-120 - Mi, -80, -120, 80), s(120, -80, 120 + Mi, 80));
+    for (const a of e.walls || []) !e.fence && a[1] <= -80 && a[3] >= 80 ? s(a[0], -n, a[2], n) : s(a[0], a[1], a[2], a[3]);
     for (const a of e.boxes || []) (s(a[0], a[1], a[2], a[3], !1), (this.walls[this.walls.length - 1].box = !0));
     this.buildWalls();
     this.zones = e.zones || [];
@@ -14268,7 +14271,136 @@ function v5light(l, dayI, nightI) {
           }
         }),
       });
-    const M = V5L.wallMats;
+    // painéis decorativos nas paredes da pista: competições de programação e robótica (nomes genéricos)
+    V5L.banners ||
+      (V5L.banners = (() => {
+        const T = (g, s, x, y, px, col, wt = 800, al = "left") => {
+            g.font = `${wt} ${px}px Figtree, Arial`;
+            g.fillStyle = col;
+            g.textAlign = al;
+            g.textBaseline = "middle";
+            g.fillText(s, x, y);
+          },
+          gear = (g, x, y, R, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const a = (k / 16) * Math.PI * 2,
+                r = k % 2 ? R : R * 1.25;
+              g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            }
+            g.fill();
+            g.fillStyle = "rgba(0,0,0,.35)";
+            g.beginPath();
+            g.arc(x, y, R * 0.4, 0, Math.PI * 2);
+            g.fill();
+          },
+          trophy = (g, x, y, s, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(x - s, y - s);
+            g.lineTo(x + s, y - s);
+            g.quadraticCurveTo(x + s, y + s * 0.5, x, y + s * 0.6);
+            g.quadraticCurveTo(x - s, y + s * 0.5, x - s, y - s);
+            g.fill();
+            g.fillRect(x - s * 0.15, y + s * 0.5, s * 0.3, s * 0.5);
+            g.fillRect(x - s * 0.6, y + s, s * 1.2, s * 0.28);
+            g.lineWidth = s * 0.18;
+            g.strokeStyle = col;
+            for (const d of [-1, 1]) (g.beginPath(), g.arc(x + d * s, y - s * 0.4, s * 0.45, d < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, d < 0 ? Math.PI * 1.5 : Math.PI * 0.5, d > 0), g.stroke());
+          },
+          bot = (g, x, y, s, col, eye) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.roundRect(x - s, y - s * 0.7, s * 2, s * 1.5, s * 0.35);
+            g.fill();
+            g.fillRect(x - s * 0.06, y - s * 1.15, s * 0.12, s * 0.45);
+            g.beginPath();
+            g.arc(x, y - s * 1.18, s * 0.16, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = eye;
+            for (const d of [-1, 1]) (g.beginPath(), g.arc(x + d * s * 0.45, y - s * 0.05, s * 0.22, 0, Math.PI * 2), g.fill());
+            g.fillRect(x - s * 0.4, y + s * 0.45, s * 0.8, s * 0.1);
+          },
+          checker = (g, x, y, w, h, n) => {
+            const c = h / n;
+            for (let i = 0; i * c < w; i++) for (let j = 0; j < n; j++) ((g.fillStyle = (i + j) % 2 ? "#ffffff" : "#111111"), g.fillRect(x + i * c, y + j * c, c, c));
+          },
+          D = [
+            ["#16233d", "#f2b705", (g, w, h) => (trophy(g, 62, 66, 30, "#f2b705"), T(g, "TORNEIO DE", 124, 44, 34, "#ffffff"), T(g, "ROBÓTICA", 124, 86, 50, "#f2b705", 900), checker(g, w - 70, 0, 70, h, 8))],
+            ["#0f172a", "#22c55e", (g, w, h) => (T(g, "</>", 64, h / 2, 64, "#22c55e", 900, "center"), T(g, "HACKATHON", 130, 48, 46, "#ffffff", 900), T(g, "ESCOLAR · 24 HORAS", 132, 92, 26, "#86efac", 700))],
+            ["#1f5fd6", "#ffffff", (g, w, h) => (T(g, "{ }", 66, h / 2, 60, "#ffffff", 900, "center"), T(g, "LIGA DE", 134, 44, 30, "#cfe0ff", 700), T(g, "PROGRAMAÇÃO", 134, 86, 46, "#ffffff", 900))],
+            ["#f2b705", "#16233d", (g, w, h) => {
+              g.strokeStyle = "#16233d";
+              g.lineWidth = 9;
+              g.lineCap = "round";
+              g.beginPath();
+              g.moveTo(16, 104);
+              g.bezierCurveTo(50, 20, 80, 120, 112, 30);
+              g.stroke();
+              T(g, "DESAFIO", 134, 44, 30, "#16233d", 700);
+              T(g, "SEGUE-LINHA", 134, 86, 46, "#16233d", 900);
+            }],
+            ["#e5483b", "#ffffff", (g, w, h) => (bot(g, 44, 70, 24, "#ffffff", "#e5483b"), bot(g, 100, 70, 24, "#16233d", "#f2b705"), T(g, "SUMO DE", 150, 44, 30, "#ffe3df", 700), T(g, "ROBÔS", 150, 88, 52, "#ffffff", 900))],
+            ["#7b57d6", "#ffffff", (g, w, h) => {
+              g.strokeStyle = "#ffffff";
+              g.fillStyle = "#ffffff";
+              g.lineWidth = 4;
+              g.strokeRect(46, 14, 40, 20);
+              g.beginPath();
+              g.moveTo(66, 34);
+              g.lineTo(66, 46);
+              g.stroke();
+              g.beginPath();
+              g.moveTo(66, 46);
+              g.lineTo(90, 66);
+              g.lineTo(66, 86);
+              g.lineTo(42, 66);
+              g.closePath();
+              g.stroke();
+              g.beginPath();
+              g.moveTo(66, 86);
+              g.lineTo(66, 98);
+              g.stroke();
+              g.strokeRect(46, 98, 40, 20);
+              T(g, "OLIMPÍADAS DE", 128, 44, 30, "#e6dcff", 700);
+              T(g, "ALGORITMOS", 128, 86, 48, "#ffffff", 900);
+            }],
+            ["#22a55b", "#ffffff", (g, w, h) => (gear(g, 50, 52, 26, "#ffffff"), gear(g, 92, 90, 18, "#bbf7d0"), T(g, "ROBÓTICA", 140, 46, 46, "#ffffff", 900), T(g, "EDUCATIVA · STEM", 142, 90, 28, "#dcfce7", 700))],
+            ["#111827", "#38bdf8", (g, w, h) => {
+              g.fillStyle = "#38bdf8";
+              g.font = "700 22px JetBrains Mono, monospace";
+              g.textBaseline = "middle";
+              g.textAlign = "left";
+              g.fillText("ENQUANTO", 22, 34);
+              g.fillText(" andar(5)", 22, 64);
+              g.fillText("FIM", 22, 94);
+              T(g, "MARATONA", 196, 46, 44, "#ffffff", 900);
+              T(g, "DE CÓDIGO", 196, 90, 34, "#38bdf8", 800);
+            }],
+          ];
+        return D.map(([bg, ac, draw]) => {
+          const tex = pt(512, 128, (g, w, h) => {
+            g.fillStyle = bg;
+            g.fillRect(0, 0, w, h);
+            const gr = g.createLinearGradient(0, 0, 0, h);
+            gr.addColorStop(0, "rgba(255,255,255,.10)");
+            gr.addColorStop(1, "rgba(0,0,0,.12)");
+            g.fillStyle = gr;
+            g.fillRect(0, 0, w, h);
+            draw(g, w, h);
+            g.fillStyle = ac;
+            g.fillRect(0, h - 6, w, 6);
+          });
+          return new ft({ map: tex, roughness: 0.55 });
+        });
+      })());
+    const M = V5L.wallMats,
+      BN = V5L.banners,
+      BH = 15,
+      BW = BH * 4,
+      bGeo = (V5L.bGeo ||= new ut(BW, BH));
+    let bk = 0;
     this.walls.forEach((s, r) => {
       const a = s.x2 - s.x1,
         o = s.z2 - s.z1;
@@ -14285,6 +14417,20 @@ function v5light(l, dayI, nightI) {
         const h = new G(new Mt(a + 1, 1.4, o + 1, 2, 0.5), M.cap);
         h.position.set(cx, Yl + 0.5, cz);
         e.add(l, h);
+        // painéis nas duas faces do rebordo
+        const alongX = a > o,
+          L = alongX ? a : o,
+          k = Math.max(1, Math.floor((L - 16) / (BW + 8))),
+          step = (L - 16) / k;
+        for (const side of [-1, 1])
+          for (let q = 0; q < k; q++) {
+            const m = new G(bGeo, BN[bk++ % BN.length]),
+              u = -L / 2 + 8 + step * (q + 0.5);
+            m.position.set(alongX ? cx + u : cx + side * (a / 2 + 0.12), Yl / 2 + 0.5, alongX ? cz + side * (o / 2 + 0.12) : cz + u);
+            m.rotation.y = alongX ? (side > 0 ? 0 : Math.PI) : side > 0 ? Math.PI / 2 : -Math.PI / 2;
+            m.receiveShadow = !0;
+            e.add(m);
+          }
         return;
       }
       // obstáculo: painel de espuma com faixa de aviso
@@ -17953,6 +18099,7 @@ FIM`,
         ],
         setup: () => ({
           start: { x: -95, z: 55, a: 0 },
+          fence: !0,
           walls: [
             [-120, 28.5, 70, 31.5],
             [-70, -31.5, 120, -28.5],
@@ -21385,7 +21532,7 @@ FIM`,
               { x: 60, z: 0, w: 26, d: 26, color: "vermelho" },
             ]);
           c.obst === "labirinto" &&
-            ((cfg.start = { x: -95, z: 55, a: 0 }),
+            ((cfg.start = { x: -95, z: 55, a: 0 }), (cfg.fence = !0),
             (cfg.walls = [
               [-120, 28.5, 70, 31.5],
               [-70, -31.5, 120, -28.5],
