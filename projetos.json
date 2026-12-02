@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-02T15:45:26+00:00",
+  "gerado": "2026-12-02T18:24:43+00:00",
   "pastas": [
     {
       "pasta": "CTE AERT3 visita 3D",
@@ -355,14 +355,14 @@
           "tamanho": 12145804
         },
         {
-          "nome": "simulador-programacao-offline-v5.html",
-          "caminho": "Programação/simulador-programacao-offline-v5.html",
-          "tamanho": 2230217
+          "nome": "index.html",
+          "caminho": "Programação/index.html",
+          "tamanho": 2
         }
       ],
-      "principal": "Programação/simulador-programacao-offline-v5.html",
+      "principal": "Programação/index.html",
       "paginas": [
-        "Programação/simulador-programacao-offline-v5.html"
+        "Programação/index.html"
       ]
     },
     {
