@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-02T09:39:07+00:00",
+  "gerado": "2026-12-02T09:54:05+00:00",
   "pastas": [
     {
       "pasta": "CTE AERT3 visita 3D",
@@ -346,6 +346,8 @@
     },
     {
       "pasta": "Programação",
+      "titulo": "Simulador Programação",
+      "descricao": "Aprende algoritmos a programar um robô no laboratório e uma grua no porto, em pseudocódigo, fluxograma, blocos, Python e C++.",
       "ficheiros": [
         {
           "nome": "Manual_UC00245_Desenvolver_algoritmos_v4.pdf",
