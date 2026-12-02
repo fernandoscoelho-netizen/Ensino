@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-02T18:28:27+00:00",
+  "gerado": "2026-12-02T18:53:37+00:00",
   "pastas": [
     {
       "pasta": "CTE AERT3 visita 3D",
@@ -350,9 +350,14 @@
       "descricao": "Aprende algoritmos a programar um robô no laboratório e uma grua no porto, em pseudocódigo, fluxograma, blocos, Python e C++.",
       "ficheiros": [
         {
+          "nome": "Manual_UC00245_Desenvolver_algoritmos_v5.pdf",
+          "caminho": "Programação/Manual_UC00245_Desenvolver_algoritmos_v5.pdf",
+          "tamanho": 6338764
+        },
+        {
           "nome": "index.html",
           "caminho": "Programação/index.html",
-          "tamanho": 2230217
+          "tamanho": 2233731
         }
       ],
       "principal": "Programação/index.html",
