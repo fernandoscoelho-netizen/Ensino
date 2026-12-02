@@ -106,7 +106,7 @@ code{background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anyw
 .drawer{position:fixed;left:0;top:0;bottom:0;width:min(400px,92vw);background:var(--panel);z-index:31;box-shadow:8px 0 30px rgba(10,20,40,.25);overflow:auto;padding:0 0 20px}
 .dhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:1}
 .dhead b{display:block;font-size:17px}.dhead small{color:var(--mute);font-size:13px}
-.pmod{padding:12px 16px 4px}
+.pbak{padding:12px 16px;border-bottom:1px solid var(--line)} .pbak p{margin:0 0 8px;font-size:13px;color:var(--mute)} .pbak div{display:flex;flex-wrap:wrap;gap:8px} .pbak small{display:block;margin-top:6px;font-size:13px;color:var(--mute)} .pbak small:empty{display:none} .pbak small.bad{color:#c2410c} .pmod{padding:12px 16px 4px}
 .pmod h3{margin:0;font-size:15px}
 .pbar{height:8px;border-radius:99px;background:var(--soft);margin:6px 0 8px;overflow:hidden}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4f8af0);border-radius:99px}
@@ -477,7 +477,7 @@ input[type=range]{width:96px;accent-color:var(--blue)}
     <div class="introhead"><svg width="56" height="56" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f5fd6"/><path d="M8 24h7v-9h11" fill="none" stroke="#f2b705" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="15" r="3.2" fill="#fff"/></svg><div><h1 id="introT">Simulador de Programação</h1><p>Algoritmia e Programação · UC00245 · versão 5</p></div></div>
     <p class="introlead">Aprende a pensar como um programador: escreves um algoritmo e vês um robô ou uma grua portuária a cumpri-lo, passo a passo, num cenário 3D. Funciona sem Internet.</p>
     <div class="isteps">
-      <div class="istep"><b><i>1</i>Lê a missão</b><p>Cada missão tem um objetivo, conceitos, dicas e até 3 estrelas. O <em>Percurso</em> mostra o teu progresso.</p></div>
+      <div class="istep"><b><i>1</i>Lê a missão</b><p>Cada missão tem um objetivo, conceitos, dicas e até 3 estrelas. O <em>Percurso</em> mostra o teu progresso e permite exportá-lo para outro computador.</p></div>
       <div class="istep"><b><i>2</i>Escreve o algoritmo</b><p>Em pseudocódigo, fluxograma, blocos, Python ou C++. As cinco vistas estão sempre sincronizadas.</p></div>
       <div class="istep"><b><i>3</i>Executa e observa</b><p>Usa <em>Executar</em> ou <em>Passo</em> e acompanha as variáveis, a consola e os sensores.</p></div>
       <div class="istep"><b><i>4</i>Corrige e melhora</b><p>As mensagens de erro em português ajudam a encontrar o problema. Tenta de novo até às 3 estrelas.</p></div>
@@ -522,6 +522,7 @@ input[type=range]{width:96px;accent-color:var(--blue)}
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-label="Percurso de aprendizagem" hidden>
   <div class="dhead"><div><b>Percurso de aprendizagem</b><small id="pathSum"></small></div><button class="btn sm" id="pathClose" aria-label="Fechar">Fechar</button></div>
+  <div class="pbak"><p>Guarda o progresso num ficheiro para continuar noutro computador ou navegador.</p><div><button class="btn sm" id="bakExp" type="button" title="Descarregar um ficheiro com as estrelas, o código e as preferências">Exportar progresso</button><button class="btn sm" id="bakImp" type="button" title="Carregar um ficheiro exportado antes">Importar progresso</button><input type="file" id="bakFile" accept=".json,application/json" hidden></div><small id="bakMsg" role="status" aria-live="polite"></small></div>
   <div id="pathList"></div>
 </aside>
 <script>/* Blockly 13.5.0 (c) Google LLC, licença Apache-2.0: https://github.com/google/blockly */
@@ -21772,6 +21773,50 @@ FIM`,
 
 })();
 
+</script>
+<script>
+/* ==== v5: exportar e importar o progresso (estrelas, código e preferências) ==== */
+(() => {
+  const P = "simprog:", APP = "simulador-programacao";
+  const $ = (q) => document.querySelector(q);
+  const say = (t, bad) => { const o = $("#bakMsg"); o.textContent = t; o.classList.toggle("bad", !!bad); };
+  const keys = () => { const k = []; try { for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n && n.startsWith(P)) k.push(n); } } catch (err) {} return k; };
+  $("#bakExp").onclick = () => {
+    const dados = {};
+    keys().forEach((n) => { dados[n.slice(P.length)] = localStorage.getItem(n); });
+    if (!Object.keys(dados).length) return say("Ainda não há progresso para exportar.", true);
+    const d = new Date(), nome = `progresso-simulador-${d.toISOString().slice(0, 10)}.json`;
+    const blob = new Blob([JSON.stringify({ app: APP, versao: 5, exportado: d.toISOString(), dados }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say("Ficheiro descarregado: " + nome);
+  };
+  $("#bakImp").onclick = () => $("#bakFile").click();
+  $("#bakFile").onchange = async (ev) => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    let j;
+    try { j = JSON.parse(await f.text()); } catch (err) { return say("Este ficheiro não é um progresso válido.", true); }
+    if (!j || j.app !== APP || !j.dados || typeof j.dados !== "object") return say("Este ficheiro não é um progresso do Simulador de Programação.", true);
+    const read = (k) => { try { return JSON.parse(localStorage.getItem(P + k)); } catch (err) { return null; } };
+    try {
+      for (const [k, v] of Object.entries(j.dados)) {
+        if (typeof v !== "string") continue;
+        if (k === "progress") {
+          // junta as estrelas: fica sempre o melhor resultado de cada missão
+          let novo; try { novo = JSON.parse(v) || {}; } catch (err) { continue; }
+          const atual = read("progress") || {};
+          for (const id in novo) { const a = atual[id] || [], b = novo[id] || []; atual[id] = [0, 1, 2].map((i) => !!(a[i] || b[i])); }
+          localStorage.setItem(P + k, JSON.stringify(atual));
+        } else localStorage.setItem(P + k, v);
+      }
+    } catch (err) { return say("Não foi possível guardar o progresso neste navegador.", true); }
+    say("Progresso importado. A recarregar…");
+    setTimeout(() => location.reload(), 700);
+  };
+})();
 </script>
 </body>
 </html>
