@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-15T21:13:42+00:00",
+  "gerado": "2026-12-15T21:31:19+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -20,7 +20,7 @@
         {
           "nome": "app.js",
           "caminho": "Arduino/app.js",
-          "tamanho": 1368831
+          "tamanho": 1368917
         }
       ],
       "principal": "Arduino/index.html",
