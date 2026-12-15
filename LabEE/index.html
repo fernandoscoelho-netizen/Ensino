@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório Virtual E3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Eletricidade e Eletrónica (UC01988, UC01992, UC03116): conteúdos, quizzes, simulação e atividades de bancada da Sala E3 do CTE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<a class="visually-hidden-focusable position-absolute m-2 btn btn-primary" href="#app" style="z-index:3000">Saltar para o conteúdo</a>
+<header class="topo">
+  <div class="faixa" aria-hidden="true"></div>
+  <nav class="navbar navbar-expand-lg" aria-label="Navegação principal">
+    <div class="wrap w-100 d-flex flex-wrap align-items-center gap-2">
+      <a class="marca me-3" href="#inicio"><img src="img/logo_aert3.png" alt="Agrupamento de Escolas de Rio Tinto n.º 3"><span><b>Laboratório E3</b><small>Eletricidade e Eletrónica</small></span></a>
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#nav-menu" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir o menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav-menu">
+        <ul class="navbar-nav me-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="#aprender">Aprender</a></li>
+          <li class="nav-item"><a class="nav-link" href="#quizzes">Quizzes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#simular">Simular</a></li>
+          <li class="nav-item"><a class="nav-link" href="#bancada">Bancada</a></li>
+          <li class="nav-item"><a class="nav-link" href="#equipamentos">Equipamentos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#formulario">Formulário</a></li>
+          <li class="nav-item"><a class="nav-link" href="#documentos">Documentos</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <button class="btn btn-outline-secondary" id="btn-tema" type="button" aria-label="Mudar entre tema claro e escuro"></button>
+          <div id="nav-utilizador"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="app" tabindex="-1"><div class="wrap py-5"><div class="vazio">A carregar…</div></div></main>
+<footer class="rodape">
+  <div class="wrap d-flex flex-wrap gap-3 align-items-center justify-content-between">
+    <div class="fin"><img src="img/barra_fin.png" alt="Cofinanciado por PESSOAS 2030, Portugal 2030 e União Europeia; ANQEP; EQAVET"></div>
+    <div class="small">Conteúdos: Fernando Coelho · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt" target="_blank" rel="noopener">CC BY-NC 4.0</a> · <a href="#privacidade">Privacidade e créditos</a><br><span id="modo-dados"></span></div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/p5.min.js"></script>
+<script>
+  // Biblioteca Supabase: só é carregada no modo de base de dados
+  if ((window.LAB_CONFIG || {}).modo === "supabase") document.write('<script src="assets/vendor/supabase.umd.js"><\/script>');
+</script>
+<script src="assets/app.bundle.js"></script>
+</body>
+</html>

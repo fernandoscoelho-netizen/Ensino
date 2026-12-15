@@ -1,0 +1,3 @@
+Laboratório Virtual E3 — Eletricidade e Eletrónica
+Conteúdos das UC01988, UC01992 e UC03116, quizzes e testes online, 9 simuladores, atividades no Tinkercad e no Multisim, fichas de bancada da Sala E3 e área do professor. Inclui o manual-apresentação e o manual do professor em PDF (pasta documentos).
+Abrir: index.html
