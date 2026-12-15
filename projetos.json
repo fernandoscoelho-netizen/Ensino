@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-09T01:12:40+00:00",
+  "gerado": "2026-12-15T20:50:10+00:00",
   "pastas": [
     {
       "pasta": "CTE AERT3 visita 3D",
@@ -210,6 +210,28 @@
       "principal": "LPPR OPO simulador python/torre_python_lppr_v7.html",
       "paginas": [
         "LPPR OPO simulador python/torre_python_lppr_v7.html"
+      ]
+    },
+    {
+      "pasta": "LabEE",
+      "titulo": "Laboratório Virtual E3 — Eletricidade e Eletrónica",
+      "descricao": "Conteúdos das UC01988, UC01992 e UC03116, quizzes e testes online, 9 simuladores, atividades no Tinkercad e no Multisim, fichas de bancada da Sala E3 e área do professor. Inclui o manual-apresentação e o manual do professor em PDF (pasta documentos).",
+      "ficheiros": [
+        {
+          "nome": "index.html",
+          "caminho": "LabEE/index.html",
+          "tamanho": 3830,
+          "principal": true
+        },
+        {
+          "nome": "config.js",
+          "caminho": "LabEE/config.js",
+          "tamanho": 1253
+        }
+      ],
+      "principal": "LabEE/index.html",
+      "paginas": [
+        "LabEE/index.html"
       ]
     },
     {
