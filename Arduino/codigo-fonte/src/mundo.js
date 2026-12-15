@@ -66,7 +66,7 @@ export class Mundo {
   constructor() {
     this.carros = []; this.peoes = []; this.id = 1; this.t = 0; this.trafego = .7; this.fatorFT = 1; this.autoPeoes = true; this.pPeao = .6; this.sb = new Sinal(); this.ft = new Sinal(); this.pe = new Sinal(); this.eventos = [];
     this.botaoAte = -1; this.botaoFixo = false; this.prox = { S: 1, N: 2, E: 1.5 }; this.proxP = 1; this.novaMedicao();
-    for (let i = 0; i < 260; i++) this.passo(.1); this.novaMedicao();
+    for (let i = 0; i < 260; i++) this.passo(.1); this.peoes = this.peoes.filter(p => p.e !== 'atravessa'); this.novaMedicao();
   }
   novaMedicao() { this.m = { t0: this.t, passaram: 0, espera: 0, peoes: 0, conflitos: 0, peaoPerigo: 0, semAmarelo: 0, colisoes: 0, esperaAtual: 0 }; this.sb.reset(); this.ft.reset(); this.pe.reset(); for (const s of [this.sb, this.ft, this.pe]) s.t0 = this.t; this.m.acidentes = 0; this._c = this._p = false; this.tc = -99; this.carros = this.carros.filter(c => !c.acid); for (const c of this.carros) c.fan = false; this.choques = []; this.eventos.length = 0; this.pressoes = []; }
   get botao() { return this.botaoFixo || this.t < this.botaoAte; }
@@ -170,8 +170,8 @@ export class Mundo {
   andar(dt) {
     const t = this.t, modoP = this.pe.a;
     if ((this.proxP -= dt) < 0 && this.peoes.length < 34) {
-      const a = pick(['N', 'E', 'S', 'W'], [1, 1.2, 1.3, 1]), l = rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
-      p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; this.peoes.push(p); this.proxP = 1.6 + rnd() * 3.4;
+      const a = pick(['N', 'E', 'S', 'W'], [1, 1.2, 1.3, 1]), l = rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, this.t < 26 ? 24 + rnd() * 70 : 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
+      p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : 1.6 + rnd() * 3.4;
     }
     for (const p of this.peoes) {
       p.mexe = false;
