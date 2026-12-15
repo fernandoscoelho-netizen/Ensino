@@ -1,6 +1,33 @@
 {
-  "gerado": "2026-12-15T20:50:10+00:00",
+  "gerado": "2026-12-15T21:13:42+00:00",
   "pastas": [
+    {
+      "pasta": "Arduino",
+      "titulo": "Cruzamento do Bolhão — Arduino em 3D",
+      "descricao": "Simulador 3D do cruzamento da Rua de Sá da Bandeira com a Rua de Fernandes Tomás, no Porto. Os alunos programam os semáforos em C/C++ para Arduino, em dez missões com verificação automática, e veem os carros e os peões a reagir ao código. Para o 10.º ano de TEAC.",
+      "ficheiros": [
+        {
+          "nome": "index.html",
+          "caminho": "Arduino/index.html",
+          "tamanho": 14505,
+          "principal": true
+        },
+        {
+          "nome": "LEIA-ME.md",
+          "caminho": "Arduino/LEIA-ME.md",
+          "tamanho": 2328
+        },
+        {
+          "nome": "app.js",
+          "caminho": "Arduino/app.js",
+          "tamanho": 1368831
+        }
+      ],
+      "principal": "Arduino/index.html",
+      "paginas": [
+        "Arduino/index.html"
+      ]
+    },
     {
       "pasta": "CTE AERT3 visita 3D",
       "ficheiros": [
