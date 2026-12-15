@@ -1,0 +1,201 @@
+// Trânsito e peões do cruzamento Sá da Bandeira × Fernandes Tomás (metros; x = este, y = norte).
+// Geometria das ruas obtida do OpenStreetMap, com larguras simplificadas.
+const U = (x, y) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
+export const ARM = {
+  N: { d: U(26, 64.5), kn: -3.5, kp: 3.6, bay: [24, 5.7], cw: 11.9, stop: 15.2, nome: 'Rua de Sá da Bandeira (norte)' },
+  E: { d: U(55, -16), kn: -3.3, kp: 3.5, bay: [26, 5.6], cw: 13.6, stop: 16.9, nome: 'Rua de Fernandes Tomás (nascente)' },
+  S: { d: U(-8, -21), kn: -3.6, kp: 5.7, cw: 14, stop: 17.3, nome: 'Rua de Sá da Bandeira (sul)' },
+  W: { d: U(-40, 12), kn: -2.8, kp: 2.6, cw: 11.4, stop: 0, nome: 'Rua de Fernandes Tomás (poente)' },
+};
+for (const a of Object.values(ARM)) a.n = [a.d[1], -a.d[0]]; // direita de quem sai do cruzamento
+export const pt = (a, s, o) => { const A = ARM[a]; return [A.d[0] * s + A.n[0] * o, A.d[1] * s + A.n[1] * o]; };
+const FAR = 118;
+export const ROTAS = [
+  { de: 'S', para: 'N', i: -2.05, o: 1.75, w: .62, g: 'SB' }, { de: 'S', para: 'E', i: -2.05, o: 1.75, w: .16, g: 'SB' }, { de: 'S', para: 'W', i: 1.05, o: 0, w: .22, g: 'SB', cede: true },
+  { de: 'N', para: 'S', i: -1.75, o: 4.15, w: .75, g: 'SB' }, { de: 'N', para: 'W', i: -1.75, o: 0, w: .25, g: 'SB' },
+  { de: 'E', para: 'W', i: -1.65, o: 0, w: .6, g: 'FT' }, { de: 'E', para: 'N', i: -1.65, o: 1.75, w: .2, g: 'FT' }, { de: 'E', para: 'S', i: -1.65, o: 4.15, w: .2, g: 'FT' },
+];
+for (const r of ROTAS) {
+  const P = []; const add = p => P.push(p);
+  for (let s = FAR; s > 9.5; s -= 4) add(pt(r.de, s, r.i));
+  const a = pt(r.de, 9, r.i), b = pt(r.para, 9, r.o), da = ARM[r.de].d, db = ARM[r.para].d, k = Math.hypot(a[0] - b[0], a[1] - b[1]) * .42;
+  for (let i = 0; i <= 18; i++) { const t = i / 18, u = 1 - t; add([0, 1].map(q => u * u * u * a[q] + 3 * u * u * t * (a[q] - da[q] * k) + 3 * u * t * t * (b[q] - db[q] * k) + t * t * t * b[q])); }
+  for (let s = 12; s < FAR; s += 4) add(pt(r.para, s, r.o));
+  r.P = P; r.L = [0]; for (let i = 1; i < P.length; i++) r.L.push(r.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  r.len = r.L[r.L.length - 1]; r.stop = FAR - ARM[r.de].stop; r.jin = FAR - 9; r.jout = r.len - (FAR - 9) + 0; r.cede2 = r.jin + 5.5; r.cwOut = r.len - (116 - ARM[r.para].cw);
+}
+export function onPath(r, s, out = [0, 0, 0, 0]) {
+  s = Math.max(0, Math.min(r.len - .01, s)); let i = Math.min(r.L.length - 2, r._h || 0);
+  let lo = 0, hi = r.L.length - 1; while (hi - lo > 1) { i = (lo + hi) >> 1; if (r.L[i] <= s) lo = i; else hi = i; } i = lo;
+  const t = (s - r.L[i]) / (r.L[i + 1] - r.L[i]), a = r.P[i], b = r.P[i + 1];
+  out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; const l = r.L[i + 1] - r.L[i]; out[2] = (b[0] - a[0]) / l; out[3] = (b[1] - a[1]) / l; return out;
+}
+export const TIPOS = { citadino: { l: 3.6, w: 1.65 }, hatch: { l: 4.05, w: 1.77 }, compacto: { l: 4.28, w: 1.79 }, suv: { l: 4.3, w: 1.83 }, sedan: { l: 4.85, w: 1.85 }, van: { l: 4.49, w: 1.86 }, bus: { l: 11.9, w: 2.5 }, taxi: { l: 4.85, w: 1.85 } };
+const R = { s: 7 }; const rnd = () => { R.s = (Math.imul(R.s, 1664525) + 1013904223) >>> 0; return R.s / 4294967296; };
+const pick = (a, w) => { let t = rnd() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < a.length; i++) if ((t -= w[i]) <= 0) return a[i]; return a[0]; };
+
+/* Cantos do cruzamento e passadeiras */
+const CANTO = { NE: [['N', 1], ['E', -1]], NW: [['N', -1], ['W', 1]], SE: [['E', 1], ['S', -1]], SW: [['S', 1], ['W', -1]] };
+const ladoK = (a, l) => (l > 0 ? ARM[a].kp : ARM[a].kn);
+const cantoDe = (a, l) => Object.keys(CANTO).find(c => CANTO[c].some(x => x[0] === a && x[1] === l));
+const espera = (a, l, j = 0) => pt(a, ARM[a].cw + j, ladoK(a, l) + l * (.9 + Math.abs(j) * .25));
+
+// Faixa por onde se anda em cada passeio (distância ao eixo da rua), longe de paredes e lancis
+const FAIXA = { N1: [7.7, 8.4], 'N-1': [6.7, 8.3], E1: [6.8, 8.6], 'E-1': [3.98, 4.42], S1: [6.7, 7.35], 'S-1': [4.75, 5.6], W1: [3.97, 4.4], 'W-1': [3.6, 4.25] };
+const faixa = (a, l, u) => { const f = FAIXA[a + l]; return l * (f[0] + (f[1] - f[0]) * u); };
+const VOLTA = (() => { const o = {}, dist = { NE: 4, SE: 3.7, NW: 4, SW: 2.6 }; for (const c in CANTO) { const [[a, la], [b, lb]] = CANTO[c], p = pt(a, 0, ladoK(a, la)), q = pt(b, 0, ladoK(b, lb)), d = ARM[a].d, e = ARM[b].d, D = d[0] * e[1] - d[1] * e[0], t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / D, m = U(d[0] + e[0], d[1] + e[1]); o[c] = [p[0] + d[0] * t + m[0] * dist[c], p[1] + d[1] * t + m[1] * dist[c]]; } return o; })();
+
+class Sinal { // classifica o que uma cabeça de semáforo está a mostrar
+  constructor() { this.reset(); }
+  reset() { this.l = [0, 0, 0]; this.a = 'O'; this.t0 = 0; this.hist = []; this.lastRG = -1e9; this.tog = []; this.yon = false; }
+  set(l, t) {
+    this.l = l; const on = l.map(v => v > .25); const n = on.filter(Boolean).length;
+    const a = n === 0 ? 'O' : n > 1 ? 'M' : on[0] ? 'R' : on[1] && l.length === 3 ? 'Y' : 'G';
+    if (on[0] || on[l.length - 1]) this.lastRG = t;
+    if (l.length === 3 && on[1] !== this.yon) { this.yon = on[1]; this.tog.push(t); if (this.tog.length > 12) this.tog.shift(); }
+    if (a !== this.a) { this.hist.push({ a: this.a, t0: this.t0, t1: t }); if (this.hist.length > 80) this.hist.shift(); this.a = a; this.t0 = t; return true; }
+    return false;
+  }
+  flash(t) { return t - this.lastRG > .6 && this.tog.filter(x => t - x < 4 && x > this.lastRG - .05).length >= 3; }
+  modo(t) { // ordem para os condutores
+    if (this.flash(t)) return 'F'; if (this.l[0] > .25) return 'R'; if (this.l[1] > .25) return 'Y'; if (this.l[2] > .25) return 'G'; return 'O';
+  }
+}
+
+export class Mundo {
+  constructor() {
+    this.carros = []; this.peoes = []; this.id = 1; this.t = 0; this.trafego = .7; this.fatorFT = 1; this.autoPeoes = true; this.pPeao = .6; this.sb = new Sinal(); this.ft = new Sinal(); this.pe = new Sinal(); this.eventos = [];
+    this.botaoAte = -1; this.botaoFixo = false; this.prox = { S: 1, N: 2, E: 1.5 }; this.proxP = 1; this.novaMedicao();
+    for (let i = 0; i < 260; i++) this.passo(.1); this.novaMedicao();
+  }
+  novaMedicao() { this.m = { t0: this.t, passaram: 0, espera: 0, peoes: 0, conflitos: 0, peaoPerigo: 0, semAmarelo: 0, colisoes: 0, esperaAtual: 0 }; this.sb.reset(); this.ft.reset(); this.pe.reset(); for (const s of [this.sb, this.ft, this.pe]) s.t0 = this.t; this.m.acidentes = 0; this._c = this._p = false; this.tc = -99; this.carros = this.carros.filter(c => !c.acid); for (const c of this.carros) c.fan = false; this.choques = []; this.eventos.length = 0; this.pressoes = []; }
+  get botao() { return this.botaoFixo || this.t < this.botaoAte; }
+  premir(d = .12, quem = 'utilizador') { if (!this.botao) this.pressoes.push({ t: this.t, d, quem }); this.botaoAte = Math.max(this.botaoAte, this.t + d); }
+  get detetor() { const r = ROTAS[5]; return this.carros.some(c => c.r.de === 'E' && c.s <= r.stop + 1 && c.s > r.stop - 9); }
+  sinais(sb, ft, pe) {
+    const t = this.t, v0 = this.sb.a, f0 = this.ft.a;
+    if (this.sb.set(sb, t) && v0 === 'G' && this.sb.a === 'R') { this.m.semAmarelo++; this.ev('Sá da Bandeira passou de verde para vermelho sem amarelo.'); }
+    if (this.ft.set(ft, t) && f0 === 'G' && this.ft.a === 'R') { this.m.semAmarelo++; this.ev('Fernandes Tomás passou de verde para vermelho sem amarelo.'); }
+    this.pe.set(pe, t);
+    const livre = s => /[GY]/.test(s.a) && !s.flash(t), c = (livre(this.sb) && livre(this.ft)) && (this.sb.a === 'G' || this.ft.a === 'G');
+    if (c && !this._c) { this.m.conflitos++; this.ev('Perigo: verde nas duas ruas ao mesmo tempo. Os carros podem colidir!', 'conflito'); } this._c = c; if (c) this.tc = t;
+    const p = this.pe.a === 'G' && (this.sb.a !== 'R' || this.ft.a !== 'R'); if (p && !this._p) { this.m.peaoPerigo++; this.ev('Perigo: peões com verde e carros sem vermelho!', 'peoes'); } this._p = p;
+  }
+  ev(x, tipo) { this.eventos.push({ t: this.t, x, tipo }); }
+  passo(dt) {
+    this.t += dt; const t = this.t;
+    const mo = { SB: this.sb.modo(t), FT: this.ft.modo(t) };
+    this.nascer(dt); const cs = this.carros;
+    for (const c of cs) { const n = c.pts; for (let i = 0; i < n.length; i++) onPath(c.r, c.s - c.off[i], n[i]); }
+    const dentro = { SB: 0, FT: 0 }; for (const c of cs) if (c.s > c.r.stop + 1 && c.s - c.T.l < c.r.jin + (c.r.jout - c.r.jin)) dentro[c.r.g]++;
+    const fila = { SB: 0, FT: 0 }; for (const c of cs) if (c.s < c.r.stop + .5 && c.r.stop - c.s < 4) fila[c.r.g] = Math.max(fila[c.r.g], c.esp);
+    this.dentro = dentro; let parados = 0; const tmp = [0, 0, 0, 0];
+    const confia = t - this.tc < 4; // com verde, os condutores não esperam trânsito cruzado
+    for (const c of cs) {
+      if (c.acid) { c.v = 0; c.a = -1; continue; }
+      const r = c.r; let gap = 1e3, lv = 0, v0 = c.v0; const dStop = r.stop - c.s; const m = mo[r.g]; c.motivo = null;
+      const curva = c.s > r.jin - 6 && c.s < r.jout + 2 && r.para !== ({ S: 'N', N: 'S', E: 'W' })[r.de]; if (curva) v0 = Math.min(v0, 4.6);
+      if (dStop > -.4) {
+        let para = false;
+        if (m === 'R') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 7.5;
+        else if (m === 'Y') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 3.4;
+        else if (m === 'F' || m === 'O') { if (dStop < 22) v0 = Math.min(v0, 4.5); const out = r.g === 'SB' ? 'FT' : 'SB'; if (dStop < 9 && (dentro[out] > 0 || (fila[out] > 5 && fila[out] > c.esp + 2) || (c.v < .3 && t - (this.ult?.[out] ?? -9) < 1.2))) para = true; if (!para && dStop < 2.5) { if (this.vez && this.vez.g === out && t - this.vez.t < 2.6) para = true; else this.vez = { g: r.g, t }; } }
+        if (para) { gap = Math.max(0, dStop); c.motivo = 'sinal'; }
+      } else if (!c.entrou) { c.entrou = true; (this.ult ??= {})[r.g] = t; }
+      if (r.cede && c.s < r.cede2 + .5 && c.s > r.stop - 12) { // viragem à esquerda: cede a quem vem de frente
+        const vem = cs.some(o => o.r.de === 'N' && o.s > o.r.stop - (mo.SB === 'R' ? 0 : 17) && o.s - o.T.l < o.r.jin + 13 && (o.v > .8 || o.s > o.r.stop)); if (vem && c.esp < 11) { const g = r.cede2 - c.s; if (g > -.4 && g < gap) { gap = Math.max(0, g); c.motivo = 'cede'; } }
+      }
+      for (const p of this.peoes) { // não arranca nem vira para cima de quem está na passadeira
+        if (p.e !== 'atravessa') continue; const a = p.em[0];
+        if (a === r.de && dStop > -.4 && dStop < gap) { if (c.v * c.v / (2 * Math.max(.1, dStop)) < 7) { gap = Math.max(0, dStop); c.motivo = 'sinal'; } }
+        else if (a === r.para && c.s < r.cwOut - 1.7) { const A = ARM[a], po = p.x * A.n[0] + p.y * A.n[1], falta = (r.o - po) * p.em[1], g = r.cwOut - 2.2 - c.s; if (falta > -1.7 && falta < 6.5 && g < gap && g < 24) { gap = Math.max(0, g); c.motivo = 'peão'; } }
+      }
+      const viz = cs.filter(o => o !== c && Math.abs(o.pts[0][0] - c.pts[0][0]) < 38 && Math.abs(o.pts[0][1] - c.pts[0][1]) < 38);
+      const look = Math.min(26, 6 + c.v * 2.6); // obstáculos à frente, ao longo do trajeto
+      for (let q = .8; q < look && q < gap + .8; q += 1.1) {
+        onPath(r, c.s + q, tmp); let hit = null;
+        for (const o of viz) { const a = o.pts; for (let i = 0; i < a.length; i++) { const dx = a[i][0] - tmp[0], dy = a[i][1] - tmp[1], w = (c.T.w + o.T.w) / 2 + .12; if (dx * dx + dy * dy < w * w) { const al = a[i][2] * tmp[2] + a[i][3] * tmp[3]; if (al < -.5 && !o.acid) continue; if (confia && !o.acid && o.r.g !== c.r.g && al < .75) continue; if ((c.fan || o.fan) && al < .75) continue; hit = o; lv = Math.max(0, o.v * al); break; } } if (hit) break; }
+        if (!hit) for (const p of this.peoes) { if (p.e !== 'atravessa') continue; const dx = p.x - tmp[0], dy = p.y - tmp[1]; if (dx * dx + dy * dy < 2.3) { hit = p; lv = 0; break; } }
+        if (hit) { gap = Math.min(gap, Math.max(0, q - (hit.T ? .9 : .6))); c.motivo = 'obstáculo'; break; }
+      }
+      // modelo IDM
+      const s0 = c.motivo === 'sinal' ? .4 : 1.3, dv = c.v - (c.motivo === 'obstáculo' ? lv : 0), ss = s0 + Math.max(0, c.v * 1.1 + c.v * dv / (2 * Math.sqrt(1.9 * 2.8)));
+      let a = 1.9 * (1 - Math.pow(c.v / v0, 4) - (gap < 900 ? (ss / Math.max(.15, gap)) ** 2 : 0)); a = Math.max(-8.5, a); c.a = a; c.v = Math.max(0, c.v + a * dt); if (gap < s0 * .9 && c.v < .6) c.v = 0;
+      c.s += c.v * dt; if (c.v < .4) { if (c.esp > 15 && !this.choques.length && c.s > r.stop + .5 && !c.fan) { c.fan = true; this.m.colisoes++; } c.esp += dt; c.tot += dt; parados++; } else c.esp = 0;
+    }
+    this.m.esperaAtual = parados; if (confia) this.colidir();
+    if (this.choques.length) { this.choques = this.choques.filter(q => t - q.t < 8); }
+    this.carros = cs.filter(c => { if (!c.conta && c.s > c.r.jout + 2) { c.conta = true; this.m.passaram++; this.m.espera += c.tot; } return c.s - c.T.l < c.r.len - 1 && !(c.acid && t - c.acid > 8); });
+    this.andar(dt);
+  }
+  desviar(dt) { // peões contornam postes, árvores e mobiliário, e não ocupam o lugar uns dos outros
+    const P = this.peoes;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > .55) continue; if (d < .01) { dx = .01; dy = .006 * (a.id % 2 ? 1 : -1); d = .0117; } const f = Math.min(.04, (.55 - d) * dt * 5) / d; const pa = a.e === 'espera' ? .5 : 1, pb = b.e === 'espera' ? .5 : 1; let lat = 0; const ax = Math.cos(a.rumo), ay = Math.sin(a.rumo); if (a.mexe && b.mexe && Math.abs(ax * dy - ay * dx) < .12) lat = .6 * (a.id < b.id ? 1 : -1); this.mover(a, -dx * f * pa + ay * lat * f * .3, -dy * f * pa - ax * lat * f * .3); this.mover(b, dx * f * pb - ay * lat * f * .3, dy * f * pb + ax * lat * f * .3); }
+    if (this.obst) for (const p of P) { if (p.e === 'atravessa') continue; for (const o of this.obst) { let dx = p.x - o[0], dy = p.y - o[1]; const R = o[2] + .3; if (Math.abs(dx) > R || Math.abs(dy) > R) continue; let d = Math.hypot(dx, dy); if (d >= R) continue; if (d < .01) { dx = .01; d = .01; } const g = p.mexe ? p.v * dt * .9 : 0; p.x = o[0] + dx / d * R; p.y = o[1] + dy / d * R; const tx = -dy / d, ty = dx / d, c = tx * Math.cos(p.rumo) + ty * Math.sin(p.rumo) >= 0 ? 1 : -1; p.x += tx * c * g; p.y += ty * c * g; } }
+  }
+  mover(p, dx, dy) { // quem espera ou anda no passeio nunca é empurrado para a estrada nem contra a parede
+    if (p.e !== 'atravessa') { const [a, l] = p.em, A = ARM[a], s = p.x * A.d[0] + p.y * A.d[1]; if (p.e === 'espera' || s > 17) { const o = (p.x * A.n[0] + p.y * A.n[1]) * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : f[0], max = f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
+    p.x += dx; p.y += dy;
+  }
+  colidir() { // contacto entre carros de ruas diferentes
+    const z = this.carros.filter(c => !c.fan && c.s > c.r.stop && c.s - c.T.l < c.r.jout + 2);
+    for (const a of z) for (const b of z) {
+      if (a.id >= b.id || a.r.g === b.r.g || (a.acid && b.acid) || a.v + b.v < .6) continue;
+      let toca = null; for (const p of a.pts) { for (const q of b.pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) < (a.T.w + b.T.w) / 2 * .97 && Math.abs(p[2] * q[2] + p[3] * q[3]) < .8) { toca = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; break; } if (toca) break; } if (!toca) continue;
+      const novo = !a.acid && !b.acid; for (const [c, o] of [[a, b], [b, a]]) if (!c.acid) { c.acid = this.t; const q = c.pts[0], w = o.pts[0]; c.giro = Math.sign(q[2] * w[3] - q[3] * w[2]) * Math.min(.22, .03 * o.v + .04); } a.v = b.v = 0;
+      if (novo) { this.m.acidentes++; this.choques.push({ x: toca[0], y: toca[1], t: this.t }); this.ev('Colisão no cruzamento!', 'colisao'); } else for (const q of this.choques) q.t = Math.max(q.t, this.t - 2);
+    }
+  }
+  nascer(dt) {
+    const taxa = { S: .17, N: .1, E: .1 * this.fatorFT };
+    for (const de of ['S', 'N', 'E']) {
+      if ((this.prox[de] -= dt * this.trafego * taxa[de] / .15) > 0) continue;
+      const rs = ROTAS.filter(r => r.de === de), r = pick(rs, rs.map(r => r.w)); const i = r.i;
+      if (this.carros.some(c => c.r.de === de && c.r.i === i && c.s - c.T.l < 5)) { this.prox[de] = .8; continue; }
+      const tipo = (de === 'S' && r.para === 'N') || (de === 'N' && r.para === 'S') ? pick(['citadino', 'hatch', 'compacto', 'suv', 'sedan', 'van', 'taxi', 'bus'], [1.4, 3, 2.6, 2.6, 1, 2, 1.2, .9]) : pick(['citadino', 'hatch', 'compacto', 'suv', 'sedan', 'van', 'taxi'], [1.4, 3, 2.6, 2.6, 1, 1.8, 1]);
+      const T = TIPOS[tipo], n = Math.ceil(T.l / 1.5), off = Array.from({ length: n + 1 }, (_, k) => .7 + (T.l - 1.4) * k / n);
+      this.carros.push({ id: this.id++, r, tipo, T, s: 0, v: 7, v0: 7.4 + rnd() * 1.8, a: 0, esp: 0, tot: 0, cor: Math.floor(rnd() * 12), off, pts: off.map(() => [0, 0, 0, 0]) });
+      this.prox[de] = 2.5 + rnd() * 8;
+    }
+  }
+  /* Peões */
+  podeAtravessar(a, perto, te) {
+    const t = this.t, P = this.pe;
+    if (P.a === 'G') { const u = P.hist.filter(h => h.a === 'G').pop(), dura = u ? u.t1 - u.t0 : 0; return t - P.t0 < Math.max(5, dura - 3.5); } // já não entra no fim do verde
+    if (P.a === 'R') return false;
+    const s = a === 'N' || a === 'S' ? this.sb : this.ft, m = s.modo(t); if (te < .8 || m === 'G' || m === 'Y') return false; // sem sinal próprio, olha para o dos carros
+    if (m === 'R') { const v = t - s.t0, u = s.hist.filter(h => h.a === 'R').pop(), dura = u ? u.t1 - u.t0 : 9; return !perto && (v < dura - 6.5 || v > 25); } // só se der tempo até ao próximo verde
+    return !perto;
+  }
+  andar(dt) {
+    const t = this.t, modoP = this.pe.a;
+    if ((this.proxP -= dt) < 0 && this.peoes.length < 34) {
+      const a = pick(['N', 'E', 'S', 'W'], [1, 1.2, 1.3, 1]), l = rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
+      p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; this.peoes.push(p); this.proxP = 1.6 + rnd() * 3.4;
+    }
+    for (const p of this.peoes) {
+      p.mexe = false;
+      if (p.e === 'espera') {
+        const perto = this.carros.some(c => { const q = c.pts[0], A = ARM[p.em[0]], d = q[0] * A.d[0] + q[1] * A.d[1], o = Math.abs(q[0] * A.n[0] + q[1] * A.n[1]); return o < 7 && d > 0 && Math.abs(d - A.cw) < 13 && c.v > .5; });
+        p.te += dt; const colado = this.carros.some(c => { const A = ARM[p.em[0]]; return c.v > .8 && c.pts.some(q => Math.abs(q[0] * A.n[0] + q[1] * A.n[1]) < 7 && Math.abs(q[0] * A.d[0] + q[1] * A.d[1] - A.cw) < 4.5); });
+        if (!colado && p.te > 30 + p.j * 5 && modoP !== 'G' && !this.botao) { const [a, l] = p.em, k = faixa(a, l, .65 + p.u * .35); p.e = 'sai'; p.alvo = [pt(a, 19, k), pt(a, 95, k)]; } // desiste e segue caminho
+        else if (!colado && this.podeAtravessar(p.em[0], perto, p.te)) { p.e = 'atravessa'; const [a, l] = p.em; p.alvo = [pt(a, ARM[a].cw + p.j * .8, ladoK(a, l) - l * .2), pt(a, ARM[a].cw + p.j * .8, ladoK(a, -l) + l * .2), espera(a, -l, p.j)]; p.em = [a, -l]; } else { const A = ARM[p.em[0]]; p.rumo = Math.atan2(-A.n[1] * p.em[1], -A.n[0] * p.em[1]); if (this.autoPeoes && !p.carregou && p.te > 1 && modoP === 'R') { p.carregou = true; if (rnd() < this.pPeao) this.premir(.25, 'peão'); } continue; }
+      }
+      const a = p.alvo[0]; const dx = a[0] - p.x, dy = a[1] - p.y, d = Math.hypot(dx, dy), v = p.v * (p.e === 'atravessa' && modoP !== 'G' ? 1.5 : 1);
+      if (d < v * dt + (p.e === 'atravessa' ? (p.alvo.length === 1 ? .6 : .12) : p.alvo.length > 1 ? .45 : .2)) {
+        p.alvo.shift();
+        if (!p.alvo.length) {
+          if (p.e === 'sai') { p.fim = true; continue; }
+          if (p.e === 'atravessa') { this.m.peoes++; p.resta--; }
+          const [ar, l] = p.em; p.carregou = false; p.te = 0;
+          if (p.resta > 0 && p.e !== 'atravessa') p.e = 'espera';
+          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; const k = faixa(ar, l, .65 + p.u * .35); p.alvo = [pt(ar, 19, k), pt(ar, 95, k)]; } }
+        }
+        continue;
+      }
+      if (p.e === 'atravessa') { const fx = p.x + dx / d * .55, fy = p.y + dy / d * .55; if (this.carros.some(c => Math.abs(c.pts[0][0] - p.x) < 14 && Math.abs(c.pts[0][1] - p.y) < 14 && c.pts.some(q => { const a = Math.hypot(q[0] - fx, q[1] - fy); return a < c.T.w / 2 + .42 && a < Math.hypot(q[0] - p.x, q[1] - p.y); }))) { p.rumo = Math.atan2(dy, dx); continue; } } // não caminha contra um carro
+      p.x += dx / d * v * dt; p.y += dy / d * v * dt; p.rumo = Math.atan2(dy, dx); p.mexe = true; p.f += v * dt * 4.2;
+    }
+    this.desviar(dt); this.peoes = this.peoes.filter(p => !p.fim);
+  }
+}
