@@ -265,6 +265,7 @@ const SHELVES=[
   {id:'Ensinar',    code:'ENS',cls:'s-ens',icon:'✎',lema:'Recursos para a aula'},
   {id:'Outros',     code:'OUT',cls:'s-out',icon:'◇',lema:'Explorar e aprender'}
 ];
+SHELVES.sort((a,b)=>a.id.localeCompare(b.id,'pt'));   // grupos por ordem alfabética; o primeiro começa aberto
 const SH=Object.fromEntries(SHELVES.map(s=>[s.id,s]));
 const shelfOf=t=>SH[t]||SH['Outros'];
 const GENERIC={'Europa':'Descobre a Europa através de uma experiência interativa.','História':'Explora pistas e desafios ligados ao passado.','Programação':'Experimenta desafios de código e criação para a Web.','Tecnologia':'Explora o universo CTE e os seus recursos educativos.','Robótica':'Programa e testa robôs num laboratório virtual.'};
@@ -320,7 +321,7 @@ let projects=[
   {repo:'historia',title:'Vestígios Históricos',path:'vestigios_historicos/vestigios-historicos.html',topic:'História',tipo:'Exploração 3D',nivel:'História · 7.º ano',tec:[],desc:'Uma expedição em 3D pela Pré-História: investiga 24 vestígios, das pegadas fósseis às antas, e constrói o teu caderno de campo.'},
   {repo:'Ensino',title:'Laboratório Virtual E3 — Eletricidade e Eletrónica',path:'LabEE/index.html',src:'LabEE',topic:'Ensinar',tipo:'Laboratório',nivel:'UC01988 · UC01992 · UC03116',tec:['p5.js','Bootstrap'],desc:'Conteúdos, quizzes e testes, 9 simuladores, fichas de bancada da Sala E3 e área do professor.'},
   {repo:'Jogos_IA',title:'Hora IA',path:'HoraIA/index.html',topic:'Ensinar',tipo:'Missões',nivel:'Inteligência artificial',tec:['Three.js'],desc:'Missão IA: sete bairros de uma cidade 3D para descobrir o que é e como se usa a inteligência artificial.'},
-  {repo:'Jogos_IA',title:'Segurança',path:'Seguranca/index.html',topic:'Ensinar',tipo:'Jogo de cartas',nivel:'Segurança de redes',tec:['Three.js'],desc:'Duelo de Firewalls: defende a tua rede e ataca a do adversário, contra o computador, um colega ou em torneio.'},
+  {repo:'Jogos_IA',title:'Segurança em Rede',path:'Seguranca/index.html',topic:'Ensinar',tipo:'Jogo de cartas',nivel:'Segurança de redes',tec:['Three.js'],desc:'Duelo de Firewalls: defende a tua rede e ataca a do adversário, contra o computador, um colega ou em torneio.'},
   {repo:'Jogos_IA',title:'San Juan WRO2026',path:'sanjuan/index.html',topic:'Outros',tipo:'Exploração 3D',nivel:'WRO 2026',tec:['Three.js'],desc:'A Final Internacional da WRO 2026 em San Juan, Porto Rico: quatro locais, quatro provas.'}
 ];
 // Ligações extra de cada ficha (título → [nome, caminho no mesmo repositório])
