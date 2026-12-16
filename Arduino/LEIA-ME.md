@@ -6,7 +6,7 @@ Destinatários: 10.º ano do curso de Técnico de Eletrónica, Automação e Com
 
 ## Usar
 
-Abre `index.html` num navegador recente com WebGL. Não é preciso instalar nada nem criar conta. O progresso e o código ficam guardados só no navegador de cada aluno.
+Abre `index.html` num navegador recente com WebGL. É um único ficheiro: podes copiá-lo para uma pen ou para o Moodle e abri-lo sem internet. Não é preciso instalar nada nem criar conta. O progresso e o código ficam guardados só no navegador de cada aluno.
 
 - **Missão:** objetivo, critérios que se marcam sozinhos e uma pista.
 - **Código:** editor com mensagens de erro em português. `Ctrl+Enter` compila e executa.
@@ -15,6 +15,8 @@ Abre `index.html` num navegador recente com WebGL. Não é preciso instalar nada
 - **Guia C/C++:** fichas com exemplos, qualidade do 3D e som.
 
 Se o computador for lento, escolhe a qualidade **Leve** no separador Guia C/C++.
+
+As soluções das dez missões estão em `Bolhao_Solucoes_Professor.pdf`.
 
 ## Mapa de pinos
 
@@ -47,6 +49,7 @@ npm test
 - `src/missoes.js`: textos, código inicial e critérios das missões
 - `src/cena.js`, `src/carros.js`, `src/texturas.js`: modelação 3D
 - `src/main.js` e `src/pagina.txt`: interface
+- `juntar.mjs`: junta tudo no ficheiro único `index.html`
 
 ## Limites
 
