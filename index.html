@@ -265,7 +265,7 @@ const SHELVES=[
   {id:'Ensinar',    code:'ENS',cls:'s-ens',icon:'✎',lema:'Recursos para a aula'},
   {id:'Outros',     code:'OUT',cls:'s-out',icon:'◇',lema:'Explorar e aprender'}
 ];
-SHELVES.sort((a,b)=>a.id.localeCompare(b.id,'pt'));   // grupos por ordem alfabética; o primeiro começa aberto
+SHELVES.sort((a,b)=>a.id.localeCompare(b.id,'pt'));   // grupos por ordem alfabética
 const SH=Object.fromEntries(SHELVES.map(s=>[s.id,s]));
 const shelfOf=t=>SH[t]||SH['Outros'];
 const GENERIC={'Europa':'Descobre a Europa através de uma experiência interativa.','História':'Explora pistas e desafios ligados ao passado.','Programação':'Experimenta desafios de código e criação para a Web.','Tecnologia':'Explora o universo CTE e os seus recursos educativos.','Robótica':'Programa e testa robôs num laboratório virtual.'};
@@ -392,9 +392,9 @@ function matches(p){
   const q=normalize(state.q.trim()); if(!q) return true;
   return normalize([p.title,p.desc,p.topic,p.repo,p.tipo,p.nivel,(p.tec||[]).join(' '),p.path,p.cota].join(' ')).includes(q);
 }
-/* Estantes abertas: à partida só a primeira. Com uma pesquisa ou um filtro ativo abrem todas
+/* Estantes abertas: à partida nenhuma. Com uma pesquisa ou um filtro ativo abrem todas
    as que têm resultados, para nenhum ficar escondido; ao limpar, volta tudo a como estava. */
-const abertas=new Map([[SHELVES[0].id,true]]); let noFiltro=new Map(), filtroAtual='';
+const abertas=new Map(); let noFiltro=new Map(), filtroAtual='';
 const estaAberta=id=>{ const m=filtroAtual?noFiltro:abertas; return m.has(id)?m.get(id):!!filtroAtual; };
 function render(){
   const f=[state.q.trim(),state.repo,state.tipo,state.shelf].join('|').replace(/^\|+$/,'');
