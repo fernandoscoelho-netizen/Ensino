@@ -112,11 +112,24 @@ h1 em{font-style:italic;color:var(--accent)}
 /* Estantes e fichas */
 main{padding-block:20px 40px}
 .shelf{margin-bottom:26px}
+.shelf.fechada{margin-bottom:10px}
 .shelf-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
 .plate{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.08em;padding:3px 8px;border-radius:6px;background:var(--c);color:var(--bg);align-self:center}
 .shelf-head h2{font-family:var(--f-title);font-weight:700;font-size:26px;line-height:1.1;margin:0}
 .shelf-head .lema{font-style:italic;color:var(--muted);font-size:14.5px}
 .shelf-head .n{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+/* Estantes que abrem e fecham: o botão do título cobre a barra toda */
+.shelf-head.abre{position:relative;align-items:center;padding:11px 46px 11px 14px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;background:var(--paper)}
+.shelf-head.abre:hover{border-color:var(--c)}
+.shelf.fechada .shelf-head.abre{margin-bottom:0}
+.shelf-head button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+.shelf-head button::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.shelf-head button:focus-visible{outline:none}
+.shelf-head button:focus-visible::after{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}
+.shelf-head .seta{position:absolute;right:19px;top:50%;width:10px;height:10px;margin-top:-8px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+.shelf:not(.fechada) .seta{transform:translateY(5px) rotate(225deg)}
+.shelf-body.entra{animation:abrir .22s ease-out}
+@keyframes abrir{from{opacity:0;transform:translateY(-8px)}}
 .board{height:7px;border-radius:0 0 6px 6px;margin-top:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 15%,transparent));opacity:.7}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
 .card{position:relative;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px 12px 12px 6px;padding:11px 13px 11px 13px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow);min-width:0;transition:transform .15s,box-shadow .15s}
@@ -165,8 +178,8 @@ footer p{margin:6px 0 0}
   .shelves-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}
   .chip{flex:none}
 }
-@media (max-width:480px){.grid{grid-template-columns:1fr}.seg button{padding:8px 10px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+@media (max-width:480px){.grid{grid-template-columns:1fr}.shelf-head.abre .lema{display:none}.seg button{padding:8px 10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -378,15 +391,22 @@ function matches(p){
   const q=normalize(state.q.trim()); if(!q) return true;
   return normalize([p.title,p.desc,p.topic,p.repo,p.tipo,p.nivel,(p.tec||[]).join(' '),p.path,p.cota].join(' ')).includes(q);
 }
+/* Estantes abertas: à partida só a primeira. Com uma pesquisa ou um filtro ativo abrem todas
+   as que têm resultados, para nenhum ficar escondido; ao limpar, volta tudo a como estava. */
+const abertas=new Map([[SHELVES[0].id,true]]); let noFiltro=new Map(), filtroAtual='';
+const estaAberta=id=>{ const m=filtroAtual?noFiltro:abertas; return m.has(id)?m.get(id):!!filtroAtual; };
 function render(){
+  const f=[state.q.trim(),state.repo,state.tipo,state.shelf].join('|').replace(/^\|+$/,'');
+  if(f!==filtroAtual){ filtroAtual=f; noFiltro=new Map(); }
   const shown=projects.filter(matches);
   let html='';
   if(state.view==='shelves'){
     for(const s of SHELVES){
       const ps=shown.filter(p=>shelfOf(p.topic).id===s.id).sort(byTitle); if(!ps.length) continue;
-      html+=`<section class="shelf ${s.cls}" aria-labelledby="sh-${s.code}">
-        <div class="shelf-head"><span class="plate">${s.code}</span><h2 id="sh-${s.code}">${esc(s.id)}</h2><span class="lema">${esc(s.lema)}</span><span class="n">${ps.length} ${ps.length===1?'ficha':'fichas'}</span></div>
-        <div class="grid">${ps.map(card).join('')}</div><div class="board" aria-hidden="true"></div></section>`;
+      const ab=estaAberta(s.id);
+      html+=`<section class="shelf ${s.cls}${ab?'':' fechada'}" aria-labelledby="sh-${s.code}">
+        <div class="shelf-head abre"><span class="plate">${s.code}</span><h2 id="sh-${s.code}"><button type="button" data-abre="${esc(s.id)}" aria-expanded="${ab}" aria-controls="corpo-${s.code}">${esc(s.id)}</button></h2><span class="lema">${esc(s.lema)}</span><span class="n">${ps.length} ${ps.length===1?'ficha':'fichas'}</span><span class="seta" aria-hidden="true"></span></div>
+        <div class="shelf-body" id="corpo-${s.code}"${ab?'':' hidden'}><div class="grid">${ps.map(card).join('')}</div><div class="board" aria-hidden="true"></div></div></section>`;
     }
   }else if(shown.length){
     html=`<section class="shelf"><div class="grid">${shown.slice().sort(byTitle).map(card).join('')}</div></section>`;
@@ -417,6 +437,15 @@ function updateMenus(){
   $('#totalTopics').textContent=used.length;
   render();
 }
+
+/* Abrir e fechar estantes */
+$('#shelves').addEventListener('click',e=>{
+  const b=e.target.closest('[data-abre]'); if(!b) return;
+  const abre=b.getAttribute('aria-expanded')!=='true', corpo=document.getElementById(b.getAttribute('aria-controls'));
+  (filtroAtual?noFiltro:abertas).set(b.dataset.abre,abre);
+  b.setAttribute('aria-expanded',String(abre)); corpo.hidden=!abre; corpo.classList.toggle('entra',abre);
+  b.closest('.shelf').classList.toggle('fechada',!abre);
+});
 
 /* Filtros */
 $('#search').addEventListener('input',e=>{state.q=e.target.value;render();});
