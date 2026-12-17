@@ -1,21 +1,18 @@
-AGÊNCIA DE ALGORITMOS · UC 00245
+AGÊNCIA DE ALGORITMOS · UC 00245 Desenvolver algoritmos · versão 2
 
 Conteúdo
-  index.html            abre logo o simulador
-  simulador/index.html  simulador da campanha (contratos C1 a C8)
-  escape-room/index.html escape room «Auditoria à Agência»
+  index.html        encaminha para o simulador
+  simulador/        simulador (um único ficheiro, funciona sem Internet)
+  escape-room/      escape room «Auditoria à Agência» (abre a partir do simulador)
+  documentacao/     guia do formando (abre com o botão Guia do simulador) e guia do formador, em PDF
 
-Publicar no GitHub Pages (repositório Ensino)
-1. Descompactar o zip.
-2. No GitHub, abrir o repositório Ensino, entrar na pasta uc00245
-   (a mesma do ÓRION-7) e usar «Add file > Upload files».
-3. Arrastar a pasta «agencia» inteira e fazer «Commit changes».
-4. Esperar 1 a 2 minutos. Os endereços ficam:
-   https://fernandoscoelho-netizen.github.io/Ensino/uc00245/agencia/
-   https://fernandoscoelho-netizen.github.io/Ensino/uc00245/agencia/escape-room/
+Usar sem Internet
+  Copiar a pasta agencia para o computador ou para uma pen e abrir simulador/index.html.
 
-Importante
-- As pastas simulador e escape-room têm de ficar lado a lado dentro de agencia:
-  o botão «Abrir o escape room» do simulador procura ../escape-room/.
-- Funciona também sem internet: basta abrir agencia/index.html no computador.
-- O progresso fica guardado no navegador de cada computador.
+Publicar no GitHub Pages
+  Substituir o conteúdo da pasta uc00245/agencia do repositório pelo desta pasta.
+
+Notas
+  - O progresso fica guardado no navegador de cada computador (um computador por gabinete).
+  - Os gabinetes abertos na versão anterior continuam a funcionar.
+  - O guia do formador contém o PIN e as soluções: é para o formador, não para distribuir aos formandos.

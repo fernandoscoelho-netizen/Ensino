@@ -380,6 +380,50 @@ th,td{border-color:var(--line)}
 .verdict h4{font:400 24px var(--serif)!important;text-transform:none;letter-spacing:0;color:var(--ink)}
 .modal{background:rgba(27,29,46,.45)}
 .modal pre{border-radius:3px}
+/* ===================== v2: linha de fluxo, Ada, avançados ===================== */
+main{padding-bottom:96px}
+.tabs{gap:0;row-gap:2px;align-items:center;flex-wrap:wrap;overflow:visible;border-bottom:1px solid var(--line);margin-bottom:18px;padding:2px 0 0}
+.tabs button{flex:1 0 auto;flex-direction:row;align-items:center;gap:8px;border-top:0;padding:8px 4px 10px;font:400 17px var(--serif);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button::before{content:none}
+.tabs button .d{position:static;width:30px;height:22px;border:0;border-radius:0;background:none;fill:#fff;stroke:var(--g);stroke-width:1.8;flex:none;overflow:visible}
+.tabs button .d.on{fill:var(--g);background:none;border:0}
+.tabs button .d path{fill:none!important}
+.tabs button .d.on path{stroke-width:3}
+.tabs button .tn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.tabs button .tn small{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.tabs button[aria-selected=true]{border-top:0;color:var(--g);border-bottom-color:var(--co)}
+.tabs button[aria-selected=true] .d{stroke:var(--co);stroke-width:2.8}
+.tabs .ar{flex:1 1 14px;min-width:10px;max-width:34px;height:0;border-top:1.5px solid var(--g);position:relative;margin:0 3px 4px}
+.tabs .ar::after{content:"";position:absolute;right:-1px;top:-5px;border-left:7px solid var(--g);border-top:4.2px solid transparent;border-bottom:4.2px solid transparent}
+.tabs .ar.bk{border-top-style:dashed}
+.ct small{font-size:13px}
+/* Ada */
+.adabtn{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--g);padding:8px 16px 8px 10px;text-align:left;box-shadow:5px 5px 0 var(--lime)}
+.adabtn:hover{background:var(--lime)}
+.adabtn svg{width:36px;height:36px;flex:none}
+.adabtn b{display:block;font:400 21px/1 var(--serif);color:var(--g)}
+.adabtn small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.ada{position:fixed;right:18px;bottom:18px;z-index:45;width:min(410px,calc(100vw - 24px));height:min(640px,calc(100vh - 96px));background:var(--pan);border:1.5px solid var(--g);display:flex;flex-direction:column;box-shadow:6px 6px 0 var(--lime)}
+.adah{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;border-bottom:1.5px solid var(--g);background:#fff}
+.adah b{font:400 23px/1.1 var(--serif);color:var(--g)}
+.adah small{display:block;font-size:12px}
+.adal{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background-image:radial-gradient(circle,#d6d7e3 1px,transparent 1.3px);background-size:20px 20px}
+.am{max-width:94%;padding:8px 11px;font-size:15px;line-height:1.45;border:1px solid var(--line);background:#fff;overflow-wrap:anywhere}
+.am.a{align-self:flex-start;border-left:4px solid var(--g)}
+.am.u{align-self:flex-end;background:var(--lime);border-color:var(--g);font-family:var(--mono);font-size:14px}
+.am pre{margin:6px 0 0;padding:6px 8px;background:var(--pan2);font-size:13px;line-height:1.4;overflow:auto}
+.am code{background:var(--pan2);padding:0 4px}
+.am ol{margin:6px 0;padding-left:22px}
+.am hr{border:0;border-top:1px dashed var(--line);margin:8px 0}
+.am .tps{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.adac{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:#fff}
+.adac button,.am .tp{border:1px solid var(--g);background:#fff;color:var(--g);font:13px var(--mono);padding:5px 9px;min-height:32px;border-radius:2px;text-align:left}
+.adac button:hover,.am .tp:hover{background:var(--lime)}
+#adaF{display:flex;gap:6px;padding:0 12px 12px;background:#fff}
+#adaF input{flex:1;min-height:40px;font-size:15px}
+.tabs button{flex:0 1 auto}
+@media(min-width:1100px){body.adaopen main{padding-right:446px}body.adaopen .ada{height:calc(100vh - 110px)}}
+@media print{.adabtn,.ada{display:none}}
 </style>
 </head>
 <body>
@@ -388,8 +432,8 @@ th,td{border-color:var(--line)}
   <div>
    <div class="kick">UC 00245 · Desenvolver algoritmos</div>
    <h1>Agência de <em>Algoritmos</em></h1>
-   <p class="lead">O vosso gabinete acaba de abrir portas. Oito clientes reais da região precisam de algoritmos: etiquetas de preço, triagem de avarias, fecho de caixa, estatísticas de atendimento. Cada contrato passa pelas cinco fases do método e só é pago quando o cliente aprova os testes.</p>
-   <ul><li>Papéis rotativos: Analista, Arquiteto, Redator, Desenhador e Testador.</li><li>Pseudocódigo e fluxogramas que se executam passo a passo.</li><li>XP, níveis de carreira, reputação e caça ao bug.</li></ul>
+   <p class="lead">O vosso gabinete acaba de abrir portas. Quatro clientes da região precisam de algoritmos: etiquetas de preço, triagem de avarias, fecho de caixa, estatísticas de atendimento. São oito contratos, mais quatro avançados para quem quiser ir mais longe. Cada contrato passa pelas cinco fases do método e só é pago quando o cliente aprova os testes.</p>
+   <ul><li>Papéis rotativos: Analista, Arquiteto, Redator, Desenhador e Testador.</li><li>Pseudocódigo e fluxogramas que se executam passo a passo.</li><li>Valores sorteados: cada gabinete recebe a sua série de enunciados.</li><li>Ada, a consultora sénior, orienta sem dar a resposta.</li><li>XP, níveis de carreira, reputação e caça ao bug.</li></ul>
    <svg class="bootfig" id="bootFig" viewBox="0 0 600 210" role="img" aria-label="O ciclo de cada contrato: análise, planeamento, pseudocódigo, fluxograma e testes"></svg>
   </div>
   <div class="card">
@@ -407,14 +451,21 @@ th,td{border-color:var(--line)}
 <div id="app" hidden>
  <header><div class="brand"><b>Agência de Algoritmos</b><small id="hGab"></small></div>
   <div class="hs" id="hStats"></div>
-  <div class="row"><button class="btn ghost sm" id="bHub">← Escritório</button><button class="btn ghost sm" id="bForm">Formador</button></div></header>
+  <div class="row"><button class="btn ghost sm" id="bHub">← Escritório</button><a class="btn ghost sm" href="../documentacao/guia-formando.pdf" target="_blank" rel="noopener" title="Abre o guia do formando (PDF)">Guia</a><button class="btn ghost sm" id="bForm">Formador</button></div></header>
  <main id="view"></main>
+ <button id="adaBtn" class="adabtn" hidden aria-expanded="false" aria-controls="ada" title="Pedir orientação à Ada"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="7" width="22" height="22" transform="rotate(45 18 18)" fill="#1f2a8a"/><circle cx="18" cy="14.5" r="4" fill="#fff"/><path d="M10.5 25.5a7.5 6.5 0 0 1 15 0z" fill="#fff"/></svg><span><b>Ada</b><small>dicas</small></span></button>
+ <aside id="ada" class="ada" hidden aria-label="Ada, consultora sénior: orientação e dicas">
+  <div class="adah"><div><b>Ada</b><small>consultora sénior · <span id="adaCtx"></span></small></div><button class="btn ghost sm" id="adaX" aria-label="Fechar a Ada">✕</button></div>
+  <div class="adal" id="adaL" aria-live="polite"></div>
+  <div class="adac" id="adaC"></div>
+  <form id="adaF"><input type="text" id="adaI" placeholder="Escrevam a vossa dúvida…" autocomplete="off" maxlength="160" aria-label="Pergunta para a Ada"><button class="btn sm">Enviar</button></form>
+ </aside>
 </div>
 <script>
 /* ===== Motor da Agência: pseudocódigo e fluxogramas ===== */
 const ENG=(()=>{
 const deacc=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
-const KEYS=new Set(['ALGORITMO','FIM','CONSTANTE','VARIAVEL','VARIAVEIS','LER','ESCREVER','SE','ENTAO','SENAO','ENQUANTO','FAZER','PARA','DE','ATE','PASSO','REPETIR','E','OU','NAO','DIV','MOD','VERDADEIRO','FALSO','INICIO','FIMSE','FIMPARA','FIMENQUANTO']);
+const KEYS=new Set(['ALGORITMO','FIM','CONSTANTE','VARIAVEL','VARIAVEIS','LER','ESCREVER','SE','ENTAO','SENAO','ENQUANTO','FAZER','PARA','DE','ATE','PASSO','REPETIR','E','OU','NAO','DIV','MOD','VERDADEIRO','FALSO','INICIO','FIMSE','FIMPARA','FIMENQUANTO','ESCOLHER','CASO','OUTRO','CONTRARIO','FIMESCOLHER']);
 class PErr extends Error{constructor(m,l){super(m);this.line=l}}
 /* ---- léxico ---- */
 function lex(src,line){const t=[];let i=0;const s=src;
@@ -491,7 +542,7 @@ function parseProgram(src){const raw=src.replace(/\r/g,'').split('\n');const L=[
    if(k==='ALGORITMO'){if(body.length||named)throw new PErr('ALGORITMO só pode aparecer no início.',l.n);named=true;p++;continue}
    if(k==='INICIO'&&T.length===1){p++;continue}
    if(isEnd(l,'ALGORITMO')){p++;if(p<L.length)throw new PErr('Há instruções depois de FIM ALGORITMO.',L[p].n);return body}
-   if(k==='FIM'||k==='FIMSE'||k==='FIMPARA'||k==='FIMENQUANTO'||k==='SENAO'||(k==='ATE'))throw new PErr(`"${l.txt}" não fecha nenhum bloco aberto.`,l.n);
+   if(k==='FIM'||k==='FIMSE'||k==='FIMPARA'||k==='FIMENQUANTO'||k==='FIMESCOLHER'||k==='SENAO'||k==='CASO'||k==='OUTRO'||(k==='ATE'))throw new PErr(`"${l.txt}" não fecha nenhum bloco aberto.`,l.n);
    if(k==='CONSTANTE'){const id=T[1];if(!id||id.k!=='id')throw new PErr('CONSTANTE precisa de um nome.',l.n);const op=T[2];if(!op||op.k!=='op'||!['←','='].includes(op.v))throw new PErr('Escreve CONSTANTE NOME ← valor.',l.n);consts.add(id.v);decl.set(id.v,'const');body.push({t:'set',n:id.v,raw:id.raw,e:fullExpr(T.slice(3),l.n),line:l.n,c:true});p++;continue}
    if(k==='VARIAVEL'||k==='VARIAVEIS'){const ci=T.findIndex(x=>x.k==='op'&&x.v===':');if(ci<0)throw new PErr('Escreve VARIÁVEL nome : tipo.',l.n);const tp=T.slice(ci+1);const tn=tp[0]?deacc(tp[0].raw||tp[0].v).toLowerCase():'';
     const map={inteiro:'inteiro',real:'real',texto:'texto',cadeia:'texto',caracter:'texto',caractere:'texto',logico:'logico',booleano:'logico'};if(!map[tn]||tp.length!==1)throw new PErr('Tipo desconhecido. Usa inteiro, real, texto ou lógico.',l.n);
@@ -507,6 +558,15 @@ function parseProgram(src){const raw=src.replace(/\r/g,'').split('\n');const L=[
      if(kwIs(nl.toks[0],'SENAO')&&kwIs(nl.toks[1],'SE')){cur=nl;continue}
      if(kwIs(nl.toks[0],'SENAO')&&nl.toks.length===1){p++;node.els=block(x=>isEnd(x,'SE'));node.elsLine=nl.n;if(p>=L.length)throw new PErr('Falta FIM SE.',l.n);p++;break}
      throw new PErr('SENÃO mal escrito.',nl.n)}
+    body.push(node);continue}
+   if(k==='ESCOLHER'){let ee=T.slice(1);if(ee.length&&ee[ee.length-1].k==='op'&&ee[ee.length-1].v===':')ee=ee.slice(0,-1);const node={t:'switch',e:fullExpr(ee,l.n),cases:[],els:null,line:l.n};p++;
+    const isCase=x=>kwIs(x.toks[0],'CASO')||kwIs(x.toks[0],'OUTRO')||(kwIs(x.toks[0],'SENAO')&&x.toks.length<=2&&!kwIs(x.toks[1],'SE'));const stop=x=>isEnd(x,'ESCOLHER')||isCase(x);
+    for(;;){if(p>=L.length)throw new PErr('Falta FIM ESCOLHER.',l.n);const cl=L[p];if(isEnd(cl,'ESCOLHER')){p++;break}
+     if(!isCase(cl))throw new PErr('Dentro do ESCOLHER, cada opção começa por CASO valor: (ou OUTRO CASO:).',cl.n);
+     let ct=cl.toks.slice();if(ct[ct.length-1].k==='op'&&ct[ct.length-1].v===':')ct.pop();else throw new PErr('Falta os dois pontos (:) no fim do CASO.',cl.n);
+     const other=kwIs(ct[0],'OUTRO')||kwIs(ct[0],'SENAO')||(kwIs(ct[0],'CASO')&&kwIs(ct[1],'CONTRARIO'));p++;
+     if(other){if(node.els)throw new PErr('Só pode haver um OUTRO CASO.',cl.n);node.els=block(stop);node.elsLine=cl.n}
+     else{const vs=exprList(ct.slice(1),cl.n);if(!vs.length)throw new PErr('CASO precisa de pelo menos um valor.',cl.n);node.cases.push({vs,body:block(stop),line:cl.n})}}
     body.push(node);continue}
    if(k==='ENQUANTO'){const ei=T.length-1;if(!kwIs(T[ei],'FAZER'))throw new PErr('ENQUANTO ... tem de terminar com FAZER.',l.n);const cond=fullExpr(T.slice(1,ei),l.n);p++;const b=block(x=>isEnd(x,'ENQUANTO'));if(p>=L.length)throw new PErr('Falta FIM ENQUANTO.',l.n);p++;body.push({t:'while',cond,body:b,line:l.n});continue}
    if(k==='PARA'){const id=T[1];if(!id||id.k!=='id'||!kwIs(T[2],'DE'))throw new PErr('Escreve PARA i DE inicio ATÉ fim FAZER.',l.n);const ai=T.findIndex(x=>kwIs(x,'ATE')),pi=T.findIndex(x=>kwIs(x,'PASSO')),fi=T.length-1;if(ai<0||!kwIs(T[fi],'FAZER'))throw new PErr('Escreve PARA i DE inicio ATÉ fim FAZER.',l.n);
@@ -540,6 +600,9 @@ function* run(prog,opt){const env=makeEnv(prog.decl,prog.strict);let steps=0;con
     const got=yield{need:true,line:s.line,raw:x.raw};const v=parseInput(env,x.n,x.raw,got,s.line);env.set(x.n,v);if(out.length&&out[out.length-1].w&&!out[out.length-1].prompt)out[out.length-1].prompt=true;out.push({t:'» '+fmt(v),inp:true});yield snap(s.line,x.n,`LER ${x.raw} → ${fmt(v)}`)}break;
   case'write':{const t=s.es.map(e=>fmt(ev(e,env,s.line))).join('');out.push({t,w:true});yield snap(s.line,null,`Escreve: ${t}`);break}
   case'if':{let done=false;for(const a of s.arms){const c=ev(a.cond,env,a.line);if(typeof c!=='boolean')throw new RErr('A condição do SE não é verdadeira nem falsa.',a.line);yield snap(a.line,null,`Condição ${c?'verdadeira':'falsa'}`);if(c){yield*exec(a.body);done=true;break}}if(!done&&s.els)yield*exec(s.els);break}
+  case'switch':{const v=ev(s.e,env,s.line);yield snap(s.line,null,`ESCOLHER: o valor é ${fmt(v)}`);let hit=null;
+    for(const c of s.cases){for(const x of c.vs){const w=ev(x,env,c.line);if(typeof w!==typeof v)throw new RErr(`O CASO compara tipos diferentes (${fmt(v)} e ${fmt(w)}).`,c.line);if(ev({t:'bin',o:'=',a:{t:typeof v==='number'?'num':typeof v==='string'?'str':'bool',v},b:{t:typeof w==='number'?'num':typeof w==='string'?'str':'bool',v:w}},env,c.line)){hit=c;break}}if(hit)break}
+    if(hit){yield snap(hit.line,null,'Entra neste CASO');yield*exec(hit.body)}else if(s.els){yield snap(s.elsLine,null,'Nenhum caso serviu: entra no OUTRO CASO');yield*exec(s.els)}break}
   case'while':for(;;){tick(s.line);const c=ev(s.cond,env,s.line);if(typeof c!=='boolean')throw new RErr('A condição do ENQUANTO não é verdadeira nem falsa.',s.line);yield snap(s.line,null,`Condição ${c?'verdadeira: entra no ciclo':'falsa: sai do ciclo'}`);if(!c)break;yield*exec(s.body)}break;
   case'repeat':for(;;){tick(s.line);yield*exec(s.body);const c=ev(s.cond,env,s.endLine);if(typeof c!=='boolean')throw new RErr('A condição do ATÉ não é verdadeira nem falsa.',s.endLine);yield snap(s.endLine,null,`ATÉ: condição ${c?'verdadeira: sai do ciclo':'falsa: repete'}`);if(c)break}break;
   case'for':{const a=ev(s.from,env,s.line),b=ev(s.to,env,s.line),st=s.step?ev(s.step,env,s.line):1;if([a,b,st].some(x=>typeof x!=='number'))throw new RErr('O PARA precisa de números.',s.line);if(st===0)throw new RErr('PASSO 0 nunca termina.',s.line);
@@ -590,18 +653,41 @@ const same=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<0.0051:
 function matches(studentOut,refOut,kws){const exp=tokens(resultLines(refOut),kws),got=tokens(resultLines(studentOut),kws);let j=0;for(const e of exp){while(j<got.length&&!same(got[j],e))j++;if(j>=got.length)return false;j++}return true}
 function sameTokens(text,refOut,kws){const a=tokens(String(text).split('\n'),kws),b=tokens(resultLines(refOut),kws);return a.length===b.length&&a.every((x,i)=>same(x,b[i]))}
 return{parseProgram,run,runWith,runFlow,runFlowWith,compileNode,fmt,tokens,resultLines,matches,sameTokens,deacc,PErr,RErr}})();
+/* ===== Séries: sorteio reprodutível dos parâmetros de cada contrato ===== */
+const SERIE={
+ hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0},
+ /* série clássica CL0..CL3 = variantes A..D da primeira versão */
+ rng(serie,id){const m=/^CL([0-3])$/.exec(serie);
+  if(m){const v=+m[1];return{classic:true,v,next:()=>0,pick:(a,main)=>a[main?v%a.length:0],int:(a,b)=>a}}
+  let s=SERIE.hash(serie+'|'+id);const next=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  return{classic:false,next,pick:a=>a[Math.floor(next()*a.length)],int:(a,b)=>a+Math.floor(next()*(b-a+1))}},
+ nova(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c},
+ ok:s=>/^(CL[0-3]|[A-HJ-NP-Z2-9]{4})$/.test(s),
+ nome:s=>/^CL/.test(s)?'clássica '+'ABCD'[+s[2]]:s
+};
+const vg=x=>String(x).replace('.',',');                      /* vírgula decimal */
+const eur=x=>(Number.isInteger(x)?String(x):x.toFixed(2).replace('.',','))+' €';
+const lit=x=>String(+(+x).toFixed(4));                       /* número escrito no pseudocódigo */
+const PECA={50:'cinquenta',20:'vinte',10:'dez',5:'cinco',2:'dois',1:'um'};
+const pv=v=>(v>=5?'n':'m')+v;
+const lista=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:String(a[0]);
+function nifCtrl(b8){const d=String(b8).split('').map(Number);let s=0;for(let i=0;i<8;i++)s+=d[i]*(9-i);const r=s%11;return r<2?0:11-r}
+function nifResto(b8){const d=String(b8).split('').map(Number);let s=0;for(let i=0;i<8;i++)s+=d[i]*(9-i);return s%11}
 
-
-/* ===== Contratos da campanha ===== */
+/* ===== Contratos =====
+   Cada contrato tem gen(R) que sorteia os parâmetros p da série; todos os textos,
+   a solução de referência, a versão com bug e os testes do cliente derivam de p. */
 const CONTRACTS=[
 {id:'C1',cli:'Loja TecnoBairro',who:'Marta, gerente',t:'Etiqueta de preço',ctx:'Lojas de informática',struct:'Sequencial, variáveis, entrada e saída',
- pedido:p=>`Olá! Os nossos preços estão no sistema sem IVA, mas as etiquetas do balcão têm de mostrar o que o cliente paga. Quando alguém leva várias unidades do mesmo artigo, quero ver quanto é de IVA e quanto é o total. O IVA é o normal. Conseguem ajudar?`,
+ gen:R=>R.pick([{taxa:23,onde:''},{taxa:22,onde:' A nossa loja fica no Funchal.'},{taxa:16,onde:' A nossa loja fica em Ponta Delgada.'}]),
+ par:p=>`taxa de IVA ${p.taxa}%`,
+ pedido:p=>`Olá! Os nossos preços estão no sistema sem IVA, mas as etiquetas do balcão têm de mostrar o que o cliente paga.${p.onde} Quando alguém leva várias unidades do mesmo artigo, quero ver quanto é de IVA e quanto é o total. O IVA é o normal. Conseguem ajudar?`,
  ordem:'O algoritmo lê primeiro o preço unitário sem IVA e depois a quantidade. Escreve o valor do IVA e depois o total.',
- qs:[['Qual é a taxa do IVA normal?','23%. Usem-na como constante.'],['Mostra-se também o preço sem IVA?','Não é preciso: só o IVA e o total.'],['Os preços podem ter cêntimos?','Sim, por exemplo 2,50 €. Arredondem as saídas a 2 casas.'],['A loja abre ao sábado?','Sim, mas isso não muda nada na etiqueta.']],
- els:[['preço unitário sem IVA','E'],['quantidade','E'],['calcular o IVA (23% do subtotal)','P'],['somar o IVA ao subtotal','P'],['valor do IVA','S'],['total a pagar','S'],['a taxa de IVA é sempre 23%','R'],['nome da gerente','L']],
+ qs:p=>[['Qual é a taxa do IVA normal aí na loja?',`${p.taxa}%. Usem-na como constante.`],['Mostra-se também o preço sem IVA?','Não é preciso: só o IVA e o total.'],['Os preços podem ter cêntimos?','Sim, por exemplo 2,50 €. Arredondem as saídas a 2 casas.'],['A loja abre ao sábado?','Sim, mas isso não muda nada na etiqueta.']],
+ els:p=>[['preço unitário sem IVA','E'],['quantidade','E'],[`calcular o IVA (${p.taxa}% do subtotal)`,'P'],['somar o IVA ao subtotal','P'],['valor do IVA','S'],['total a pagar','S'],[`a taxa de IVA é sempre ${p.taxa}%`,'R'],['nome da gerente','L']],
  etapas:['Ler o preço sem IVA e a quantidade','Calcular o subtotal (preço × quantidade)','Calcular o IVA do subtotal','Calcular o total (subtotal + IVA)','Escrever o IVA e o total'],
  ref:p=>`ALGORITMO EtiquetaPreco
-CONSTANTE TAXA_IVA ← 0.23
+CONSTANTE TAXA_IVA ← ${lit(p.taxa/100)}
 VARIÁVEL preco, subtotal, iva, total : real
 VARIÁVEL qtd : inteiro
 LER preco
@@ -612,9 +698,9 @@ total ← subtotal + iva
 ESCREVER "IVA: ", ARREDONDAR(iva, 2)
 ESCREVER "Total: ", ARREDONDAR(total, 2)
 FIM ALGORITMO`,
- tests:[[10,3],[100,1],[2.5,4],[0,5],[19.99,2]],kws:[],
+ tests:(p,R)=>[[10,3],[100,1],[2.5,4],[0,5],[19.99,2]].concat(R.classic?[]:[[R.int(3,80)+R.pick([0,.5,.9]),R.int(2,9)]]),kws:[],
  bug:p=>`ALGORITMO EtiquetaPreco
-CONSTANTE TAXA_IVA ← 0.23
+CONSTANTE TAXA_IVA ← ${lit(p.taxa/100)}
 VARIÁVEL preco, iva, total : real
 VARIÁVEL qtd : inteiro
 LER preco
@@ -624,61 +710,52 @@ total ← preco * qtd + iva
 ESCREVER "IVA: ", ARREDONDAR(iva, 2)
 ESCREVER "Total: ", ARREDONDAR(total, 2)
 FIM ALGORITMO`,
- hint:'Primeiro o subtotal (preço × quantidade); o IVA calcula-se sobre o subtotal. 23% escreve-se 0.23.'},
+ hint:p=>`Primeiro o subtotal (preço × quantidade); o IVA calcula-se sobre o subtotal. ${p.taxa}% escreve-se ${lit(p.taxa/100)}.`,
+ probes:p=>[{i:[10,3],tip:'Com mais do que uma unidade, o IVA tem de incidir sobre o subtotal (preço × quantidade) e não só sobre uma unidade.'},{i:[2.5,4],tip:'Os preços podem ter cêntimos: as variáveis de dinheiro têm de ser do tipo real.'},{i:[0,5],tip:'Um artigo de oferta (preço 0) também tem de funcionar: o IVA e o total ficam a 0.'}],
+ ada:{ini:'Este algoritmo é uma receita em linha reta: ler, calcular, escrever. Que dois valores a gerente vos dá? Que dois valores quer ver na etiqueta?',lim:'Experimentem uma só unidade, várias unidades, um preço com cêntimos e um artigo com preço 0.',aud:'Reparem sobre que valor é que a concorrente calcula o IVA. Um caso com uma só unidade não mostra o erro. E com três?',conc:['variavel','constante','tipos','atribuicao','lerescrever','arredondar']}},
 
 {id:'C2',cli:'Loja TecnoBairro',who:'Marta, gerente',t:'Máquina do troco',ctx:'Lojas de informática',struct:'Sequencial, DIV e MOD',
- pedido:p=>`As etiquetas ficaram ótimas! Agora temos uma caixa automática e preciso que ela calcule o troco e diga quantas notas e moedas deve devolver, usando sempre o menor número possível de peças. Temos notas de 20, 10 e 5 euros e moedas de 2 e 1 euro. Por agora os valores são sempre euros certos.`,
- ordem:'Lê o valor a pagar e depois o valor entregue. Escreve o troco e, por esta ordem, as quantidades de notas de 20, 10, 5 e de moedas de 2 e 1.',
- qs:[['E se o cliente entregar menos do que o valor a pagar?','Neste contrato isso não acontece.'],['Há notas de 50?','Não, só as que indiquei.'],['Os valores têm cêntimos?','Não, por agora são euros certos (inteiros).'],['Qual é a cor da caixa?','Cinzenta. Não interessa para o algoritmo.']],
+ gen:R=>({pecas:R.pick([[20,10,5,2,1],[50,20,10,5,2,1],[10,5,2,1]])}),
+ par:p=>`peças de ${p.pecas.join(', ')} €`,
+ pedido:p=>{const n=p.pecas.filter(v=>v>=5),m=p.pecas.filter(v=>v<5);return`As etiquetas ficaram ótimas! Agora temos uma caixa automática e preciso que ela calcule o troco e diga quantas notas e moedas deve devolver, usando sempre o menor número possível de peças. Temos notas de ${lista(n)} euros e moedas de ${lista(m)} euro. Por agora os valores são sempre euros certos.`},
+ ordem:p=>`Lê o valor a pagar e depois o valor entregue. Escreve o troco e, por esta ordem, as quantidades de notas de ${lista(p.pecas.filter(v=>v>=5))} e de moedas de ${lista(p.pecas.filter(v=>v<5))}.`,
+ qs:p=>[['E se o cliente entregar menos do que o valor a pagar?','Neste contrato isso não acontece.'],[p.pecas[0]===50?'Há notas de 100?':'Há notas de 50?','Não, só as que indiquei.'],['Os valores têm cêntimos?','Não, por agora são euros certos (inteiros).'],['Qual é a cor da caixa?','Cinzenta. Não interessa para o algoritmo.']],
  els:[['valor a pagar','E'],['valor entregue','E'],['troco = entregue − a pagar','P'],['dividir o resto pelas notas, da maior para a menor','P'],['quantidade de cada nota e moeda','S'],['valor do troco','S'],['usar o menor número de peças','R'],['valores sempre inteiros','R'],['cor da caixa','L']],
- etapas:['Ler o valor a pagar e o valor entregue','Calcular o troco e guardá-lo no resto','Notas de 20: resto DIV 20; atualizar o resto com MOD','Repetir o mesmo para 10, 5 e 2','O que sobra são moedas de 1','Escrever o troco e as quantidades'],
- ref:p=>`ALGORITMO MaquinaTroco
-VARIÁVEL aPagar, entregue, troco, resto, n20, n10, n5, m2, m1 : inteiro
+ etapas:p=>['Ler o valor a pagar e o valor entregue','Calcular o troco e guardá-lo no resto',`Notas de ${p.pecas[0]}: resto DIV ${p.pecas[0]}; atualizar o resto com MOD`,`Repetir o mesmo para ${lista(p.pecas.slice(1,-1))}`,'O que sobra são moedas de 1','Escrever o troco e as quantidades'],
+ ref:p=>{const P=p.pecas,L=[];for(let i=0;i<P.length-1;i++){L.push(`${pv(P[i])} ← resto DIV ${P[i]}`);if(i<P.length-2)L.push(`resto ← resto MOD ${P[i]}`)}L.push(`m1 ← resto MOD 2`);
+  return`ALGORITMO MaquinaTroco
+VARIÁVEL aPagar, entregue, troco, resto, ${P.map(pv).join(', ')} : inteiro
 LER aPagar
 LER entregue
 troco ← entregue - aPagar
 resto ← troco
-n20 ← resto DIV 20
-resto ← resto MOD 20
-n10 ← resto DIV 10
-resto ← resto MOD 10
-n5 ← resto DIV 5
-resto ← resto MOD 5
-m2 ← resto DIV 2
-m1 ← resto MOD 2
+${L.join('\n')}
 ESCREVER "Troco: ", troco
-ESCREVER "Notas de vinte: ", n20
-ESCREVER "Notas de dez: ", n10
-ESCREVER "Notas de cinco: ", n5
-ESCREVER "Moedas de dois: ", m2
-ESCREVER "Moedas de um: ", m1
-FIM ALGORITMO`,
- tests:[[37,100],[12,50],[1,20],[50,50],[3,99]],kws:[],
- bug:p=>`ALGORITMO MaquinaTroco
-VARIÁVEL aPagar, entregue, troco, n20, n10, n5, m2, m1 : inteiro
+${P.map(v=>`ESCREVER "${v>=5?'Notas':'Moedas'} de ${PECA[v]}: ", ${pv(v)}`).join('\n')}
+FIM ALGORITMO`},
+ tests:(p,R)=>[[37,100],[12,50],[1,20],[50,50],[3,99],[2,10]].concat(R.classic?[]:[[R.int(1,40),R.int(41,120)]]),kws:[],
+ bug:p=>{const P=p.pecas,L=[`${pv(P[0])} ← troco DIV ${P[0]}`];for(let i=1;i<P.length-1;i++)L.push(`${pv(P[i])} ← troco MOD ${P[i-1]} DIV ${P[i]}`);L.push('m1 ← troco MOD 2');
+  return`ALGORITMO MaquinaTroco
+VARIÁVEL aPagar, entregue, troco, ${P.map(pv).join(', ')} : inteiro
 LER aPagar
 LER entregue
 troco ← entregue - aPagar
-n20 ← troco DIV 20
-n10 ← troco MOD 20 DIV 10
-n5 ← troco MOD 10 DIV 5
-m2 ← troco MOD 5 DIV 2
-m1 ← troco MOD 2
+${L.join('\n')}
 ESCREVER "Troco: ", troco
-ESCREVER "Notas de vinte: ", n20
-ESCREVER "Notas de dez: ", n10
-ESCREVER "Notas de cinco: ", n5
-ESCREVER "Moedas de dois: ", m2
-ESCREVER "Moedas de um: ", m1
-FIM ALGORITMO`,
- hint:'Usem uma variável resto: em cada nota, quantidade ← resto DIV valor e depois resto ← resto MOD valor.'},
+${P.map(v=>`ESCREVER "${v>=5?'Notas':'Moedas'} de ${PECA[v]}: ", ${pv(v)}`).join('\n')}
+FIM ALGORITMO`},
+ hint:'Usem uma variável resto: em cada nota, quantidade ← resto DIV valor e depois resto ← resto MOD valor.',
+ probes:p=>[{i:[12,50],tip:'Depois de separar uma nota, o que ainda falta devolver tem de ficar guardado (o resto). Cada peça seguinte calcula-se a partir desse resto e não do troco inicial.'},{i:[50,50],tip:'Com o valor exato o troco é 0: todas as quantidades têm de aparecer a 0.'},{i:[3,99],tip:'Um troco grande usa várias notas iguais: a quantidade é resto DIV valor da nota.'}],
+ ada:{ini:'Pensem como um caixa: primeiro a nota maior, quantas cabem? Depois, com o que sobra, a seguinte. Que operador dá «quantas cabem» e qual dá «o que sobra»?',lim:'Testem um troco 0, um troco que use todas as peças e um troco só com moedas.',aud:'A concorrente não guarda o resto. Procurem um troco onde o MOD de uma nota engana o cálculo da seguinte.',conc:['divmod','variavel','atribuicao','tipos']}},
 
 {id:'C3',cli:'HelpDesk 24',who:'Rui, coordenador',t:'Triagem de avarias',ctx:'Serviços de apoio técnico',struct:'Alternativa simples, composta e encadeada',
- pedido:p=>`Recebemos dezenas de pedidos por dia e os técnicos perdem tempo a decidir por onde começar. Quero que cada pedido receba automaticamente uma prioridade: Alta, Média ou Baixa. Um equipamento parado é sempre o mais urgente. Falta de serviço também é sério. Lentidão só nos preocupa se for uma empresa. O resto pode esperar.`,
+ gen:R=>({q:R.pick(['E','P'])}),
+ par:p=>`lentidão conta para ${p.q==='E'?'empresas':'particulares'}`,
+ pedido:p=>`Recebemos dezenas de pedidos por dia e os técnicos perdem tempo a decidir por onde começar. Quero que cada pedido receba automaticamente uma prioridade: Alta, Média ou Baixa. Um equipamento parado é sempre o mais urgente. Falta de serviço também é sério. Lentidão só nos preocupa se for ${p.q==='E'?'uma empresa':'um particular, porque as empresas têm técnico residente'}. O resto pode esperar.`,
  ordem:'Lê o tipo de cliente (E ou P), o tipo de avaria (1 sem serviço, 2 lento, 3 outro) e se o equipamento está parado (S ou N). Escreve a prioridade: Alta, Média ou Baixa.',
- qs:[['Um equipamento parado de um particular também é Alta?','Sim: parado é sempre Alta.'],['Lentidão num particular?','Baixa.'],['Falta de serviço numa empresa?','Média, como para um particular (se o equipamento não estiver parado).'],['Os técnicos trabalham por turnos?','Sim, mas isso não entra na triagem.']],
- els:[['tipo de cliente (empresa ou particular)','E'],['tipo de avaria','E'],['equipamento parado (S/N)','E'],['aplicar as regras de prioridade por ordem','P'],['prioridade Alta, Média ou Baixa','S'],['parado é sempre prioridade Alta','R'],['lentidão só conta para empresas','R'],['turno dos técnicos','L']],
- etapas:['Ler o tipo de cliente, a avaria e se está parado','Se o equipamento está parado, a prioridade é Alta','Senão, se não há serviço ou é empresa com lentidão, é Média','Senão, é Baixa','Escrever a prioridade'],
+ qs:p=>[['Um equipamento parado de um particular também é Alta?','Sim: parado é sempre Alta.'],[p.q==='E'?'Lentidão num particular?':'Lentidão numa empresa?','Baixa.'],['Falta de serviço numa empresa?','Média, como para um particular (se o equipamento não estiver parado).'],['Os técnicos trabalham por turnos?','Sim, mas isso não entra na triagem.']],
+ els:p=>[['tipo de cliente (empresa ou particular)','E'],['tipo de avaria','E'],['equipamento parado (S/N)','E'],['aplicar as regras de prioridade por ordem','P'],['prioridade Alta, Média ou Baixa','S'],['parado é sempre prioridade Alta','R'],[`lentidão só conta para ${p.q==='E'?'empresas':'particulares'}`,'R'],['turno dos técnicos','L']],
+ etapas:p=>['Ler o tipo de cliente, a avaria e se está parado','Se o equipamento está parado, a prioridade é Alta',`Senão, se não há serviço ou é ${p.q==='E'?'empresa':'particular'} com lentidão, é Média`,'Senão, é Baixa','Escrever a prioridade'],
  ref:p=>`ALGORITMO TriagemAvarias
 VARIÁVEL cliente, parado, prioridade : texto
 VARIÁVEL avaria : inteiro
@@ -687,14 +764,14 @@ LER avaria
 LER parado
 SE parado = "S" ENTÃO
    prioridade ← "Alta"
-SENÃO SE avaria = 1 OU (cliente = "E" E avaria = 2) ENTÃO
+SENÃO SE avaria = 1 OU (cliente = "${p.q}" E avaria = 2) ENTÃO
    prioridade ← "Média"
 SENÃO
    prioridade ← "Baixa"
 FIM SE
 ESCREVER "Prioridade: ", prioridade
 FIM ALGORITMO`,
- tests:[['P',3,'S'],['P',1,'N'],['E',2,'N'],['P',2,'N'],['E',3,'N'],['E',1,'S']],kws:['alta','media','baixa'],
+ tests:[['P',3,'S'],['P',1,'N'],['E',2,'N'],['P',2,'N'],['E',3,'N'],['E',1,'S'],['P',2,'S'],['E',1,'N']],kws:['alta','media','baixa'],
  bug:p=>`ALGORITMO TriagemAvarias
 VARIÁVEL cliente, parado, prioridade : texto
 VARIÁVEL avaria : inteiro
@@ -710,18 +787,21 @@ SE parado = "S" ENTÃO
 FIM SE
 ESCREVER "Prioridade: ", prioridade
 FIM ALGORITMO`,
- hint:'Testem primeiro a regra mais forte (parado). Comparem textos com aspas: cliente = "E". A lentidão precisa de E: cliente = "E" E avaria = 2.'},
+ hint:p=>`Testem primeiro a regra mais forte (parado). Comparem textos com aspas: cliente = "E". A lentidão precisa de E: cliente = "${p.q}" E avaria = 2.`,
+ probes:p=>[{i:['P',3,'S'],tip:'A regra mais forte testa-se primeiro: um equipamento parado é Alta, seja qual for o cliente e a avaria.'},{i:[p.q==='E'?'P':'E',2,'N'],tip:'A lentidão não vale o mesmo para todos os clientes: essa condição precisa de duas partes ligadas por E.'},{i:[p.q,2,'N'],tip:'Há um tipo de cliente para quem a lentidão sobe a prioridade. Confirmem qual no pedido.'},{i:['E',3,'N'],tip:'Quando nenhuma regra se aplica, a prioridade tem de ser Baixa (o SENÃO final).'}],
+ ada:{ini:'São três respostas possíveis, por isso há decisões encadeadas. Qual é a regra que ganha a todas as outras? Essa é a primeira pergunta do algoritmo.',lim:'Façam uma tabela: 2 tipos de cliente × 3 avarias × parado ou não. Cada regra do Rui deve ter pelo menos um caso, incluindo a lentidão nos dois tipos de cliente.',aud:'A concorrente trata a lentidão da mesma maneira para todos os clientes. Que cliente prova que isso está errado?',conc:['se','senaose','logicos','relacionais','tipos']}},
 
 {id:'C4',cli:'HelpDesk 24',who:'Rui, coordenador',t:'Orçamento de reparação',ctx:'Serviços de apoio técnico',struct:'Alternativa com operadores lógicos',
- params:[25,30,20,35],pn:'preço por hora',
- pedido:p=>`A triagem está a funcionar! Agora os clientes querem saber logo quanto vão pagar. Se o equipamento ainda estiver na garantia, que são três anos, não paga nada. Fora da garantia, cobramos a mão de obra a ${p} € por hora mais as peças. Se for urgente, há um agravamento de 20%. As empresas têm 10% de desconto.`,
+ gen:R=>({ph:R.pick([25,30,20,35],true),gar:R.pick([36,24]),agr:R.pick([20,25,30]),desc:R.pick([10,15,5])}),
+ par:p=>`${p.ph} €/hora, garantia ${p.gar} meses, urgência +${p.agr}%, empresas −${p.desc}%`,
+ pedido:p=>`A triagem está a funcionar! Agora os clientes querem saber logo quanto vão pagar. Se o equipamento ainda estiver na garantia, que são ${p.gar===36?'três':'dois'} anos, não paga nada. Fora da garantia, cobramos a mão de obra a ${p.ph} € por hora mais as peças. Se for urgente, há um agravamento de ${p.agr}%. As empresas têm ${p.desc}% de desconto.`,
  ordem:'Lê os meses desde a compra, as horas de mão de obra, o valor das peças, se é urgente (S/N) e se é empresa (S/N). Escreve "Coberto pela garantia" ou o valor do orçamento.',
- qs:[['Exatamente 36 meses ainda está na garantia?','Sim, até 36 meses inclusive.'],['O desconto e o agravamento juntam-se?','Sim: primeiro o agravamento, depois o desconto.'],['Na garantia o que mostro?','A frase "Coberto pela garantia".'],['Quem paga o café dos técnicos?','A empresa. Não interessa ao algoritmo.']],
- els:[['meses desde a compra','E'],['horas de mão de obra','E'],['valor das peças','E'],['urgente e empresa (S/N)','E'],['calcular horas × preço por hora + peças','P'],['aplicar agravamento e desconto','P'],['valor do orçamento','S'],['garantia de 36 meses, inclusive','R'],['café dos técnicos','L']],
- etapas:['Ler os meses, horas, peças, urgente e empresa','Se meses ≤ 36, escrever que está coberto pela garantia','Senão, calcular horas × preço por hora + peças','Se urgente, multiplicar por 1,20','Se empresa, multiplicar por 0,90','Escrever o orçamento'],
+ qs:p=>[[`Exatamente ${p.gar} meses ainda está na garantia?`,`Sim, até ${p.gar} meses inclusive.`],['O desconto e o agravamento juntam-se?','Sim: primeiro o agravamento, depois o desconto.'],['Na garantia o que mostro?','A frase "Coberto pela garantia".'],['Quem paga o café dos técnicos?','A empresa. Não interessa ao algoritmo.']],
+ els:p=>[['meses desde a compra','E'],['horas de mão de obra','E'],['valor das peças','E'],['urgente e empresa (S/N)','E'],['calcular horas × preço por hora + peças','P'],['aplicar agravamento e desconto','P'],['valor do orçamento','S'],[`garantia de ${p.gar} meses, inclusive`,'R'],['café dos técnicos','L']],
+ etapas:p=>['Ler os meses, horas, peças, urgente e empresa',`Se meses ≤ ${p.gar}, escrever que está coberto pela garantia`,'Senão, calcular horas × preço por hora + peças',`Se urgente, multiplicar por ${vg(lit(1+p.agr/100))}`,`Se empresa, multiplicar por ${vg(lit(1-p.desc/100))}`,'Escrever o orçamento'],
  ref:p=>`ALGORITMO OrcamentoReparacao
-CONSTANTE GARANTIA ← 36
-CONSTANTE PRECO_HORA ← ${p}
+CONSTANTE GARANTIA ← ${p.gar}
+CONSTANTE PRECO_HORA ← ${p.ph}
 VARIÁVEL meses : inteiro
 VARIÁVEL horas, pecas, orcamento : real
 VARIÁVEL urgente, empresa : texto
@@ -735,17 +815,17 @@ SE meses <= GARANTIA ENTÃO
 SENÃO
    orcamento ← horas * PRECO_HORA + pecas
    SE urgente = "S" ENTÃO
-      orcamento ← orcamento * 1.20
+      orcamento ← orcamento * ${lit(1+p.agr/100)}
    FIM SE
    SE empresa = "S" ENTÃO
-      orcamento ← orcamento * 0.90
+      orcamento ← orcamento * ${lit(1-p.desc/100)}
    FIM SE
    ESCREVER "Orçamento: ", ARREDONDAR(orcamento, 2)
 FIM SE
 FIM ALGORITMO`,
- tests:[[12,2,50,'N','N'],[36,2,50,'N','N'],[37,2,50,'N','N'],[40,2,50,'S','N'],[40,2,50,'S','S'],[48,0,30,'N','S'],[37,1.5,0,'S','S']],kws:['garantia'],
+ tests:(p,R)=>{const g=p.gar;return[[12,2,50,'N','N'],[g,2,50,'N','N'],[g+1,2,50,'N','N'],[g+4,2,50,'S','N'],[g+4,2,50,'S','S'],[g+12,0,30,'N','S'],[g+1,1.5,0,'S','S']].concat(R.classic?[]:[[g+R.int(2,30),R.int(1,6),R.int(1,12)*10,R.pick(['S','N']),R.pick(['S','N'])]])},kws:['garantia'],
  bug:p=>`ALGORITMO OrcamentoReparacao
-CONSTANTE PRECO_HORA ← ${p}
+CONSTANTE PRECO_HORA ← ${p.ph}
 VARIÁVEL meses : inteiro
 VARIÁVEL horas, pecas, orcamento : real
 VARIÁVEL urgente, empresa : texto
@@ -754,36 +834,39 @@ LER horas
 LER pecas
 LER urgente
 LER empresa
-SE meses < 36 ENTÃO
+SE meses < ${p.gar} ENTÃO
    ESCREVER "Coberto pela garantia"
 SENÃO
    orcamento ← horas * PRECO_HORA + pecas
    SE urgente = "S" ENTÃO
-      orcamento ← orcamento * 1.20
+      orcamento ← orcamento * ${lit(1+p.agr/100)}
    SENÃO SE empresa = "S" ENTÃO
-      orcamento ← orcamento * 0.90
+      orcamento ← orcamento * ${lit(1-p.desc/100)}
    FIM SE
    ESCREVER "Orçamento: ", ARREDONDAR(orcamento, 2)
 FIM SE
 FIM ALGORITMO`,
- hint:'Garantia é meses <= 36. Urgente e empresa são dois SE separados, para que possam acumular.'},
+ hint:p=>`Garantia é meses <= ${p.gar}. Urgente e empresa são dois SE separados, para que possam acumular.`,
+ probes:p=>[{i:[p.gar,2,50,'N','N'],tip:'Há um valor-fronteira na garantia. O que respondeu o Rui sobre o último mês exato?'},{i:[p.gar+4,2,50,'S','S'],tip:'Um cliente pode ser urgente e empresa ao mesmo tempo. As duas regras têm de poder acumular: são decisões independentes.'},{i:[p.gar+12,0,30,'N','S'],tip:'O desconto de empresa aplica-se mesmo quando não há urgência.'},{i:[12,2,50,'N','N'],tip:'Dentro da garantia não se calcula nem se escreve valor: só a frase da garantia.'}],
+ ada:{ini:'Há uma decisão grande (garantia ou não) e, dentro do «não», duas decisões pequenas e independentes. Desenhem primeiro essa árvore em papel.',lim:'O mês exato em que acaba a garantia, o mês seguinte, e as quatro combinações de urgente e empresa.',aud:'Procurem na fronteira da garantia, ou num cliente que seja urgente e empresa ao mesmo tempo.',conc:['se','senaose','relacionais','logicos','percentagem','constante']}},
 
 {id:'C5',cli:'DataNorte Informática',who:'Paula, gerente',t:'Fecho de caixa',ctx:'Empresas do setor da informática',struct:'Repetição com sentinela, contadores, totalizadores',
- params:[100,50,75,150],pn:'limite de venda grande',
- pedido:p=>`Ao fim do dia, a funcionária da caixa vai introduzindo os valores das vendas, uma a uma, e não sabemos de antemão quantas foram. Quando acabar, escreve 0. Preciso de saber quantas vendas houve, o total do dia, o valor médio por venda e quantas vendas foram grandes, acima de ${p} euros.`,
- ordem:'Lê valores de vendas até aparecer 0. Escreve o número de vendas, o total, a média e o número de vendas grandes. Sem vendas, escreve "Sem vendas".',
- qs:p=>[[`Uma venda de exatamente ${p} € conta como grande?`,'Não: só acima.'],['E se não houver vendas nenhuma?','Escrevam "Sem vendas".'],['O 0 final é uma venda?','Não, só indica que acabou.'],['A loja tem parque de estacionamento?','Tem, mas não interessa aqui.']],
- els:[['valor de cada venda','E'],['o 0 que indica o fim','R'],['contar as vendas','P'],['somar os valores','P'],['número de vendas','S'],['total do dia','S'],['valor médio','S'],['parque de estacionamento','L']],
- etapas:['Inicializar contadores e total a zero','Ler a primeira venda','Enquanto a venda for diferente de 0: contar, somar e verificar se é grande','Ler a venda seguinte (dentro do ciclo)','Se houve vendas, calcular a média e escrever os resultados','Senão, escrever "Sem vendas"'],
+ gen:R=>({lim:R.pick([100,50,75,150],true),fim:R.pick([0,-1])}),
+ par:p=>`venda grande acima de ${p.lim} €, termina com ${p.fim}`,
+ pedido:p=>`Ao fim do dia, a funcionária da caixa vai introduzindo os valores das vendas, uma a uma, e não sabemos de antemão quantas foram. Quando acabar, escreve ${p.fim}. Preciso de saber quantas vendas houve, o total do dia, o valor médio por venda e quantas vendas foram grandes, acima de ${p.lim} euros.`,
+ ordem:p=>`Lê valores de vendas até aparecer ${p.fim}. Escreve o número de vendas, o total, a média e o número de vendas grandes. Sem vendas, escreve "Sem vendas".`,
+ qs:p=>[[`Uma venda de exatamente ${p.lim} € conta como grande?`,'Não: só acima.'],['E se não houver vendas nenhuma?','Escrevam "Sem vendas".'],[`O ${p.fim} final é uma venda?`,'Não, só indica que acabou.'],['A loja tem parque de estacionamento?','Tem, mas não interessa aqui.']],
+ els:p=>[['valor de cada venda','E'],[`o ${p.fim} que indica o fim`,'R'],['contar as vendas','P'],['somar os valores','P'],['número de vendas','S'],['total do dia','S'],['valor médio','S'],['parque de estacionamento','L']],
+ etapas:p=>['Inicializar contadores e total a zero','Ler a primeira venda',`Enquanto a venda for diferente de ${p.fim}: contar, somar e verificar se é grande`,'Ler a venda seguinte (dentro do ciclo)','Se houve vendas, calcular a média e escrever os resultados','Senão, escrever "Sem vendas"'],
  ref:p=>`ALGORITMO FechoCaixa
-CONSTANTE LIMITE ← ${p}
+CONSTANTE LIMITE ← ${p.lim}
 VARIÁVEL venda, total, media : real
 VARIÁVEL nVendas, nGrandes : inteiro
 nVendas ← 0
 nGrandes ← 0
 total ← 0
 LER venda
-ENQUANTO venda <> 0 FAZER
+ENQUANTO venda <> ${p.fim} FAZER
    nVendas ← nVendas + 1
    total ← total + venda
    SE venda > LIMITE ENTÃO
@@ -801,16 +884,16 @@ SENÃO
    ESCREVER "Grandes: ", nGrandes
 FIM SE
 FIM ALGORITMO`,
- tests:p=>[[50,150,p,0],[200,0],[0],[10.5,20.25,0],[p,p+1,p-1,0]],kws:['sem vendas'],
+ tests:(p,R)=>{const f=p.fim,l=p.lim;return[[50,150,l,f],[200,f],[f],[10.5,20.25,f],[l,l+1,l-1,f]].concat(R.classic?[]:[[R.int(5,300),R.int(5,300),R.int(5,300)+.5,R.int(5,300),f]])},kws:['sem vendas'],
  bug:p=>`ALGORITMO FechoCaixa
-CONSTANTE LIMITE ← ${p}
+CONSTANTE LIMITE ← ${p.lim}
 VARIÁVEL venda, total, media : real
 VARIÁVEL nVendas, nGrandes : inteiro
 nVendas ← 0
 nGrandes ← 0
 total ← 0
 LER venda
-ENQUANTO venda <> 0 FAZER
+ENQUANTO venda <> ${p.fim} FAZER
    nVendas ← nVendas + 1
    total ← total + venda
    SE venda >= LIMITE ENTÃO
@@ -824,17 +907,20 @@ ESCREVER "Total: ", ARREDONDAR(total, 2)
 ESCREVER "Média: ", ARREDONDAR(media, 2)
 ESCREVER "Grandes: ", nGrandes
 FIM ALGORITMO`,
- hint:'Leitura de avanço: um LER antes do ENQUANTO e outro no fim do ciclo. Contadores e total começam em 0. Sem vendas não se pode dividir.'},
+ hint:'Leitura de avanço: um LER antes do ENQUANTO e outro no fim do ciclo. Contadores e total começam em 0. Sem vendas não se pode dividir.',
+ probes:p=>[{i:[p.fim],tip:'E num dia sem vendas nenhuma? A média é uma divisão: por quanto se dividiria?'},{i:[p.lim,p.lim+1,p.lim-1,p.fim],tip:'Há um valor-fronteira nas vendas grandes. «Acima de» inclui o próprio limite?'},{i:[200,p.fim],tip:'O valor que termina a lista não é uma venda: não pode ser contado nem somado.'},{i:[10.5,20.25,p.fim],tip:'As vendas têm cêntimos: total e média são do tipo real.'}],
+ ada:{ini:'Não se sabe quantas vendas há: é um ciclo que repete até aparecer o valor de paragem. O que tem de estar a zero antes de começar a contar e a somar?',lim:'Um dia sem vendas, um dia com uma só venda e vendas exatamente no limite, logo acima e logo abaixo.',aud:'Dois sítios para procurar: a fronteira das vendas grandes e o dia sem vendas.',conc:['enquanto','sentinela','contador','acumulador','media','cicloinfinito']}},
 
 {id:'C6',cli:'DataNorte Informática',who:'Paula, gerente',t:'Inventário validado',ctx:'Empresas do setor da informática',struct:'Repetição com contador, validação de dados',
- params:[5,3,10,8],pn:'stock mínimo',
- pedido:p=>`O fecho de caixa mudou-nos a vida! Agora o inventário. No início digo quantos artigos vou registar. Para cada um, introduzo o código, a quantidade em armazém e o preço unitário. O pessoal engana-se muito: códigos com três dígitos, quantidades negativas... O programa não pode aceitar lixo: tem de voltar a pedir. No fim, quero o valor total do stock e quantos artigos estão abaixo do mínimo, que é ${p} unidades.`,
+ gen:R=>{const d=R.pick([4,3,5]);return{min:R.pick([5,3,10,8],true),d,lo:10**(d-1),hi:10**d-1}},
+ par:p=>`stock mínimo ${p.min}, códigos de ${p.d} dígitos`,
+ pedido:p=>`O fecho de caixa mudou-nos a vida! Agora o inventário. No início digo quantos artigos vou registar. Para cada um, introduzo o código, a quantidade em armazém e o preço unitário. O pessoal engana-se muito: códigos com ${p.d-1} dígitos, quantidades negativas... O programa não pode aceitar lixo: tem de voltar a pedir. No fim, quero o valor total do stock e quantos artigos estão abaixo do mínimo, que é ${p.min} unidades.`,
  ordem:'Lê N (pelo menos 1). Para cada artigo lê código, quantidade e preço, repetindo cada leitura até ser válida. Escreve o valor total do stock e o número de artigos abaixo do mínimo.',
- qs:p=>[['Que códigos são válidos?','Inteiros de 4 dígitos: de 1000 a 9999.'],['Quantidade 0 é válida?','Sim, e conta como abaixo do mínimo.'],[`Exatamente ${p} unidades está abaixo do mínimo?`,'Não: abaixo é menor do que o mínimo.'],['O preço pode ser 0?','Não, tem de ser maior do que 0.']],
- els:[['número de artigos N','E'],['código, quantidade e preço de cada artigo','E'],['repetir a leitura até o dado ser válido','P'],['somar quantidade × preço','P'],['valor total do stock','S'],['número de artigos abaixo do mínimo','S'],['código entre 1000 e 9999','R'],['quantidade ≥ 0 e preço > 0','R']],
+ qs:p=>[['Que códigos são válidos?',`Inteiros de ${p.d} dígitos: de ${p.lo} a ${p.hi}.`],['Quantidade 0 é válida?','Sim, e conta como abaixo do mínimo.'],[`Exatamente ${p.min} unidades está abaixo do mínimo?`,'Não: abaixo é menor do que o mínimo.'],['O preço pode ser 0?','Não, tem de ser maior do que 0.']],
+ els:p=>[['número de artigos N','E'],['código, quantidade e preço de cada artigo','E'],['repetir a leitura até o dado ser válido','P'],['somar quantidade × preço','P'],['valor total do stock','S'],['número de artigos abaixo do mínimo','S'],[`código entre ${p.lo} e ${p.hi}`,'R'],['quantidade ≥ 0 e preço > 0','R']],
  etapas:['Inicializar o valor total e o contador a zero','Ler N, repetindo até ser pelo menos 1','PARA cada artigo: ler código, quantidade e preço, cada um repetido até ser válido','Somar quantidade × preço ao valor total','Se a quantidade for menor do que o mínimo, contar','Escrever o valor total e o número de artigos abaixo do mínimo'],
  ref:p=>`ALGORITMO InventarioValidado
-CONSTANTE MINIMO ← ${p}
+CONSTANTE MINIMO ← ${p.min}
 VARIÁVEL n, i, codigo, qtd, nAbaixo : inteiro
 VARIÁVEL preco, valorTotal : real
 valorTotal ← 0
@@ -845,7 +931,7 @@ ATÉ n >= 1
 PARA i DE 1 ATÉ n FAZER
    REPETIR
       LER codigo
-   ATÉ codigo >= 1000 E codigo <= 9999
+   ATÉ codigo >= ${p.lo} E codigo <= ${p.hi}
    REPETIR
       LER qtd
    ATÉ qtd >= 0
@@ -860,9 +946,9 @@ FIM PARA
 ESCREVER "Valor do stock: ", ARREDONDAR(valorTotal, 2)
 ESCREVER "Abaixo do mínimo: ", nAbaixo
 FIM ALGORITMO`,
- tests:p=>[[2,1234,3,10,5678,10,2.5],[1,1000,p,1],[1,123,9999,-2,0,0,4],[3,1111,1,1,2222,2,2,3333,3,3],[0,1,9999,p-1,1.5]],kws:[],
+ tests:(p,R)=>{const a=p.lo+Math.floor(p.lo/4),b=p.hi-Math.floor(p.lo/3),m=p.min;return[[2,a,3,10,b,10,2.5],[1,p.lo,m,1],[1,p.lo-1,p.hi+1,p.hi,-2,0,0,4],[3,a,1,1,a+1,2,2,a+2,3,3],[0,1,p.hi,m-1,1.5]].concat(R.classic?[]:[[2,R.int(p.lo,p.hi),R.int(0,20),R.int(1,40)+.5,R.int(p.lo,p.hi),R.int(0,20),R.int(1,40)]])},kws:[],
  bug:p=>`ALGORITMO InventarioValidado
-CONSTANTE MINIMO ← ${p}
+CONSTANTE MINIMO ← ${p.min}
 VARIÁVEL n, i, codigo, qtd, nAbaixo : inteiro
 VARIÁVEL preco, valorTotal : real
 valorTotal ← 0
@@ -870,7 +956,7 @@ nAbaixo ← 0
 LER n
 PARA i DE 1 ATÉ n FAZER
    LER codigo
-   SE codigo < 1000 OU codigo > 9999 ENTÃO
+   SE codigo < ${p.lo} OU codigo > ${p.hi} ENTÃO
       LER codigo
    FIM SE
    LER qtd
@@ -886,17 +972,20 @@ FIM PARA
 ESCREVER "Valor do stock: ", ARREDONDAR(valorTotal, 2)
 ESCREVER "Abaixo do mínimo: ", nAbaixo
 FIM ALGORITMO`,
- hint:'Validar é REPETIR ... ATÉ condição de válido. Um SE só volta a pedir uma vez. O valor do stock é a soma de quantidade × preço.'},
+ hint:'Validar é REPETIR ... ATÉ condição de válido. Um SE só volta a pedir uma vez. O valor do stock é a soma de quantidade × preço.',
+ probes:p=>[{i:[1,p.lo-1,p.hi+1,p.hi,-2,0,0,4],tip:'Quem se engana pode enganar-se duas vezes seguidas. Uma validação tem de voltar a pedir as vezes que for preciso: é um ciclo, não uma decisão.'},{i:[0,1,p.hi,p.min-1,1.5],tip:'O próprio N também tem de ser validado: pelo menos 1 artigo.'},{i:[1,p.lo,p.min,1],tip:'Há um valor-fronteira no stock mínimo: exatamente o mínimo está «abaixo»? E os códigos que ficam mesmo no limite do intervalo são válidos?'},{i:[2,p.lo+1,3,10,p.hi-1,10,2.5],tip:'O valor do stock é a soma, artigo a artigo, de quantidade × preço.'}],
+ ada:{ini:'Sabe-se à partida quantos artigos são: é um ciclo com contador. Dentro dele, cada leitura fica presa num pequeno ciclo até o dado ser aceitável.',lim:'Dados errados duas vezes seguidas, os códigos mínimo e máximo, quantidade 0, quantidade igual ao mínimo e N inválido.',aud:'A concorrente volta a pedir só uma vez. E trata o valor exato do mínimo de outra maneira.',conc:['para','repetir','validacao','contador','acumulador','relacionais']}},
 
 {id:'C7',cli:'Junta de Freguesia de Vale Novo',who:'Presidente da Junta',t:'Estatísticas de atendimento',ctx:'Administração pública',struct:'Integração: contadores, máximo, média, percentagem',
- params:[15,10,20,12],pn:'limiar de atendimento longo (min)',
- pedido:p=>`A Junta abriu concurso para um algoritmo de estatísticas do balcão. No fim de cada dia, a funcionária regista cada atendimento: o tipo (1 Atestados, 2 Licenças, 3 Outros) e a duração em minutos. Termina com o tipo 0. Pretendemos saber quantos atendimentos houve de cada tipo, a duração média, o atendimento mais demorado e a percentagem de atendimentos com mais de ${p} minutos. Os dados têm de ser validados.`,
+ gen:R=>({lim:R.pick([15,10,20,12],true)}),
+ par:p=>`atendimento longo acima de ${p.lim} min`,
+ pedido:p=>`A Junta abriu concurso para um algoritmo de estatísticas do balcão. No fim de cada dia, a funcionária regista cada atendimento: o tipo (1 Atestados, 2 Licenças, 3 Outros) e a duração em minutos. Termina com o tipo 0. Pretendemos saber quantos atendimentos houve de cada tipo, a duração média, o atendimento mais demorado e a percentagem de atendimentos com mais de ${p.lim} minutos. Os dados têm de ser validados.`,
  ordem:'Lê pares tipo e duração até o tipo ser 0 (no tipo 0 não se lê duração). Escreve as contagens dos tipos 1, 2 e 3, a duração média, a duração máxima e a percentagem de longos. Sem atendimentos, escreve as contagens e "Sem atendimentos".',
- qs:p=>[['Pede-se a duração quando o tipo é 0?','Não: o 0 termina logo.'],['O que fazer com um tipo 4?','Rejeitar e pedir o tipo de novo.'],['A duração pode ser 0?','Não, tem de ser maior do que 0.'],[`Exatamente ${p} minutos conta como longo?`,'Não: só mais de.']],
+ qs:p=>[['Pede-se a duração quando o tipo é 0?','Não: o 0 termina logo.'],['O que fazer com um tipo 4?','Rejeitar e pedir o tipo de novo.'],['A duração pode ser 0?','Não, tem de ser maior do que 0.'],[`Exatamente ${p.lim} minutos conta como longo?`,'Não: só mais de.']],
  els:[['tipo de atendimento','E'],['duração em minutos','E'],['contar por tipo','P'],['somar durações e guardar o máximo','P'],['contagens por tipo','S'],['duração média e máxima','S'],['percentagem de atendimentos longos','S'],['tipo entre 0 e 3, duração > 0','R']],
  etapas:['Inicializar os contadores, a soma e o máximo','Ler o tipo, repetindo até ser válido','Enquanto o tipo for diferente de 0: ler a duração válida, contar o tipo, somar, atualizar máximo e longos','Ler o tipo seguinte (válido) no fim do ciclo','Escrever as contagens','Se houve atendimentos, calcular e escrever média, máximo e percentagem'],
  ref:p=>`ALGORITMO EstatisticasAtendimento
-CONSTANTE LIMIAR ← ${p}
+CONSTANTE LIMIAR ← ${p.lim}
 VARIÁVEL tipo, duracao, n1, n2, n3, nTotal, nLongos, maximo, soma : inteiro
 VARIÁVEL media, percent : real
 n1 ← 0
@@ -944,9 +1033,9 @@ SENÃO
    ESCREVER "Longos: ", ARREDONDAR(percent, 1), "%"
 FIM SE
 FIM ALGORITMO`,
- tests:p=>[[1,10,2,20,1,p,3,30,0],[0],[4,2,5,0],[3,0,12,0],[2,p+1,2,p-1,0]],kws:['sem atendimentos'],
+ tests:(p,R)=>{const l=p.lim;return[[1,10,2,20,1,l,3,30,0],[0],[4,2,5,0],[3,0,12,0],[2,l+1,2,l-1,0]].concat(R.classic?[]:[[R.int(1,3),R.int(2,40),R.int(1,3),R.int(2,40),R.int(1,3),R.int(2,40),0]])},kws:['sem atendimentos'],
  bug:p=>`ALGORITMO EstatisticasAtendimento
-CONSTANTE LIMIAR ← ${p}
+CONSTANTE LIMIAR ← ${p.lim}
 VARIÁVEL tipo, duracao, n1, n2, n3, nTotal, nLongos, maximo, soma : inteiro
 VARIÁVEL media, percent : real
 n1 ← 0
@@ -988,56 +1077,505 @@ SENÃO
    ESCREVER "Longos: ", ARREDONDAR(percent, 1), "%"
 FIM SE
 FIM ALGORITMO`,
- hint:'Validem o tipo com REPETIR antes do ciclo e no fim do ciclo. A duração lê-se dentro do ciclo. Percentagem = longos / total × 100.'},
+ hint:'Validem o tipo com REPETIR antes do ciclo e no fim do ciclo. A duração lê-se dentro do ciclo. Percentagem = longos / total × 100.',
+ probes:p=>[{i:[4,2,5,0],tip:'Um tipo que não existe tem de ser rejeitado e pedido de novo, antes de contar seja o que for.'},{i:[3,0,12,0],tip:'A duração também é validada: tem de ser maior do que 0, e o pedido repete-se até ser.'},{i:[0],tip:'Num dia sem atendimentos não há média nem percentagem: seria dividir por zero.'},{i:[2,p.lim+1,2,p.lim-1,0],tip:'Há um valor-fronteira nos atendimentos longos: «mais de» inclui o próprio limiar?'},{i:[1,10,2,20,1,p.lim,3,30,0],tip:'Confiram os três contadores, a soma e o máximo: cada um precisa de começar a zero e de ser atualizado dentro do ciclo.'}],
+ ada:{ini:'Este contrato junta tudo o que já fizeram: sentinela (C5), validação (C6) e decisões (C3). Resolvam uma parte de cada vez: primeiro só contar os tipos; depois juntem a soma, o máximo e os longos.',lim:'Nenhum atendimento, um tipo inválido, uma duração inválida e durações no limiar, acima e abaixo.',aud:'A concorrente confia nos dados e trata o limiar exato de outra maneira.',conc:['enquanto','repetir','validacao','contador','maximo','media','percentagem']}},
 
 {id:'C8',cli:'Junta de Freguesia de Vale Novo',who:'Serviço de águas',t:'Tarifário por escalões',ctx:'Administração pública',struct:'Alternativa encadeada, otimização',
- params:[3,2,4,2.5],pn:'taxa fixa (€)',
- pedido:p=>`Ganharam o concurso, parabéns! O serviço de águas precisa de calcular a fatura mensal. Há uma taxa fixa de ${String(p).replace('.',',')} € e o consumo paga-se por escalões progressivos: os primeiros 5 m³ a 0,50 €, do 6.º ao 15.º a 1 €, do 16.º ao 25.º a 2 € e acima de 25 m³ a 3 € cada. Cada metro cúbico paga o preço do seu escalão, não o do último. Queremos o algoritmo o mais simples possível.`,
+ gen:R=>{const e=R.pick([{l:[5,15,25],pr:[.5,1,2,3]},{l:[10,20,30],pr:[.4,.8,1.5,2.5]},{l:[6,12,20],pr:[.5,1,1.5,2]}]);const a1=e.l[0]*e.pr[0],a2=a1+(e.l[1]-e.l[0])*e.pr[1],a3=a2+(e.l[2]-e.l[1])*e.pr[2];
+  return{fixa:R.pick([3,2,4,2.5],true),l:e.l,pr:e.pr,ac:[a1,a2,a3].map(x=>+x.toFixed(2))}},
+ par:p=>`taxa fixa ${eur(p.fixa)}, escalões até ${p.l.join(', ')} m³ a ${p.pr.map(eur).join(' / ')}`,
+ pedido:p=>`Ganharam o concurso, parabéns! O serviço de águas precisa de calcular a fatura mensal. Há uma taxa fixa de ${eur(p.fixa)} e o consumo paga-se por escalões progressivos: os primeiros ${p.l[0]} m³ a ${eur(p.pr[0])}, do ${p.l[0]+1}.º ao ${p.l[1]}.º a ${eur(p.pr[1])}, do ${p.l[1]+1}.º ao ${p.l[2]}.º a ${eur(p.pr[2])} e acima de ${p.l[2]} m³ a ${eur(p.pr[3])} cada. Cada metro cúbico paga o preço do seu escalão, não o do último. Queremos o algoritmo o mais simples possível.`,
  ordem:'Lê o consumo em m³ (inteiro, repetir até ser ≥ 0). Escreve o valor da fatura.',
- qs:[['Consumo 0 paga a taxa fixa?','Sim, a taxa fixa paga-se sempre.'],['O 5.º m³ é do primeiro escalão?','Sim. O 6.º já é do segundo.'],['Consumo negativo?','É um erro: voltar a pedir.'],['Podem simplificar com constantes?','Sim, é até o que preferimos.']],
+ qs:p=>[['Consumo 0 paga a taxa fixa?','Sim, a taxa fixa paga-se sempre.'],[`O ${p.l[0]}.º m³ é do primeiro escalão?`,`Sim. O ${p.l[0]+1}.º já é do segundo.`],['Consumo negativo?','É um erro: voltar a pedir.'],['Podem simplificar com constantes?','Sim, é até o que preferimos.']],
  els:[['consumo em m³','E'],['calcular o custo de cada escalão','P'],['somar a taxa fixa','P'],['valor da fatura','S'],['escalões progressivos','R'],['consumo ≥ 0','R'],['taxa fixa sempre cobrada','R']],
  etapas:['Ler o consumo, repetindo até ser ≥ 0','Ver em que escalão cai o consumo, do maior para o menor','Somar o custo acumulado dos escalões completos com os m³ do escalão atual','Somar a taxa fixa','Escrever o valor da fatura'],
  ref:p=>`ALGORITMO TarifarioAgua
-CONSTANTE TAXA_FIXA ← ${p}
-CONSTANTE ACUM_5 ← 2.5
-CONSTANTE ACUM_15 ← 12.5
-CONSTANTE ACUM_25 ← 32.5
+CONSTANTE TAXA_FIXA ← ${lit(p.fixa)}
+CONSTANTE ACUM_${p.l[0]} ← ${lit(p.ac[0])}
+CONSTANTE ACUM_${p.l[1]} ← ${lit(p.ac[1])}
+CONSTANTE ACUM_${p.l[2]} ← ${lit(p.ac[2])}
 VARIÁVEL consumo : inteiro
 VARIÁVEL valor : real
 REPETIR
    LER consumo
 ATÉ consumo >= 0
-SE consumo > 25 ENTÃO
-   valor ← ACUM_25 + (consumo - 25) * 3
-SENÃO SE consumo > 15 ENTÃO
-   valor ← ACUM_15 + (consumo - 15) * 2
-SENÃO SE consumo > 5 ENTÃO
-   valor ← ACUM_5 + (consumo - 5) * 1
+SE consumo > ${p.l[2]} ENTÃO
+   valor ← ACUM_${p.l[2]} + (consumo - ${p.l[2]}) * ${lit(p.pr[3])}
+SENÃO SE consumo > ${p.l[1]} ENTÃO
+   valor ← ACUM_${p.l[1]} + (consumo - ${p.l[1]}) * ${lit(p.pr[2])}
+SENÃO SE consumo > ${p.l[0]} ENTÃO
+   valor ← ACUM_${p.l[0]} + (consumo - ${p.l[0]}) * ${lit(p.pr[1])}
 SENÃO
-   valor ← consumo * 0.5
+   valor ← consumo * ${lit(p.pr[0])}
 FIM SE
 ESCREVER "Fatura: ", ARREDONDAR(TAXA_FIXA + valor, 2)
 FIM ALGORITMO`,
- tests:[[0],[5],[6],[15],[20],[30],[-1,25]],kws:[],
+ tests:(p,R)=>{const l=p.l;return[[0],[l[0]],[l[0]+1],[l[1]],[l[1]+5],[l[2]+5],[-1,l[2]]].concat(R.classic?[]:[[R.int(1,l[2]+20)]])},kws:[],
  bug:p=>`ALGORITMO TarifarioAgua
-CONSTANTE TAXA_FIXA ← ${p}
+CONSTANTE TAXA_FIXA ← ${lit(p.fixa)}
 VARIÁVEL consumo : inteiro
 VARIÁVEL valor : real
 LER consumo
-SE consumo > 25 ENTÃO
-   valor ← consumo * 3
-SENÃO SE consumo > 15 ENTÃO
-   valor ← consumo * 2
-SENÃO SE consumo > 5 ENTÃO
-   valor ← consumo * 1
+SE consumo > ${p.l[2]} ENTÃO
+   valor ← consumo * ${lit(p.pr[3])}
+SENÃO SE consumo > ${p.l[1]} ENTÃO
+   valor ← consumo * ${lit(p.pr[2])}
+SENÃO SE consumo > ${p.l[0]} ENTÃO
+   valor ← consumo * ${lit(p.pr[1])}
 SENÃO
-   valor ← consumo * 0.5
+   valor ← consumo * ${lit(p.pr[0])}
 FIM SE
 ESCREVER "Fatura: ", ARREDONDAR(TAXA_FIXA + valor, 2)
 FIM ALGORITMO`,
- hint:'Cada escalão completo tem um custo fixo: 5 m³ = 2,50 €; 15 m³ = 12,50 €; 25 m³ = 32,50 €. Somem esse acumulado aos m³ do escalão atual.'}];
+ hint:p=>`Cada escalão completo tem um custo fixo: ${p.l[0]} m³ = ${eur(p.ac[0])}; ${p.l[1]} m³ = ${eur(p.ac[1])}; ${p.l[2]} m³ = ${eur(p.ac[2])}. Somem esse acumulado aos m³ do escalão atual.`,
+ probes:p=>[{i:[p.l[0]+1],tip:'Escalões progressivos: quem passa para o segundo escalão continua a pagar os primeiros m³ ao preço do primeiro. Só os m³ a mais pagam o preço novo.'},{i:[p.l[2]+5],tip:'No último escalão somam-se os três escalões completos mais os m³ acima do limite.'},{i:[p.l[1]],tip:'Confiram as fronteiras: o último m³ de um escalão ainda paga o preço desse escalão.'},{i:[-1,p.l[2]],tip:'Um consumo negativo é um erro de leitura: tem de se voltar a pedir.'},{i:[0],tip:'Com consumo 0 paga-se, mesmo assim, a taxa fixa.'}],
+ ada:{ini:'Façam primeiro a conta à mão para um consumo no terceiro escalão: quanto custam os escalões completos antes dele? Esses valores nunca mudam: são bons candidatos a constantes.',lim:'O consumo 0, o último m³ de cada escalão, o primeiro m³ do seguinte e um consumo negativo.',aud:'A concorrente aplica um só preço a todos os m³. Comparem com a conta feita à mão para um consumo logo acima de um limite.',conc:['senaose','constante','relacionais','repetir','otimizar']}},
 
+/* ---------- Contratos avançados (opcionais) ---------- */
+{id:'C9',adv:true,cli:'Loja TecnoBairro',who:'Marta, gerente',t:'Venda a prestações',ctx:'Lojas de informática',struct:'Repetição controlada por um cálculo, acumuladores, percentagens',
+ gen:R=>({taxa:R.pick([2,1,3,1.5],true)}),
+ par:p=>`juro mensal de ${vg(p.taxa)}%`,
+ pedido:p=>`Muitos clientes querem levar o portátil e pagar aos poucos. Funciona assim: todos os meses somamos à dívida um juro de ${vg(p.taxa)}% sobre o que ainda falta pagar e, a seguir, o cliente paga a prestação. No último mês paga só o que faltar. Quero saber quantos meses demora a pagar tudo e quanto paga de juros no total. Atenção: se a prestação não for maior do que o juro do primeiro mês, a dívida nunca mais acaba. Isso não podemos aceitar.`,
+ ordem:'Lê o valor da compra (repetir até ser maior do que 0) e a prestação mensal (repetir até ser maior do que o juro do primeiro mês). Escreve o número de meses e o total de juros.',
+ qs:p=>[['O juro calcula-se antes ou depois de pagar a prestação?','Antes: primeiro soma-se o juro à dívida, depois desconta-se a prestação.'],['E se a prestação for maior do que a dívida que falta?','O cliente paga só o que falta e a dívida fica a 0.'],['Uma prestação igual ao juro do primeiro mês serve?','Não: tem de ser maior, senão a dívida não desce.'],['O portátil é de que marca?','Isso não interessa para as contas.']],
+ els:p=>[['valor da compra','E'],['prestação mensal','E'],['somar o juro à dívida, todos os meses','P'],['descontar a prestação e contar o mês','P'],['número de meses','S'],['total de juros','S'],[`juro de ${vg(p.taxa)}% ao mês sobre o que falta pagar`,'R'],['prestação maior do que o juro do primeiro mês','R'],['marca do portátil','L']],
+ etapas:['Ler o valor da compra, repetindo até ser maior do que 0','Ler a prestação, repetindo até ser maior do que o juro do primeiro mês','Pôr os meses e o total de juros a zero','Enquanto houver dívida: calcular o juro do mês e somá-lo à dívida e ao total de juros','Ainda no ciclo: descontar a prestação (ou o que falta) e contar mais um mês','Escrever os meses e o total de juros'],
+ ref:p=>`ALGORITMO VendaPrestacoes
+CONSTANTE TAXA ← ${lit(p.taxa/100)}
+VARIÁVEL divida, prestacao, juro, totalJuros : real
+VARIÁVEL meses : inteiro
+REPETIR
+   LER divida
+ATÉ divida > 0
+REPETIR
+   LER prestacao
+ATÉ prestacao > divida * TAXA
+meses ← 0
+totalJuros ← 0
+ENQUANTO divida > 0 FAZER
+   juro ← divida * TAXA
+   totalJuros ← totalJuros + juro
+   divida ← divida + juro
+   SE prestacao >= divida ENTÃO
+      divida ← 0
+   SENÃO
+      divida ← divida - prestacao
+   FIM SE
+   meses ← meses + 1
+FIM ENQUANTO
+ESCREVER "Meses: ", meses
+ESCREVER "Juros: ", ARREDONDAR(totalJuros, 2)
+FIM ALGORITMO`,
+ tests:(p,R)=>{const t=p.taxa/100,ok=(d,pr)=>{for(let k=0;k<500&&d>0;k++){d+=d*t;if(Math.abs(d-pr)<.02)return false;d=pr>=d?0:d-pr}return true};
+  const T=[[600,100],[100,200],[1000,+(1000*t+30).toFixed(2)],[-5,0,500,+(500*t/2).toFixed(2),+(500*t).toFixed(2),250],[100,100]];
+  if(!R.classic)for(let k=0;k<20&&T.length<7;k++){const d=R.int(2,15)*100,pr=R.int(1,5)*50;if(pr>d*t+5&&ok(d,pr))T.push([d,pr])}return T},kws:[],
+ bug:p=>`ALGORITMO VendaPrestacoes
+CONSTANTE TAXA ← ${lit(p.taxa/100)}
+VARIÁVEL divida, prestacao, juro, totalJuros : real
+VARIÁVEL meses : inteiro
+REPETIR
+   LER divida
+ATÉ divida > 0
+REPETIR
+   LER prestacao
+ATÉ prestacao > 0
+meses ← 0
+totalJuros ← 0
+ENQUANTO divida > 0 FAZER
+   divida ← divida - prestacao
+   juro ← divida * TAXA
+   totalJuros ← totalJuros + juro
+   divida ← divida + juro
+   meses ← meses + 1
+FIM ENQUANTO
+ESCREVER "Meses: ", meses
+ESCREVER "Juros: ", ARREDONDAR(totalJuros, 2)
+FIM ALGORITMO`,
+ hint:'Dentro do ciclo, a ordem é: calcular o juro, somá-lo à dívida, e só depois pagar. No último mês, se a prestação chega para tudo, a dívida passa a 0.',
+ probes:p=>{const t=p.taxa/100;return[{i:[100,200],tip:'No último mês paga-se só o que falta: a dívida não pode ficar negativa e o juro desse mês conta na mesma.'},{i:[-5,0,500,+(500*t/2).toFixed(2),+(500*t).toFixed(2),250],tip:'As duas leituras têm validação. A da prestação depende da dívida que acabou de ser lida: tem de ser maior do que o juro do primeiro mês.'},{i:[600,100],tip:'Sigam a ordem do pedido dentro do ciclo: primeiro o juro sobre o que falta, depois o pagamento.'},{i:[100,100],tip:'Uma prestação igual ao valor da compra não paga tudo num mês: falta o juro.'}]},
+ ada:{ini:'Aqui o ciclo não acaba com um valor lido, mas quando a dívida chega a zero. Simulem dois meses à mão numa tabela: dívida, juro, pagamento.',lim:'Uma prestação maior do que a dívida, uma prestação igual ao valor da compra e prestações inválidas (pequenas de mais).',aud:'A concorrente troca a ordem do juro e do pagamento e aceita qualquer prestação positiva.',conc:['enquanto','acumulador','contador','percentagem','validacao','cicloinfinito']}},
 
+{id:'C10',adv:true,cli:'HelpDesk 24',who:'Rui, coordenador',t:'Painel do turno',ctx:'Serviços de apoio técnico',struct:'Seleção múltipla (ESCOLHER), repetição, contadores, máximo',
+ gen:R=>({cap:R.pick([5,3,4,6],true)}),
+ par:p=>`capacidade de ${p.cap} pedidos em aberto`,
+ pedido:p=>`Durante o turno, o operador vai registando operações com um código: 1 abre um pedido, 2 fecha um pedido, 3 consulta quantos estão em aberto e 0 termina o turno. Não se pode fechar um pedido se não houver nenhum em aberto: aí o painel responde Erro. A equipa só aguenta ${p.cap} pedidos em aberto ao mesmo tempo: se tentarem abrir mais um, o painel responde Fila cheia. Qualquer outro código é Opção inválida. No fim do turno quero saber quantos pedidos foram abertos, quantos foram fechados e qual foi o maior número de pedidos em aberto ao mesmo tempo.`,
+ ordem:'Lê códigos de operação até aparecer 0. Em cada código 3 escreve o número de pedidos em aberto nesse momento. Escreve "Erro", "Fila cheia" ou "Opção inválida" nas situações descritas. No fim escreve o total de abertos, o total de fechados e o máximo em simultâneo.',
+ qs:p=>[['Um pedido recusado por fila cheia conta como aberto?','Não: não chegou a ser aberto.'],[`Com ${p.cap} pedidos em aberto ainda posso abrir mais um?`,`Não: ${p.cap} é o máximo. Só depois de fechar um.`],['Fechar sem pedidos em aberto conta como fechado?','Não. Só se escreve Erro.'],['Os operadores usam auscultadores?','Usam, mas isso não interessa ao painel.']],
+ els:p=>[['código da operação','E'],['abrir, fechar ou consultar conforme o código','P'],['atualizar o máximo em simultâneo','P'],['pedidos em aberto (em cada consulta)','S'],['totais de abertos e de fechados','S'],['máximo em simultâneo','S'],['o código 0 termina o turno','R'],[`no máximo ${p.cap} pedidos em aberto`,'R'],['auscultadores dos operadores','L']],
+ etapas:['Pôr os contadores e o máximo a zero','Ler o primeiro código','Enquanto o código for diferente de 0: escolher a ação conforme o código','Ao abrir: verificar a capacidade, contar e atualizar o máximo','Ao fechar: verificar se há pedidos em aberto e contar','Ler o código seguinte (dentro do ciclo)','Escrever os totais e o máximo'],
+ ref:p=>`ALGORITMO PainelTurno
+CONSTANTE CAPACIDADE ← ${p.cap}
+VARIÁVEL op, emAberto, nAbertos, nFechados, maximo : inteiro
+emAberto ← 0
+nAbertos ← 0
+nFechados ← 0
+maximo ← 0
+LER op
+ENQUANTO op <> 0 FAZER
+   ESCOLHER op
+      CASO 1:
+         SE emAberto < CAPACIDADE ENTÃO
+            emAberto ← emAberto + 1
+            nAbertos ← nAbertos + 1
+            SE emAberto > maximo ENTÃO
+               maximo ← emAberto
+            FIM SE
+         SENÃO
+            ESCREVER "Fila cheia"
+         FIM SE
+      CASO 2:
+         SE emAberto > 0 ENTÃO
+            emAberto ← emAberto - 1
+            nFechados ← nFechados + 1
+         SENÃO
+            ESCREVER "Erro"
+         FIM SE
+      CASO 3:
+         ESCREVER "Em aberto: ", emAberto
+      OUTRO CASO:
+         ESCREVER "Opção inválida"
+   FIM ESCOLHER
+   LER op
+FIM ENQUANTO
+ESCREVER "Abertos: ", nAbertos
+ESCREVER "Fechados: ", nFechados
+ESCREVER "Máximo: ", maximo
+FIM ALGORITMO`,
+ tests:(p,R)=>{const T=[[1,1,3,2,3,0],[2,0],[0],Array(p.cap+1).fill(1).concat([3,2,1,3,0]),[7,1,2,2,3,0]];
+  if(!R.classic){const s=[];const n=R.int(8,12);for(let k=0;k<n;k++)s.push(R.pick([1,1,1,2,2,3,5]));s.push(0);T.push(s)}return T},kws:['fila cheia','erro','invalida'],
+ bug:p=>`ALGORITMO PainelTurno
+CONSTANTE CAPACIDADE ← ${p.cap}
+VARIÁVEL op, emAberto, nAbertos, nFechados, maximo : inteiro
+emAberto ← 0
+nAbertos ← 0
+nFechados ← 0
+maximo ← 0
+LER op
+ENQUANTO op <> 0 FAZER
+   ESCOLHER op
+      CASO 1:
+         SE emAberto <= CAPACIDADE ENTÃO
+            emAberto ← emAberto + 1
+            nAbertos ← nAbertos + 1
+            SE emAberto > maximo ENTÃO
+               maximo ← emAberto
+            FIM SE
+         SENÃO
+            ESCREVER "Fila cheia"
+         FIM SE
+      CASO 2:
+         SE emAberto >= 0 ENTÃO
+            emAberto ← emAberto - 1
+            nFechados ← nFechados + 1
+         SENÃO
+            ESCREVER "Erro"
+         FIM SE
+      CASO 3:
+         ESCREVER "Em aberto: ", emAberto
+      OUTRO CASO:
+         ESCREVER "Opção inválida"
+   FIM ESCOLHER
+   LER op
+FIM ENQUANTO
+ESCREVER "Abertos: ", nAbertos
+ESCREVER "Fechados: ", nFechados
+ESCREVER "Máximo: ", maximo
+FIM ALGORITMO`,
+ hint:'Usem ESCOLHER op com um CASO para cada código e OUTRO CASO para os inválidos. Precisam de três contadores diferentes: em aberto agora, total de abertos e total de fechados.',
+ probes:p=>[{i:[2,0],tip:'Fechar sem nada em aberto não pode alterar os contadores: só se escreve Erro.'},{i:Array(p.cap+1).fill(1).concat([3,0]),tip:'Há um limite de pedidos em aberto. Um pedido recusado não conta como aberto nem mexe no máximo.'},{i:[7,1,2,2,3,0],tip:'Um código desconhecido recebe uma resposta própria e o turno continua.'},{i:[1,1,3,2,3,0],tip:'«Em aberto agora» sobe e desce; «total de abertos» só sobe. São contadores diferentes. O máximo guarda o maior valor que «em aberto» já teve.'}],
+ ada:{ini:'É um menu que se repete: um ciclo com sentinela (como no C5) e, lá dentro, uma escolha entre vários casos. Quantas coisas diferentes têm de contar?',lim:'Fechar sem pedidos, encher a fila e tentar abrir mais um, um código desconhecido e um turno vazio.',aud:'Procurem nas fronteiras: a fila exatamente cheia e a fila exatamente vazia.',conc:['escolher','enquanto','sentinela','contador','maximo']}},
+
+{id:'C11',adv:true,cli:'DataNorte Informática',who:'Paula, gerente',t:'Mapa semanal de vendas',ctx:'Empresas do setor da informática',struct:'Ciclos encaixados, acumulador por grupo, máximo com posição',
+ gen:R=>({dias:R.pick([5,6,4]),obj:R.pick([1000,800,1500,1200],true)}),
+ par:p=>`${p.dias} dias por semana, objetivo de ${p.obj} €`,
+ pedido:p=>`Quero um mapa semanal da equipa comercial. Digo quantos vendedores são e, para cada vendedor, introduzo as vendas de cada um dos ${p.dias} dias da semana. Para cada vendedor quero ver o total da semana. No fim quero o total geral, qual foi o melhor vendedor (o número dele) e quantos vendedores atingiram o objetivo semanal de ${p.obj} euros. Vendas negativas não existem: é para voltar a pedir.`,
+ ordem:p=>`Lê o número de vendedores N (repetir até ser pelo menos 1). Para cada vendedor lê ${p.dias} vendas (cada uma repetida até ser ≥ 0) e escreve o total desse vendedor. No fim escreve o total geral, o número do melhor vendedor e quantos atingiram o objetivo.`,
+ qs:p=>[['E se dois vendedores empatarem no melhor total?','Ganha o primeiro que foi introduzido.'],[`Exatamente ${p.obj} € atinge o objetivo?`,'Sim: atingir é igualar ou ultrapassar.'],['E se ninguém vender nada?','O melhor é o vendedor 1, pela regra do empate.'],['Os vendedores têm carro da empresa?','Têm, mas isso não entra no mapa.']],
+ els:p=>[['número de vendedores N','E'],[`as ${p.dias} vendas de cada vendedor`,'E'],['somar as vendas de cada vendedor','P'],['comparar cada total com o melhor até agora','P'],['total de cada vendedor','S'],['total geral e número do melhor vendedor','S'],['quantos atingiram o objetivo','S'],['em caso de empate ganha o primeiro','R'],['vendas ≥ 0 e N ≥ 1','R']],
+ etapas:['Pôr o total geral e o contador do objetivo a zero e preparar o melhor total','Ler N, repetindo até ser pelo menos 1','PARA cada vendedor: pôr o total do vendedor a zero','PARA cada dia: ler a venda válida e somá-la ao total do vendedor','Depois dos dias: escrever o total do vendedor e somá-lo ao total geral','Ver se é o melhor até agora e se atingiu o objetivo','Escrever o total geral, o melhor vendedor e quantos atingiram o objetivo'],
+ ref:p=>`ALGORITMO MapaSemanal
+CONSTANTE DIAS ← ${p.dias}
+CONSTANTE OBJETIVO ← ${p.obj}
+VARIÁVEL n, v, d, melhor, nObjetivo : inteiro
+VARIÁVEL venda, totalV, totalGeral, maximo : real
+totalGeral ← 0
+nObjetivo ← 0
+maximo ← -1
+melhor ← 0
+REPETIR
+   LER n
+ATÉ n >= 1
+PARA v DE 1 ATÉ n FAZER
+   totalV ← 0
+   PARA d DE 1 ATÉ DIAS FAZER
+      REPETIR
+         LER venda
+      ATÉ venda >= 0
+      totalV ← totalV + venda
+   FIM PARA
+   ESCREVER "Vendedor ", v, ": ", ARREDONDAR(totalV, 2)
+   totalGeral ← totalGeral + totalV
+   SE totalV > maximo ENTÃO
+      maximo ← totalV
+      melhor ← v
+   FIM SE
+   SE totalV >= OBJETIVO ENTÃO
+      nObjetivo ← nObjetivo + 1
+   FIM SE
+FIM PARA
+ESCREVER "Total geral: ", ARREDONDAR(totalGeral, 2)
+ESCREVER "Melhor vendedor: ", melhor
+ESCREVER "Atingiram o objetivo: ", nObjetivo
+FIM ALGORITMO`,
+ tests:(p,R)=>{const D=p.dias,row=v=>Array(D).fill(v),exato=Array(D-1).fill(100).concat([p.obj-100*(D-1)]);
+  const T=[[2].concat(row(100),exato),[2].concat(row(150),row(150)),[1].concat(row(0)),[0,2].concat([50,-10],row(50).slice(1),row(p.obj)),[3].concat(row(10),row(20),row(300.5))];
+  if(!R.classic){const t=[3];for(let k=0;k<3*D;k++)t.push(R.int(0,40)*10);T.push(t)}return T},kws:[],
+ bug:p=>`ALGORITMO MapaSemanal
+CONSTANTE DIAS ← ${p.dias}
+CONSTANTE OBJETIVO ← ${p.obj}
+VARIÁVEL n, v, d, melhor, nObjetivo : inteiro
+VARIÁVEL venda, totalV, totalGeral, maximo : real
+totalGeral ← 0
+nObjetivo ← 0
+maximo ← -1
+melhor ← 0
+REPETIR
+   LER n
+ATÉ n >= 1
+PARA v DE 1 ATÉ n FAZER
+   totalV ← 0
+   PARA d DE 1 ATÉ DIAS FAZER
+      REPETIR
+         LER venda
+      ATÉ venda >= 0
+      totalV ← totalV + venda
+   FIM PARA
+   ESCREVER "Vendedor ", v, ": ", ARREDONDAR(totalV, 2)
+   totalGeral ← totalGeral + totalV
+   SE totalV >= maximo ENTÃO
+      maximo ← totalV
+      melhor ← v
+   FIM SE
+   SE totalV > OBJETIVO ENTÃO
+      nObjetivo ← nObjetivo + 1
+   FIM SE
+FIM PARA
+ESCREVER "Total geral: ", ARREDONDAR(totalGeral, 2)
+ESCREVER "Melhor vendedor: ", melhor
+ESCREVER "Atingiram o objetivo: ", nObjetivo
+FIM ALGORITMO`,
+ hint:'Um PARA dentro de outro: o de fora percorre os vendedores, o de dentro percorre os dias. O total do vendedor volta a zero no início de cada volta do ciclo de fora.',
+ probes:p=>{const D=p.dias,row=v=>Array(D).fill(v);return[{i:[2].concat(row(100),row(50)),tip:'O total de um vendedor não pode herdar as vendas do anterior. Onde é que esse total volta a zero?'},{i:[2].concat(row(150),row(150)),tip:'Em caso de empate ganha o primeiro: a comparação com o melhor até agora tem de ser «maior», não «maior ou igual».'},{i:[1].concat(Array(D-1).fill(100),[p.obj-100*(D-1)]),tip:'Há um valor-fronteira no objetivo: o que respondeu a Paula sobre o valor exato?'},{i:[1].concat(row(0)),tip:'Se ninguém vender nada, o melhor continua a ser o vendedor 1. Com que valor começa o «melhor total até agora»?'},{i:[0,1,-5].concat(row(20)),tip:'N e cada venda têm validação com repetição.'}]},
+ ada:{ini:'Imaginem uma folha de cálculo: cada linha é um vendedor, cada coluna um dia. O ciclo de fora anda pelas linhas; o de dentro anda pelas colunas e soma.',lim:'Um empate, um vendedor exatamente no objetivo, uma equipa sem vendas e dados inválidos.',aud:'A concorrente falha nos empates e no valor exato do objetivo.',conc:['encaixados','para','acumulador','maximo','validacao','relacionais']}},
+
+{id:'C12',adv:true,cli:'Junta de Freguesia de Vale Novo',who:'Balcão digital',t:'Validador de NIF',ctx:'Administração pública',struct:'Integração: DIV e MOD em ciclo, decomposição em dígitos',
+ gen:R=>{let z=40000000+(R.classic?0:R.int(0,4999999)),v0=null,v1=null;for(let b=z;b<z+500&&(v0==null||v1==null);b++){const r=nifResto(b);if(r===0&&v0==null)v0=b;if(r===1&&v1==null)v1=b}return{v0,v1}},
+ par:p=>'regra oficial do dígito de controlo',
+ pedido:p=>`No balcão digital, muitos cidadãos enganam-se a escrever o NIF. O NIF tem 9 dígitos e o último é um dígito de controlo, calculado a partir dos outros oito: multiplica-se o 1.º dígito por 9, o 2.º por 8, e assim sucessivamente até o 8.º por 2; somam-se os produtos e calcula-se o resto da divisão dessa soma por 11. Se o resto for 0 ou 1, o dígito de controlo é 0; senão, é 11 menos o resto. Queremos saber qual é o dígito de controlo esperado e se o NIF é Aceite ou Rejeitado.`,
+ ordem:'Lê o NIF como um número inteiro (repetir até ter 9 dígitos: de 100000000 a 999999999). Escreve o dígito de controlo esperado e depois "Aceite" ou "Rejeitado".',
+ qs:[['Como separo os dígitos de um número inteiro?','O último dígito é o resto da divisão por 10; a divisão inteira por 10 tira-o do número.'],['Por que dígito convém começar?','Pelo fim: o 8.º dígito tem peso 2, o 7.º tem peso 3, e assim por diante.'],['E se escreverem um número com 8 ou 10 dígitos?','Não é um NIF: pedir de novo.'],['O NIF tem de pertencer a alguém da freguesia?','Não. Só se verifica o dígito de controlo.']],
+ els:[['NIF com 9 dígitos','E'],['separar o dígito de controlo dos outros oito','P'],['somar cada dígito multiplicado pelo seu peso','P'],['calcular o resto da divisão da soma por 11','P'],['dígito de controlo esperado','S'],['Aceite ou Rejeitado','S'],['resto 0 ou 1 dá dígito de controlo 0','R'],['o NIF tem exatamente 9 dígitos','R'],['morada do cidadão','L']],
+ etapas:['Ler o NIF, repetindo até ter 9 dígitos','Separar o último dígito (controlo) e ficar com os outros oito','Enquanto houver dígitos: somar o último dígito × peso, retirá-lo e aumentar o peso','Calcular o resto da divisão da soma por 11','Se o resto for menor do que 2, o esperado é 0; senão é 11 − resto','Escrever o dígito esperado e Aceite ou Rejeitado'],
+ ref:p=>`ALGORITMO ValidadorNIF
+VARIÁVEL nif, controlo, resto, peso, soma, r, esperado : inteiro
+REPETIR
+   LER nif
+ATÉ nif >= 100000000 E nif <= 999999999
+controlo ← nif MOD 10
+resto ← nif DIV 10
+peso ← 2
+soma ← 0
+ENQUANTO resto > 0 FAZER
+   soma ← soma + (resto MOD 10) * peso
+   resto ← resto DIV 10
+   peso ← peso + 1
+FIM ENQUANTO
+r ← soma MOD 11
+SE r < 2 ENTÃO
+   esperado ← 0
+SENÃO
+   esperado ← 11 - r
+FIM SE
+ESCREVER "Dígito de controlo esperado: ", esperado
+SE esperado = controlo ENTÃO
+   ESCREVER "Aceite"
+SENÃO
+   ESCREVER "Rejeitado"
+FIM SE
+FIM ALGORITMO`,
+ tests:(p,R)=>{const T=[[123456789],[123456780],[p.v0*10],[p.v1*10],[p.v1*10+1],[12345,1234567890,123456789]];
+  if(!R.classic){const b=40000000+R.int(0,4999999);T.push([b*10+nifCtrl(b)]);T.push([b*10+(nifCtrl(b)+3)%10])}return T},kws:['aceite','rejeitado'],
+ bug:p=>`ALGORITMO ValidadorNIF
+VARIÁVEL nif, controlo, resto, peso, soma, r, esperado : inteiro
+REPETIR
+   LER nif
+ATÉ nif >= 100000000 E nif <= 999999999
+controlo ← nif MOD 10
+resto ← nif DIV 10
+peso ← 2
+soma ← 0
+ENQUANTO resto > 9 FAZER
+   soma ← soma + (resto MOD 10) * peso
+   resto ← resto DIV 10
+   peso ← peso + 1
+FIM ENQUANTO
+r ← soma MOD 11
+SE r < 2 ENTÃO
+   esperado ← 0
+SENÃO
+   esperado ← 11 - r
+FIM SE
+ESCREVER "Dígito de controlo esperado: ", esperado
+SE esperado = controlo ENTÃO
+   ESCREVER "Aceite"
+SENÃO
+   ESCREVER "Rejeitado"
+FIM SE
+FIM ALGORITMO`,
+ hint:'Comecem pelo fim do número: n MOD 10 dá o último dígito e n DIV 10 retira-o. O peso começa em 2 e sobe 1 em cada volta do ciclo.',
+ probes:p=>[{i:[123456789],tip:'Façam a conta à mão para 123456789: os produtos são 1×9, 2×8, 3×7 … 8×2. A vossa soma dá 156?'},{i:[p.v0*10],tip:'Há um caso especial na regra: o que acontece quando o resto da divisão por 11 é 0 ou 1?'},{i:[p.v1*10+1],tip:'Quando o resto é 1, o dígito de controlo é 0 (e não 10, que nem sequer é um dígito).'},{i:[12345,1234567890,123456789],tip:'Um número com menos ou com mais de 9 dígitos não é um NIF: a leitura repete-se.'},{i:[123456780],tip:'Depois de calcular o dígito esperado, falta compará-lo com o último dígito que o cidadão escreveu.'}],
+ ada:{ini:'Usem o truque do C2: MOD 10 dá o último dígito, DIV 10 retira-o. Repetindo isso num ciclo, percorrem o número da direita para a esquerda.',lim:'O NIF de teste 123456789, o mesmo com o último dígito trocado, números com 8 e com 10 dígitos e um NIF cujo resto seja 0 ou 1 (peçam um ao formador).',aud:'A concorrente esquece-se de um dos oito dígitos. Qual? Façam a traçagem da condição do ciclo.',conc:['divmod','enquanto','acumulador','se','validacao']}}];
+/* ===== Ada: tutora de dicas por regras (funciona offline, sem chave de API) =====
+   Não gera texto livre nem conhece a Internet. Lê o estado do gabinete (fase, código,
+   fluxograma, casos de teste) e escolhe a orientação adequada numa base de regras.
+   Nunca entrega a solução: faz perguntas, explica conceitos e aponta para onde olhar. */
+const ADA=(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dz=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const code=s=>`<pre>${E(s)}</pre>`;
+/* ---------- base de conceitos ---------- */
+const KB={
+algoritmo:{t:'Algoritmo',k:['algoritmo','o que e um algoritmo','passos'],a:'Um algoritmo é uma sequência finita de passos, sem ambiguidade, que transforma dados de entrada em resultados. Antes de escrever, respondam a três perguntas: o que entra, o que sai e que contas ou decisões ligam uma coisa à outra.'},
+eps:{t:'Entrada, processamento e saída',k:['entrada','saida','processamento','classificar','classificacao','regra','restricao','irrelevante','lixo'],a:'Para classificar um elemento do pedido, façam-lhe estas perguntas, por esta ordem. É um valor que alguém dá ao algoritmo? Entrada. É um resultado que o cliente quer ver? Saída. É uma conta ou uma ação feita com os dados? Processamento. É uma condição ou um limite que tem de se cumprir sempre? Regra. Se o apagassem do pedido, o resultado ficava igual? Irrelevante.'},
+variavel:{t:'Variável',k:['variavel','variaveis','guardar','declarar','declaracao'],a:'Uma variável é uma caixa com nome onde o algoritmo guarda um valor que pode mudar. Declara-se no início, com o tipo, e só pode ser usada depois de receber um valor (com LER ou com ←).',x:'VARIÁVEL preco, total : real\nVARIÁVEL qtd : inteiro'},
+constante:{t:'Constante',k:['constante','fixo','valor fixo'],a:'Uma constante é um valor com nome que nunca muda durante a execução (uma taxa, um limite). Torna o algoritmo mais fácil de ler e de alterar: se a taxa mudar, muda-se num só sítio.',x:'CONSTANTE TAXA_IVA ← 0.23'},
+tipos:{t:'Tipos de dados',k:['tipo','tipos','inteiro','real','texto','logico','decimal','centimos'],a:'inteiro: números sem casas decimais (quantidades, contadores). real: números com casas decimais (dinheiro, médias). texto: letras e palavras, sempre entre aspas. lógico: VERDADEIRO ou FALSO. Uma divisão com / dá quase sempre um real.'},
+atribuicao:{t:'Atribuição (←)',k:['atribuicao','atribuir','seta','<-','igual','guardar valor'],a:'A seta ← guarda na variável da esquerda o resultado da expressão da direita. Lê-se «recebe». O sinal = serve só para comparar. Também podem escrever <- no teclado.',x:'subtotal ← preco * qtd\ncontador ← contador + 1'},
+lerescrever:{t:'LER e ESCREVER',k:['ler','escrever','mostrar','pedir','input','output','ecra'],a:'LER pede um valor a quem usa o algoritmo e guarda-o numa variável. ESCREVER mostra textos (entre aspas) e valores, separados por vírgulas. A ordem dos LER tem de ser a da especificação do pedido.',x:'LER preco\nESCREVER "Total: ", total'},
+aritmeticos:{t:'Operadores aritméticos',k:['operador','operadores','soma','multiplicar','dividir','aritmetico','conta','contas','prioridade','parenteses'],a:'+ soma, - subtrai, * multiplica, / divide (resultado real). A multiplicação e a divisão fazem-se antes da soma e da subtração; usem parênteses para mudar a ordem.'},
+divmod:{t:'DIV e MOD',k:['div','mod','resto','divisao inteira','quociente','digito','digitos','par','impar'],a:'DIV dá o quociente inteiro e MOD dá o resto da divisão inteira. 17 DIV 5 = 3 e 17 MOD 5 = 2. Servem para «quantas vezes cabe» e «quanto sobra», e também para separar dígitos: n MOD 10 é o último dígito e n DIV 10 retira-o.',x:'notas ← resto DIV 20\nresto ← resto MOD 20'},
+arredondar:{t:'ARREDONDAR',k:['arredondar','arredondamento','casas decimais','duas casas'],a:'ARREDONDAR(valor, 2) devolve o valor com 2 casas decimais. Arredondem só no momento de ESCREVER: se arredondarem a meio das contas, os erros acumulam-se.',x:'ESCREVER "Total: ", ARREDONDAR(total, 2)'},
+percentagem:{t:'Percentagens',k:['percentagem','percentagens','por cento','desconto','agravamento','iva','taxa','juro'],a:'20% de um valor é valor * 0.20. Aumentar 20% é multiplicar por 1.20; descontar 10% é multiplicar por 0.90. A percentagem de casos é casos / total * 100 (confirmem antes que o total não é 0).'},
+relacionais:{t:'Comparações e valores-fronteira',k:['comparar','comparacao','relacional','maior','menor','diferente','limite','fronteira','inclusive','acima','abaixo','pelo menos'],a:'= igual, <> diferente, < menor, > maior, <= menor ou igual, >= maior ou igual. Atenção às palavras do cliente: «acima de 100» é > 100 (o 100 não conta); «pelo menos 100» ou «até 100 inclusive» incluem o 100. Testem sempre o valor exato do limite.'},
+logicos:{t:'Operadores lógicos E, OU, NÃO',k:['logico','logicos','e ou','ou','nao','condicao composta','duas condicoes'],a:'E só é verdadeiro quando as duas condições o são. OU é verdadeiro quando pelo menos uma o é. NÃO inverte. O E resolve-se antes do OU: usem parênteses para deixar claro o que pretendem.',x:'SE avaria = 1 OU (cliente = "E" E avaria = 2) ENTÃO'},
+se:{t:'SE … ENTÃO … SENÃO',k:['se','entao','senao','decisao','alternativa','condicao','selecao'],a:'O SE escolhe entre caminhos. Simples: só faz algo quando a condição é verdadeira. Composta: tem SENÃO para o caso contrário. Cada SE fecha com FIM SE. Duas regras que podem acontecer ao mesmo tempo pedem dois SE separados, um a seguir ao outro.',x:'SE meses <= 36 ENTÃO\n   ESCREVER "Garantia"\nSENÃO\n   ESCREVER "Pago"\nFIM SE'},
+senaose:{t:'Decisões encadeadas (SENÃO SE)',k:['senao se','encadeada','encadeado','escalao','escaloes','varias condicoes','tres casos'],a:'Quando só uma de várias hipóteses pode acontecer, encadeiam-se as condições: a primeira que for verdadeira ganha e as seguintes já nem são testadas. Por isso a ordem conta: ponham primeiro a regra mais forte ou o limite mais alto.',x:'SE x > 25 ENTÃO\n   …\nSENÃO SE x > 15 ENTÃO\n   …\nSENÃO\n   …\nFIM SE'},
+escolher:{t:'ESCOLHER … CASO',k:['escolher','caso','menu','opcao','opcoes','selecao multipla','switch'],a:'ESCOLHER compara uma variável com vários valores possíveis e executa o bloco do CASO que coincidir. OUTRO CASO apanha tudo o resto. É mais legível do que muitos SENÃO SE quando se testa sempre a mesma variável.',x:'ESCOLHER op\n   CASO 1:\n      …\n   CASO 2, 3:\n      …\n   OUTRO CASO:\n      ESCREVER "Opção inválida"\nFIM ESCOLHER'},
+enquanto:{t:'ENQUANTO … FAZER',k:['enquanto','ciclo','repeticao','repetir enquanto','loop','while'],a:'O ENQUANTO testa a condição antes de cada volta: se for falsa logo à primeira, o corpo nunca é executado. Usa-se quando não se sabe quantas voltas vai haver. Dentro do ciclo, alguma instrução tem de mudar a variável da condição.',x:'LER venda\nENQUANTO venda <> 0 FAZER\n   total ← total + venda\n   LER venda\nFIM ENQUANTO'},
+repetir:{t:'REPETIR … ATÉ',k:['repetir','ate','repete','do while'],a:'O REPETIR executa o corpo e só depois testa a condição, por isso faz sempre pelo menos uma volta. A condição do ATÉ diz quando se pára. É a estrutura natural para validar dados: repetir a leitura até o valor ser aceitável.',x:'REPETIR\n   LER qtd\nATÉ qtd >= 0'},
+para:{t:'PARA … DE … ATÉ',k:['para','contador automatico','for','n vezes','numero de vezes'],a:'O PARA usa-se quando se sabe à partida quantas voltas são. A variável de controlo avança sozinha, de 1 em 1 (ou com PASSO).',x:'PARA i DE 1 ATÉ n FAZER\n   …\nFIM PARA'},
+encaixados:{t:'Ciclos encaixados',k:['encaixado','encaixados','ciclo dentro','dentro de outro','aninhado','tabela','linhas e colunas'],a:'Um ciclo dentro de outro: por cada volta do ciclo de fora, o de dentro faz todas as suas voltas. O que é «por grupo» (por exemplo, o total de um vendedor) volta a zero dentro do ciclo de fora, antes de começar o ciclo de dentro.',x:'PARA v DE 1 ATÉ n FAZER\n   total ← 0\n   PARA d DE 1 ATÉ 5 FAZER\n      …\n   FIM PARA\nFIM PARA'},
+contador:{t:'Contador',k:['contador','contar','quantos','quantas','incrementar'],a:'Um contador é uma variável inteira que soma 1 de cada vez que algo acontece. Começa em 0 antes do ciclo. Se nada o puser a 0, o algoritmo pára com o erro «ainda não tem valor».',x:'nVendas ← 0\n…\nnVendas ← nVendas + 1'},
+acumulador:{t:'Totalizador (acumulador)',k:['acumulador','totalizador','total','somar','soma','acumular'],a:'Um totalizador vai somando valores: total ← total + valor. Tal como o contador, começa em 0 antes do ciclo. Num ciclo encaixado, pensem bem em que sítio tem de voltar a zero.',x:'total ← 0\n…\ntotal ← total + venda'},
+sentinela:{t:'Sentinela e leitura de avanço',k:['sentinela','valor de paragem','terminar','termina','fim da lista','leitura de avanco','0 para terminar'],a:'Uma sentinela é um valor combinado que significa «acabou» (por exemplo 0). Não é um dado: não se conta nem se soma. Técnica da leitura de avanço: um LER antes do ciclo e outro LER como última instrução do ciclo.',x:'LER x\nENQUANTO x <> 0 FAZER\n   …\n   LER x\nFIM ENQUANTO'},
+validacao:{t:'Validação de dados',k:['validar','validacao','invalido','valido','lixo','voltar a pedir','rejeitar','dados errados'],a:'Validar é não deixar avançar enquanto o dado não cumprir a regra. Como a pessoa se pode enganar várias vezes seguidas, tem de ser um ciclo (REPETIR … ATÉ a condição de válido) e não um SE, que só voltaria a pedir uma vez.',x:'REPETIR\n   LER codigo\nATÉ codigo >= 1000 E codigo <= 9999'},
+maximo:{t:'Máximo e mínimo',k:['maximo','minimo','maior','menor','mais demorado','melhor','pior','recorde'],a:'Guarda-se «o maior até agora» numa variável. Para cada novo valor: se for maior do que o guardado, passa a ser ele o maior. O valor inicial tem de ser mais pequeno do que qualquer dado possível. Com > o primeiro ganha os empates; com >= ganha o último.',x:'SE duracao > maximo ENTÃO\n   maximo ← duracao\nFIM SE'},
+media:{t:'Média',k:['media','medio','valor medio'],a:'A média é a soma a dividir pela quantidade. Calcula-se depois do ciclo, e só se a quantidade não for 0: dividir por zero pára o algoritmo.',x:'SE n = 0 ENTÃO\n   ESCREVER "Sem dados"\nSENÃO\n   media ← total / n\nFIM SE'},
+cicloinfinito:{t:'Ciclo infinito',k:['infinito','nao para','nunca acaba','demasiado longa','bloqueou','preso'],a:'Um ciclo não termina quando nada dentro dele altera a condição. Perguntas de verificação: que variável aparece na condição? Em que linha do corpo do ciclo é que ela muda? Com sentinela, falta quase sempre o LER no fim do ciclo.'},
+fluxograma:{t:'Símbolos do fluxograma',k:['fluxograma','simbolo','simbolos','losango','retangulo','paralelogramo','seta','setas','desenhar'],a:'Oval: Início e Fim. Paralelogramo: Ler e Escrever. Retângulo: processo (atribuições). Losango: decisão, com uma saída Sim e uma saída Não. As setas mostram a ordem. Cada símbolo tem uma só entrada lógica e, tirando o losango, uma só saída.'},
+fluxociclo:{t:'Ciclos no fluxograma',k:['ciclo no fluxograma','voltar atras','seta para tras','repeticao no fluxograma','desenhar ciclo','desenha um ciclo'],a:'No fluxograma não há símbolo de ciclo: usa-se um losango e uma seta que volta atrás. ENQUANTO: o losango fica antes do corpo, e o último símbolo do corpo liga de volta ao losango; a saída Não segue em frente. REPETIR: o corpo fica primeiro e o losango no fim; a saída que repete liga de volta ao início do corpo. PARA: um processo inicia o contador, o losango testa-o e, no fim do corpo, um processo soma-lhe 1.'},
+tracagem:{t:'Traçagem (teste de mesa)',k:['tracagem','tracar','teste de mesa','passo a passo','simular','execucao a mao','depurar','depuracao'],a:'Traçar é executar o algoritmo à mão, linha a linha, com uma tabela onde cada coluna é uma variável. Em cada linha perguntem: que variável muda e para que valor? A condição é verdadeira ou falsa? O que aparece no ecrã? O botão Passo a passo faz o mesmo e mostra as variáveis.'},
+casoteste:{t:'Casos de teste',k:['caso de teste','casos de teste','teste','testes','resultado esperado','casos limite','caso limite','como testar'],a:'Um caso de teste são as entradas, pela ordem em que o algoritmo as lê, e o resultado esperado, calculado à mão a partir das regras do cliente. Bons conjuntos têm: um caso normal, os valores-fronteira de cada regra (o próprio limite, logo abaixo e logo acima) e as situações especiais (sem dados, zeros, dados inválidos).'},
+otimizar:{t:'Otimizar um algoritmo',k:['otimizar','otimizacao','simplificar','mais simples','eficiente','melhorar'],a:'Otimizar é obter o mesmo resultado com menos passos ou de forma mais clara: dar nome a valores fixos com constantes, evitar repetir a mesma conta, pôr primeiro a condição que resolve mais casos e eliminar variáveis que não são precisas. Só se otimiza depois de os testes passarem.'},
+papeis:{t:'Papéis e pontuação',k:['papel','papeis','xp','estrela','estrelas','pontos','reputacao','nivel','analista','arquiteto','redator','desenhador','testador'],a:'Cada fase tem um responsável: Analista, Arquiteto, Redator, Desenhador e Testador. Os papéis rodam em cada contrato. Validar uma fase à primeira dá 30 XP e depois de corrigir dá 20 XP. A entrega vale até 3 estrelas: perde-se uma por cada recusa do cliente e uma por cada pista forte. As minhas orientações não custam nada.'}
+};
+const WEAK=new Set(['se','para','ate','ou','nao','caso','total','conta','contas','soma','teste','testes','igual','maior','menor','ler','regra','tipo','par','passos','entao','e ou','entrada','saida','melhor','pior','guardar','terminar','termina','limite','seta','setas','ecra','pedir','mostrar','papel','pontos','nivel','valido','invalido','somar','contar']);
+function find(txt){const q=' '+dz(txt).replace(/[^a-z0-9<\- ]/g,' ').replace(/\s+/g,' ')+' ';let best=null,bs=0;
+ for(const key in KB){let sc=0;for(const k of KB[key].k){if(q.includes(' '+k+' '))sc+=WEAK.has(k)?.6:k.split(' ').length*2+k.length/20;else if(k.length>4&&q.includes(k.slice(0,-1)))sc+=1}if(sc>bs){bs=sc;best=key}}
+ return best}
+function topic(key){const t=KB[key];return t?`<b>${E(t.t)}.</b> ${E(t.a)}${t.x?code(t.x):''}`:''}
+/* ---------- explicação de erros do motor ---------- */
+const ERR=[
+[/Para atribuir usa/,'Em pseudocódigo o sinal = só serve para comparar. Para guardar um valor usa-se a seta ← (ou <-).'],
+[/Falta FIM SE/,'Cada SE … ENTÃO fecha com o seu FIM SE. Contem quantos SE abriram e quantos FIM SE escreveram; a indentação ajuda a ver qual ficou aberto.'],
+[/Falta FIM ENQUANTO/,'O ENQUANTO … FAZER fecha com FIM ENQUANTO, alinhado com a palavra ENQUANTO.'],
+[/Falta FIM PARA/,'O PARA … FAZER fecha com FIM PARA.'],
+[/Falta FIM ESCOLHER/,'O ESCOLHER fecha com FIM ESCOLHER, depois do último CASO.'],
+[/Falta ATÉ/,'O REPETIR fecha com uma linha ATÉ condição, que diz quando o ciclo pára.'],
+[/terminar com ENTÃO/,'A linha do SE tem a forma: SE condição ENTÃO. Falta a palavra ENTÃO no fim.'],
+[/terminar com FAZER/,'A linha do ENQUANTO tem a forma: ENQUANTO condição FAZER.'],
+[/não fecha nenhum bloco/,'Há um fecho a mais ou fora do sítio. Cada FIM tem de corresponder a um bloco aberto antes dele; confirmem os pares pela indentação.'],
+[/Não percebo esta instrução/,'Cada linha começa por uma palavra-chave (LER, ESCREVER, SE, ENQUANTO…) ou tem a forma variável ← expressão. Usem as peças da esquerda para evitar erros de escrita.'],
+[/dois pontos|cada opção começa por CASO/,'Dentro do ESCOLHER, cada opção escreve-se CASO valor: (com dois pontos) e a última pode ser OUTRO CASO:.'],
+[/Tipo desconhecido|nome : tipo/,'A declaração tem a forma VARIÁVEL nome : tipo, com tipo inteiro, real, texto ou lógico.'],
+[/sem aspas de fecho/,'Um texto começa e acaba com aspas: "Total: ".'],
+[/Símbolo desconhecido/,'Há um carácter que o pseudocódigo não conhece. Os operadores são + - * / DIV MOD = <> < > <= >= E OU NÃO.'],
+[/Não esperava|Expressão incompleta|Falta a expressão|parêntese/,'A expressão está incompleta ou tem algo a mais. Verifiquem se falta um operador entre dois valores, uma vírgula entre as partes do ESCREVER ou um parêntese por fechar.'],
+[/ainda não tem valor/,'Uma variável só pode ser usada depois de receber um valor, com LER ou com ←. Os contadores e os totais têm de ser postos a 0 antes do ciclo.'],
+[/não foi declarada/,'O nome não aparece em nenhuma linha VARIÁVEL. Ou falta declará-lo, ou está escrito de duas maneiras diferentes.'],
+[/pediu mais dados/,'O algoritmo quer ler mais valores do que os que existem no caso de teste. Ou há um LER a mais, ou um ciclo não pára quando devia: confirmem a condição de paragem.'],
+[/Divisão por zero/,'Antes de dividir, confirmem com um SE que o divisor não é 0. Acontece, por exemplo, ao calcular uma média quando não houve dados.'],
+[/demasiado longa/,'É um ciclo infinito. Que variável aparece na condição do ciclo? Em que linha do corpo é que ela muda? Com sentinela, falta quase sempre o LER no fim do ciclo.'],
+[/é inteiro (mas|e) /,'Uma variável inteira não pode guardar casas decimais. Se o valor pode ter cêntimos ou vem de uma divisão com /, declarem-na como real; se querem só a parte inteira, usem DIV.'],
+[/é (real|lógica|inteiro) e (recebeu|o valor lido)/,'O valor não é do tipo da variável. Confirmem o tipo na declaração e a ordem dos LER.'],
+[/tipos diferentes/,'Estão a comparar um número com um texto. Os textos escrevem-se entre aspas (cliente = "E") e as variáveis de texto declaram-se com o tipo texto.'],
+[/não é verdadeira nem falsa|precisa de condições/,'Uma condição tem de ser uma comparação (por exemplo x > 0) ou várias ligadas por E e OU.'],
+[/precisa de números|Sinal menos/,'Estão a fazer contas com um texto. Confirmem o tipo das variáveis e se não há aspas a mais.'],
+[/é uma constante/,'Uma constante não pode mudar de valor nem ser lida. Se o valor tem de mudar, declarem-no como VARIÁVEL.'],
+[/só pode aparecer no início|depois de FIM ALGORITMO/,'A palavra ALGORITMO fica na primeira linha e FIM ALGORITMO na última; tudo o resto fica entre as duas.'],
+[/Só pode haver um Início|Falta o símbolo Início/,'Um fluxograma tem exatamente um Início e termina num Fim.'],
+[/não tem saída|não tem seta de saída|Seta sem destino/,'Todos os símbolos, exceto o Fim, precisam de seta de saída. O losango precisa de duas: Sim e Não.'],
+[/No símbolo Ler|No processo escreve/,'No Ler escrevem-se só nomes de variáveis. No Processo escrevem-se atribuições com ←.']
+];
+function explainErr(msg){for(const[r,t]of ERR)if(r.test(msg))return t;return'Leiam a mensagem com atenção: diz o que o simulador encontrou nessa linha.'}
+/* ---------- utilitários de análise ---------- */
+const up=s=>dz(String(s).replace(/"[^"]*"/g,'""')).toUpperCase();
+const hasLoop=u=>/\b(ENQUANTO|REPETIR|PARA)\b/.test(u),hasIf=u=>/\b(SE|ESCOLHER)\b/.test(u);
+const ins=a=>a.map(String);
+function cmpOut(ENG,r,rr,kws){const a=ENG.tokens(ENG.resultLines(r.out),kws),b=ENG.tokens(ENG.resultLines(rr.out),kws);
+ if(!a.length)return'o algoritmo não escreveu nenhum resultado';
+ if(a.length<b.length)return`o cliente espera ${b.length} resultado${b.length>1?'s':''} e só aparece${a.length>1?'m':''} ${a.length}`;
+ let j=0,n=0;for(const e of b){n++;while(j<a.length&&!(typeof a[j]==='number'&&typeof e==='number'?Math.abs(a[j]-e)<.0051:a[j]===e))j++;if(j>=a.length)return`o ${n}.º resultado esperado não aparece (ou aparece fora de ordem)`;j++}
+ return'os resultados não coincidem com os esperados'}
+/* ---------- diagnóstico do pseudocódigo ---------- */
+function diagPseudo(src,ctx){const{ENG,c,p}=ctx,F=[];src=src||'';
+ const body=src.split('\n').map(l=>l.trim()).filter(l=>l&&!/^(ALGORITMO|FIM\s+ALGORITMO|IN[ÍI]CIO)\b/i.test(l));
+ if(!body.length){F.push({k:'vazio',t:`Ainda não há instruções entre ALGORITMO e FIM ALGORITMO. ${E(c.ada.ini)} Comecem por declarar as variáveis de entrada e por escrever os LER pela ordem da especificação.`});return F}
+ try{ENG.parseProgram(src)}catch(e){F.push({k:'sintaxe',t:`<b>Linha ${e.line}.</b> ${E(e.message)}<br>${E(explainErr(e.message))}`});return F}
+ const U=up(src),R=up(ctx.ref);
+ if(!/\bLER\b/.test(U))F.push({k:'ler',t:'Ainda não há nenhum LER. A especificação do pedido diz que dados o algoritmo recebe e por que ordem.'});
+ if(!/\bESCREVER\b/.test(U))F.push({k:'escrever',t:'Ainda não há nenhum ESCREVER: o cliente não chega a ver resultado nenhum.'});
+ if(hasLoop(R)&&!hasLoop(U))F.push({k:'ciclo',t:'O pedido obriga a repetir ações (várias leituras ou validação de dados), mas o vosso algoritmo ainda não tem nenhum ciclo. Releiam o plano: que etapa se repete?'});
+ if(hasIf(R)&&!hasIf(U))F.push({k:'se',t:'O pedido tem regras do tipo «se acontecer isto, então aquilo», mas ainda não há nenhuma decisão no vosso algoritmo.'});
+ const tests=ctx.tests||[];
+ for(const t of tests){const r=ENG.runWith(src,t),rr=ENG.runWith(ctx.ref,t),tx=`<code>${E(t.join('; '))}</code>`;
+  if(r.err){F.push({k:'exec',t:`Com as entradas ${tx} a execução pára${r.line?` na linha ${r.line}`:''}: ${E(r.err)}<br>${E(explainErr(r.err))}`});break}
+  if(r.left){F.push({k:'sobra',t:`Com as entradas ${tx} o algoritmo acaba sem ler ${r.left} valor${r.left>1?'es':''}. Falta algum LER, ou um ciclo termina cedo de mais.`});break}
+  if(!ENG.matches(r.out,rr.out,c.kws)){F.push({k:'saida',t:`Com as entradas ${tx}, ${cmpOut(ENG,r,rr,c.kws)}. Usem o Passo a passo com estas entradas e comparem cada variável com as contas feitas à mão: em que linha é que o valor se afasta?`});break}}
+ if(!/\bVARIAVE(L|IS)\b/.test(U))F.push({k:'decl',t:'Sugestão: declarem as variáveis no início (VARIÁVEL nome : tipo). Com declarações, o simulador avisa-vos de nomes mal escritos e de tipos trocados.'});
+ if(!F.length||(F.length===1&&F[0].k==='decl'))F.unshift({k:'ok',t:tests.length?`Com os ${tests.length} casos de teste validados pelo Analista, o pseudocódigo dá os resultados esperados. Eu não conheço os testes do cliente: confirmem se os vossos casos cobrem os valores-fronteira e as situações especiais.`:'Não encontro erros de escrita. Ainda não há casos de teste validados pelo Analista, por isso não consigo verificar os resultados: experimentem com Executar e façam as contas à mão.'});
+ return F}
+/* ---------- diagnóstico do fluxograma ---------- */
+function diagFlow(fc,ctx){const{ENG,c}=ctx,F=[];const N=fc.nodes,ED=fc.edges;
+ const num=n=>N.indexOf(n)+1,nm=n=>`símbolo ${num(n)}`;
+ if(N.every(n=>n.type==='inicio'||n.type==='fim')){F.push({k:'vazio',t:'O fluxograma ainda só tem Início e Fim. Selecionem a seta entre os dois e carreguem em Ler: o símbolo encaixa nesse ponto. Sigam o plano do Arquiteto, etapa a etapa.'});return F}
+ const st=N.filter(n=>n.type==='inicio');if(st.length!==1){F.push({k:'inicio',t:'O fluxograma precisa de exatamente um símbolo Início.'});return F}
+ if(!N.some(n=>n.type==='fim'))F.push({k:'fim',t:'Falta o símbolo Fim. Usem o botão Fim na barra de símbolos.'});
+ for(const n of N){const out=ED.filter(e=>e.a===n.id);
+  if(n.type==='dec'){const s=out.some(e=>e.lab==='Sim'),nn=out.some(e=>e.lab==='Não');if(!s||!nn){F.push({k:'saidas',t:`Ao losango (${nm(n)}) falta a seta ${!s?'Sim':''}${!s&&!nn?' e a seta ':''}${!nn?'Não':''}. Uma decisão tem sempre os dois caminhos.`});break}}
+  else if(n.type!=='fim'&&!out.length){F.push({k:'saidas',t:`O ${nm(n)} não tem seta de saída: a execução fica presa aí. Liguem-no no painel da direita.`});break}}
+ const vazio=N.find(n=>!['inicio','fim'].includes(n.type)&&!(n.text||'').trim());if(vazio)F.push({k:'texto',t:`O ${nm(vazio)} está vazio. Cliquem nele e escrevam o texto no painel da direita.`});
+ else for(const n of N){try{ENG.compileNode(n)}catch(e){F.push({k:'sintaxe',t:`<b>Símbolo ${num(n)}.</b> ${E(e.message)}<br>${E(explainErr(e.message))}`});break}}
+ /* alcançáveis */
+ const seen=new Set(),stack=[st[0].id];let cyc=false;while(stack.length){const id=stack.pop();if(seen.has(id)){continue}seen.add(id);ED.filter(e=>e.a===id).forEach(e=>stack.push(e.b))}
+ const solto=N.find(n=>!seen.has(n.id));if(solto)F.push({k:'solto',t:`O ${nm(solto)} não está ligado ao resto: nenhuma seta chega até ele a partir do Início.`});
+ else if(N.some(n=>n.type==='fim')&&!N.some(n=>n.type==='fim'&&seen.has(n.id)))F.push({k:'fim',t:'Nenhum caminho chega ao Fim.'});
+ /* ciclo: existe aresta para um nó já visitado no caminho? */
+ const col={};const dfs=id=>{col[id]=1;for(const e of ED.filter(e=>e.a===id)){if(col[e.b]===1)cyc=true;else if(!col[e.b])dfs(e.b)}col[id]=2};dfs(st[0].id);
+ if(hasLoop(up(ctx.ref))&&!cyc)F.push({k:'ciclo',t:'Este algoritmo precisa de um ciclo, e no vosso fluxograma nenhuma seta volta atrás. Um ciclo desenha-se com um losango e uma seta que regressa a ele (ou ao início do corpo).'});
+ if(!F.length){for(const t of ctx.tests||[]){const r=ENG.runFlowWith(fc,t),rr=ENG.runWith(ctx.ref,t),tx=`<code>${E(t.join('; '))}</code>`;
+   if(r.err){const n=N.find(x=>x.id===r.node);F.push({k:'exec',t:`Com as entradas ${tx} a execução pára${n?` no ${nm(n)}`:''}: ${E(r.err)}<br>${E(explainErr(r.err))}`});break}
+   if(!ENG.matches(r.out,rr.out,c.kws)){F.push({k:'saida',t:`Com as entradas ${tx}, ${cmpOut(ENG,r,rr,c.kws)}. Usem o Passo a passo e vejam em que símbolo as variáveis deixam de bater certo com o pseudocódigo.`});break}}}
+ if(!F.length)F.push({k:'ok',t:(ctx.tests||[]).length?'O fluxograma está bem ligado e dá os resultados esperados nos casos do Analista. Confirmem que segue os mesmos passos do pseudocódigo.':'O fluxograma está bem ligado. Sem casos de teste validados pelo Analista não consigo verificar os resultados.'});
+ return F}
+/* ---------- depois de uma recusa do cliente ---------- */
+function refusal(ctx,fc,src){const{ENG,c,p}=ctx,out=[];
+ for(const pr of c.probes(p)){const t=ins(pr.i),rr=ENG.runWith(ctx.ref,t);const a=ENG.runWith(src,t);const b=fc?ENG.runFlowWith(fc,t):null;
+  const fa=a.err||a.left||!ENG.matches(a.out,rr.out,c.kws),fb=b&&(b.err||!ENG.matches(b.out,rr.out,c.kws));
+  if(fa||fb)out.push({tip:pr.tip,onde:fa&&fb?'no pseudocódigo e no fluxograma':fa?'no pseudocódigo':'no fluxograma',i:t})}
+ return out}
+return{KB,find,topic,explainErr,diagPseudo,diagFlow,refusal,E,dz}})();
 /* ===== Núcleo: estado, utilitários, arranque, escritório ===== */
 const KEY='agencia-sim-ufcd245-v1';
 const ESCAPE_URL='../escape-room/index.html';
@@ -1049,13 +1587,17 @@ const CATS={E:'Entrada',P:'Processamento',S:'Saída',R:'Regra / restrição',L:'
 const VAR=['A','B','C','D'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const val=(f,p)=>typeof f==='function'?f(p):f;
+const val=(f,p,r)=>typeof f==='function'?f(p,r):f;
 let S=null;const UI={tab:null,sel:null,selE:null,pick:null,run:null,trace:null,audLine:null};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
-function fresh(gab,members){return{v:1,gab,members,xp:members.map(()=>0),variante:0,unlockAll:false,c:{},log:[],view:'hub'}}
+function load(){try{const t=localStorage.getItem(KEY);const o=t?JSON.parse(t):null;if(o&&!o.serie){o.serie='CL'+(o.variante||0);o.v=2}if(o&&!o.gym)o.gym={ok:0,tot:0};return o}catch(e){return null}}
+function fresh(gab,members){return{v:2,gab,members,xp:members.map(()=>0),serie:SERIE.nova(),unlockAll:false,c:{},log:[],view:'hub',gym:{ok:0,tot:0}}}
 function idx(id){return CONTRACTS.findIndex(c=>c.id===id)}
-function P(c){return c.params?c.params[S.variante]:null}
+const PC={};function P(c){const key=S.serie+'|'+c.id;return PC[key]||(PC[key]=c.gen(SERIE.rng(S.serie,c.id)))}
+function TESTS(c){return val(c.tests,P(c),SERIE.rng(S.serie,c.id+'#t')).map(t=>t.map(String))}
+function ELS(c){return val(c.els,P(c))}function ETA(c){return val(c.etapas,P(c))}
+function BASE(){return CONTRACTS.filter(c=>!c.adv)}
+function ordemSerie(n,c,tag){const a=[];for(let i=0;i<n;i++)a.push(i);return/^CL/.test(S.serie)?a:shuffle(a,SERIE.hash(S.serie+c.id+tag)%233280)}
 function refSrc(c){return c.ref(P(c))}
 function defFC(){return{nodes:[{id:'n1',type:'inicio',text:'',x:300,y:40},{id:'n2',type:'fim',text:'',x:300,y:150}],edges:[{a:'n1',b:'n2',lab:''}],seq:2}}
 function cs(id){if(!S.c[id])S.c[id]={tab:'pedido',asked:[],cls:{},an:{ok:false,tries:0,tests:[{i:'',e:''},{i:'',e:''},{i:'',e:''}]},ar:{ok:false,tries:0,order:null},re:{ok:false,tries:0,code:''},de:{ok:false,tries:0,fc:defFC()},te:{ok:false,tries:0,trace:null},hints:0,fails:0,delivered:false,stars:0,bounty:false,audTries:0};return S.c[id]}
@@ -1073,7 +1615,7 @@ function starsHTML(n,max=3){let s='';for(let i=0;i<max;i++)s+=i<n?'★':'<span c
 function shuffle(a,seed){a=a.slice();let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function splitIn(s){return String(s).split(';').map(x=>x.trim()).filter(x=>x!=='')}
 /* ---------- arranque ---------- */
-function boot(){const saved=load();$('#bootFig').innerHTML=cycleSVG(150,105,62,-1,[0,0,0,0,0],true)+`<text x="330" y="60" class="cap">CADA CONTRATO</text><text x="330" y="90" font-size="19" class="it">passa pelo mesmo ciclo</text><text x="330" y="122" font-size="15">e só é pago quando</text><text x="330" y="146" font-size="15">o cliente aprova os testes.</text>`;
+function boot(){const saved=load();$('#ada').hidden=true;AD.open=false;document.body.classList.remove('adaopen');$('#adaBtn').hidden=true;$('#bootFig').innerHTML=cycleSVG(150,105,62,-1,[0,0,0,0,0],true)+`<text x="330" y="60" class="cap">CADA CONTRATO</text><text x="330" y="90" font-size="19" class="it">passa pelo mesmo ciclo</text><text x="330" y="122" font-size="15">e só é pago quando</text><text x="330" y="146" font-size="15">o cliente aprova os testes.</text>`;
  $('#boot').hidden=false;$('#app').hidden=true;
  $('#cont').hidden=!saved;if(saved)$('#contInfo').textContent=`Gabinete «${saved.gab}» com ${saved.members.length} consultores · ${saved.members.join(', ')}`;
 }
@@ -1083,19 +1625,20 @@ function startNew(){const gab=$('#gab').value.trim();const mem=$$('.mem input').
  S=fresh(gab,mem);log(`Gabinete «${gab}» aberto.`);save();enter()}
 function enter(){$('#boot').hidden=true;$('#app').hidden=false;render()}
 function render(){renderHeader();if(S.view==='hub')renderHub();else renderContract(S.view);save()}
-function renderHeader(){const tot=S.xp.reduce((a,b)=>a+b,0);const del=CONTRACTS.filter(c=>S.c[c.id]&&S.c[c.id].delivered).length;
+function renderHeader(){const tot=S.xp.reduce((a,b)=>a+b,0);const del=BASE().filter(c=>S.c[c.id]&&S.c[c.id].delivered).length,adv=CONTRACTS.filter(c=>c.adv&&S.c[c.id]&&S.c[c.id].delivered).length;
  $('#hGab').textContent=`Gabinete «${S.gab}»`;
- $('#hStats').innerHTML=`<span>Reputação <b>${rep()}</b> ★</span><span>XP da equipa <b>${tot}</b></span><span>Contratos <b>${del}/8</b></span>`;
- $('#bHub').hidden=S.view==='hub'}
+ $('#hStats').innerHTML=`<span>Reputação <b>${rep()}</b> ★</span><span>XP da equipa <b>${tot}</b></span><span>Contratos <b>${del}/${BASE().length}</b>${adv?` <small>+${adv} av.</small>`:''}</span><span title="Os valores dos pedidos deste gabinete foram sorteados para esta série">Série <b>${esc(SERIE.nome(S.serie))}</b></span>`;
+ $('#bHub').hidden=S.view==='hub';adaChips()}
 function go(v){S.view=v;UI.sel=UI.selE=UI.pick=null;stopRun();UI.trace=null;UI.audLine=null;if(v!=='hub'){UI.tab=cs(v).tab||'pedido'}render();window.scrollTo(0,0)}
 /* ---------- escritório ---------- */
 function phaseDots(s){return`<span class="dots" aria-hidden="true">${PH.map(p=>`<i class="${s&&s[p].ok?'on':''}"></i>`).join('')}</span>`}
 function renderHub(){const m=$('#view');const nextK=CONTRACTS.findIndex((c,k)=>unlocked(k)&&!(S.c[c.id]&&S.c[c.id].delivered));
- const cards=CONTRACTS.map((c,k)=>{const s=S.c[c.id];const u=unlocked(k);const d=s&&s.delivered;
+ const card=(c,k)=>{const s=S.c[c.id];const u=unlocked(k);const d=s&&s.delivered;
   return`<button class="ct ${u?'':'lock'} ${d?'done':''} ${k===nextK?'now':''}" data-go="${c.id}" ${u?'':'disabled'}>
   <span class="row" style="justify-content:space-between"><span class="id">${c.id}</span>${d?starsHTML(s.stars)+(s.bounty?' <span class="badge ok">bug bounty</span>':''):u?`<span class="badge">${s?'Em curso':'Novo'}</span>`:'<span class="badge lock">Bloqueado</span>'}</span>
   <h3>${esc(c.t)}</h3><span class="cl">${esc(c.cli)}</span><span class="st">${esc(c.struct)}</span>
-  ${u?phaseDots(s):'<small>Entreguem o contrato anterior para desbloquear.</small>'}</button>`}).join('');
+  ${u?phaseDots(s):'<small>Entreguem o contrato anterior para desbloquear.</small>'}</button>`};
+ const cards=CONTRACTS.map((c,k)=>c.adv?'':card(c,k)).join(''),cardsAdv=CONTRACTS.map((c,k)=>c.adv?card(c,k):'').join('');
  const k=nextK<0?0:nextK;
  const team=S.members.map((n,i)=>{const x=S.xp[i],[a,b]=lvlRange(x);const pc=Math.min(100,Math.round((x-a)/(b-a)*100));
   return`<div class="mb"><span><b>${esc(n)}</b><br><span class="lv">${lvl(x)}</span> <small>${nextK>=0?'· '+rolesOfMember(k,i).join(' e '):''}</small></span><span>${x} XP</span><span class="xpb"><i style="width:${pc}%"></i></span></div>`}).join('');
@@ -1104,13 +1647,17 @@ function renderHub(){const m=$('#view');const nextK=CONTRACTS.findIndex((c,k)=>u
  <div class="factory ${UI.still?'still':''}" id="fac">${factorySVG(nextK)}<div class="fbar"><span class="note">${esc(S.log[0]?S.log[0].t:'Gabinete aberto.')}</span><span class="row" style="gap:12px"><button class="btn ghost sm" id="bStill">${UI.still?'▶ Animar':'❙❙ Pausar animação'}</button><small>Teclas 1 a 8 abrem o contrato</small></span><span class="ill">ESTADO REAL DO GABINETE NESTE COMPUTADOR</span></div></div>
  <div class="hub"><section><h2>Fichas de contrato</h2>
  <p class="dim" style="max-width:75ch">Cada contrato percorre as cinco fases do método: análise, planeamento, pseudocódigo, fluxograma e testes. Os papéis rodam de contrato para contrato. O cliente só aceita a entrega se o pseudocódigo e o fluxograma passarem nos testes dele.</p>
- <div class="board">${cards}</div></section>
+ <div class="board">${cards}</div>
+ <h2 style="margin-top:30px;font-size:clamp(24px,2.6vw,30px)">Contratos avançados <small>· opcionais</small></h2>
+ <p class="dim" style="max-width:75ch">Para os gabinetes que entregarem o C8 antes do tempo. Os mesmos clientes voltam com problemas mais exigentes: um ciclo controlado por um cálculo, um menu com seleção múltipla, ciclos encaixados e um caso de integração com dígitos de controlo. Não são precisos para o escape room.</p>
+ <div class="board">${cardsAdv}</div></section>
  <aside class="side"><div class="box"><h3>Equipa</h3><small>${nextK>=0?`Papéis no ${CONTRACTS[k].id}`:'Todos os contratos entregues'}</small>${team}
  <small>Júnior 0–149 · Pleno 150–299 · Sénior 300–449 · Principal 450+</small></div>
  <div class="box esc"><h3>Auditoria final</h3><p>Depois do C8, o gabinete enfrenta o escape room «Auditoria à Agência», com seis salas e 100 minutos.</p><a class="btn co" href="${ESCAPE_URL}" target="_blank" rel="noopener">Abrir o escape room</a><p style="margin:10px 0 0;font-size:12px">Abre a pasta <code>escape-room</code>, que tem de estar ao lado da pasta <code>simulador</code>.</p></div>
+ <div class="box"><h3>Ginásio de traçagem</h3><p style="margin:0 0 10px;font-size:15px">Algoritmos curtos, sempre diferentes, para prever o resultado. Bom para quem espera pela sua fase.</p><div class="row" style="justify-content:space-between"><button class="btn ghost sm" id="bGym">Treinar</button><small>${S.gym.tot?`${S.gym.ok} certas em ${S.gym.tot}`:'ainda sem treinos'}</small></div></div>
  <div class="box"><h3>Diário da agência</h3><ul class="log">${S.log.slice(0,8).map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>
  <div class="bar"><button class="btn ghost sm" id="bPort">Portefólio do gabinete</button></div></div></aside></div>`;
- $$('[data-go]').forEach(b=>{b.onclick=()=>go(b.dataset.go);if(b.tagName==='g')b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(b.dataset.go)}}});$('#bPort').onclick=portfolio;
+ $$('[data-go]').forEach(b=>{b.onclick=()=>go(b.dataset.go);if(b.tagName==='g')b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(b.dataset.go)}}});$('#bPort').onclick=portfolio;$('#bGym').onclick=()=>gym();
  $('#bStill').onclick=()=>{UI.still=!UI.still;$('#fac').classList.toggle('still',UI.still);$('#bStill').textContent=UI.still?'▶ Animar':'❙❙ Pausar animação'}}
 /* ---------- diagrama «fábrica» ---------- */
 const PHN=['análise','planeamento','pseudocódigo','fluxograma','testes'];
@@ -1122,7 +1669,7 @@ function cycleSVG(cx,cy,r,act,done,labels){const n=5;let h=`<circle cx="${cx}" c
  return h}
 function factorySVG(nextK){const E=esc,cur=nextK<0?null:CONTRACTS[nextK],sc=cur?S.c[cur.id]:null;
  const done=PH.map(p=>!!(sc&&sc[p].ok)),act=cur?done.indexOf(false):-1;
- const del=CONTRACTS.filter(c=>S.c[c.id]&&S.c[c.id].delivered).length;
+ const del=BASE().filter(c=>S.c[c.id]&&S.c[c.id].delivered).length;
  let h=`<svg viewBox="0 0 1200 470" role="group" aria-label="Diagrama da agência: fila de contratos, gabinete a trabalhar, entrega ao cliente e contratos entregues">`;
  // régua
  h+=`<line x1="24" y1="34" x2="1176" y2="34" class="st2"/><text x="1176" y="22" class="cap" text-anchor="end">FORMADOR · DEFINE OS CRITÉRIOS</text>`;
@@ -1154,9 +1701,9 @@ function factorySVG(nextK){const E=esc,cur=nextK<0?null:CONTRACTS[nextK],sc=cur?
  if(sc&&sc.fails)h+=`<text x="870" y="348" font-size="12.5" text-anchor="middle" style="fill:var(--co)">${sc.fails} recusada${sc.fails>1?'s':''}</text>`;
  h+=`<line x1="912" y1="243" x2="944" y2="243" class="st2"/><path d="M936 238l8 5-8 5" class="st2"/>`;
  // entregues
- h+=`<rect x="946" y="110" width="230" height="250" rx="3" class="bx"/><text x="962" y="138" font-size="18" font-weight="700">Entregues</text><text x="962" y="160" font-size="14">${del} de 8 contratos</text><text x="962" y="180" font-size="14">reputação ${rep()} ★</text>`;
- CONTRACTS.forEach((c,i)=>{const s2=S.c[c.id],x=966+i*25;const st=s2&&s2.delivered?s2.stars:0;const bh=st?Math.max(18,st/3*100):0;
-  h+=`<line x1="${x}" y1="308" x2="${x+15}" y2="308" class="soft"/>${bh?`<rect x="${x}" y="${308-bh}" width="15" height="${bh}" style="fill:var(--g)"/>`:''}${s2&&s2.bounty?`<circle cx="${x+7.5}" cy="${300-bh}" r="4" style="fill:var(--co)"/>`:''}<text x="${x+7.5}" y="326" font-size="11" text-anchor="middle" style="fill:var(--dim)">${i+1}</text>`});
+ h+=`<rect x="946" y="110" width="230" height="250" rx="3" class="bx"/><text x="962" y="138" font-size="18" font-weight="700">Entregues</text><text x="962" y="160" font-size="14">${del} de ${BASE().length} contratos</text><text x="962" y="180" font-size="14">reputação ${rep()} ★</text>`;
+ CONTRACTS.forEach((c,i)=>{const s2=S.c[c.id],x=961+i*17.6;const st=s2&&s2.delivered?s2.stars:0;const bh=st?Math.max(18,st/3*100):0;
+  h+=`<line x1="${x}" y1="308" x2="${x+12}" y2="308" class="soft"/>${bh?`<rect x="${x}" y="${308-bh}" width="12" height="${bh}" style="fill:var(--g)${c.adv?';opacity:.6':''}"/>`:''}${s2&&s2.bounty?`<circle cx="${x+6}" cy="${300-bh}" r="3.5" style="fill:var(--co)"/>`:''}<text x="${x+6}" y="326" font-size="9.5" text-anchor="middle" style="fill:var(--dim)">${i+1}</text>`});
  h+=`<text x="962" y="348" class="it" font-size="14" style="fill:var(--dim)">estrelas por contrato</text>`;
  // retornos (lições)
  h+=`<path d="M870 352 V 440 H 640" class="dash flow"/><text x="860" y="400" class="cap" text-anchor="end">LIÇÃO</text><text x="860" y="420" class="it" font-size="15" text-anchor="end">cada entrega fica no diário</text>`;
@@ -1175,10 +1722,10 @@ function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.tex
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
 function fcText(fc){const L=n=>n.type==='inicio'?'Início':n.type==='fim'?'Fim':({ler:'Ler ',escrever:'Escrever ',proc:'',dec:'Se '}[n.type])+(n.text||'');
  return fc.nodes.map(n=>{const out=fc.edges.filter(e=>e.a===n.id).map(e=>{const b=fc.nodes.find(x=>x.id===e.b);return(e.lab?e.lab+' → ':'→ ')+(b?L(b):'?')}).join('; ');return`  [${L(n)}] ${out}`}).join('\n')}
-function portfolio(){let t=`PORTEFÓLIO DO GABINETE «${S.gab}» · UC 00245 Algoritmia\nConsultores: ${S.members.map((n,i)=>`${n} (${S.xp[i]} XP, ${lvl(S.xp[i])})`).join(', ')}\nReputação: ${rep()} ★\n`;
+function portfolio(){let t=`PORTEFÓLIO DO GABINETE «${S.gab}» · UC 00245 Algoritmia\nConsultores: ${S.members.map((n,i)=>`${n} (${S.xp[i]} XP, ${lvl(S.xp[i])})`).join(', ')}\nReputação: ${rep()} ★ · Série: ${SERIE.nome(S.serie)}\n`;
  CONTRACTS.forEach((c,k)=>{const s=S.c[c.id];if(!s)return;t+=`\n==================== ${c.id} · ${c.t} (${c.cli})\nEstado: ${s.delivered?`entregue com ${s.stars} ★${s.bounty?' + bug bounty':''}`:'em curso'} · entregas recusadas: ${s.fails} · pistas: ${s.hints}\nPapéis: ${ROLES.map((r,i)=>r+' '+roleOf(k,i)).join(', ')}\n`;
   t+=`\n-- Análise\nPerguntas: ${s.asked.map(q=>val(c.qs,P(c))[q][0]).join(' | ')||'nenhuma'}\nCasos de teste:\n${s.an.tests.filter(x=>x.i).map((x,i)=>`  ${i+1}. entradas: ${x.i} → esperado: ${x.e.replace(/\n/g,' / ')}${x.ok?' (validado)':''}`).join('\n')}\n`;
-  if(s.ar.order)t+=`\n-- Planeamento\n${s.ar.order.map((x,i)=>`  ${i+1}. ${c.etapas[x]}`).join('\n')}\n`;
+  if(s.ar.order)t+=`\n-- Planeamento\n${s.ar.order.map((x,i)=>`  ${i+1}. ${ETA(c)[x]}`).join('\n')}\n`;
   t+=`\n-- Pseudocódigo\n${s.re.code||'(vazio)'}\n\n-- Fluxograma\n${fcText(s.de.fc)}\n`;
   if(s.te.trace)t+=`\n-- Testes\nTraçagem: ${s.te.trace.score}/${s.te.trace.total} previsões certas\n`});
  modal(`<h2>Portefólio do gabinete</h2><p class="dim">Copia este texto para o portefólio de cada consultor (conta 40% da avaliação).</p><textarea readonly id="portT">${esc(t)}</textarea><div class="bar"><button class="btn" id="cpP">Copiar</button></div>`,d=>{d.querySelector('#cpP').onclick=e=>copyText(t,e.target)})}
@@ -1191,11 +1738,12 @@ function renderContract(id){const c=CONTRACTS[idx(id)],k=idx(id),s=cs(id);if(!UI
  m.innerHTML=`<div class="chd"><div><span class="kk">${c.id} · ${esc(c.cli)} · ${esc(c.ctx)}</span><h2>${esc(c.t)}</h2>
  <div class="roles">${ROLES.map((r,i)=>`<span>${r}: <b>${esc(roleOf(k,i))}</b></span>`).join('')}</div></div>
  <div>${s.delivered?starsHTML(s.stars):'<span class="badge">Em curso</span>'} <small>${s.hints?`· ${s.hints} pista${s.hints>1?'s':''}`:''}${s.fails?` · ${s.fails} entrega${s.fails>1?'s':''} recusada${s.fails>1?'s':''}`:''}</small></div></div>
- <nav class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" data-tab="${t.k}" aria-selected="${UI.tab===t.k}" ${tabEnabled(c,s,t.k)?'':'disabled'}><span class="d ${t.k!=='pedido'&&tabDone(s,t.k)?'on':''}"></span>${t.n}</button>`).join('')}</nav>
+ <nav class="tabs" role="tablist" aria-label="Fases do contrato">${TABS.map((t,i)=>`${i?`<span class="ar ${t.k==='auditoria'?'bk':''}" aria-hidden="true"></span>`:''}<button role="tab" data-tab="${t.k}" aria-selected="${UI.tab===t.k}" ${tabEnabled(c,s,t.k)?'':'disabled'}>${tabGlyph(t.k,(t.k==='pedido'&&s.tab!=='pedido')||(t.k!=='pedido'&&tabDone(s,t.k)))}<span class="tn"><small>${t.r!=null?esc(ROLES[t.r]):t.k==='pedido'?'cliente':t.k==='entrega'?'cliente decide':'bug bounty'}</small>${t.n}</span></button>`).join('')}</nav>
  <section class="pane" id="pane"></section>`;
  $$('[data-tab]').forEach(b=>b.onclick=()=>{stopRun();UI.sel=UI.selE=UI.pick=null;UI.trace=null;UI.tab=b.dataset.tab;s.tab=UI.tab;render()});
  const P_={pedido:tPedido,analise:tAnalise,plano:tPlano,pseudo:tPseudo,fluxo:tFluxo,testes:tTestes,entrega:tEntrega,auditoria:tAuditoria};
  P_[UI.tab](c,s,k,$('#pane'))}
+function tabGlyph(k,on){const sh=k==='pedido'?'<rect x="2" y="3" width="26" height="16" rx="8"/>':k==='entrega'?'<polygon points="15,1 29,11 15,21 1,11"/>':k==='auditoria'?'<path d="M24 11a9 8 0 1 1-4-6.6" fill="none"/><path d="M20 1v5h5" fill="none"/>':'<rect x="2" y="3" width="26" height="16"/>';return`<svg class="d ${on?'on':''}" viewBox="0 0 30 22" aria-hidden="true">${sh}</svg>`}
 function whoLine(k,r,extra){return`<span class="who">${ROLES[r]}: ${esc(roleOf(k,r))}</span>${extra?` <small>${extra}</small>`:''}`}
 function setMsg(el,cls,html){el.className='msg '+cls;el.innerHTML=html}
 function hintBtn(id){return`<button class="btn ghost sm" id="${id}" title="Cada pista retira uma estrela à entrega deste contrato">Pedir pista (−1 ★)</button>`}
@@ -1204,8 +1752,8 @@ function useHint(s,what){s.hints++;log(`Pista usada: ${what}`);save()}
 function tPedido(c,s,k,el){const p=P(c);
  el.innerHTML=`<h3>Pedido do cliente</h3>
  <div class="mail"><div class="from">De: ${esc(c.who)} · ${esc(c.cli)}</div><p>${esc(c.pedido(p))}</p></div>
- <div class="spec"><b>Especificação técnica (formato de entrada e saída)</b><br>${esc(c.ordem)}</div>
- <p><b>Estruturas em foco:</b> ${esc(c.struct)}${c.params?` · <b>Variante ${VAR[S.variante]}</b> (${esc(c.pn)}: ${String(p).replace('.',',')})`:''}</p>
+ <div class="spec"><b>Especificação técnica (formato de entrada e saída)</b><br>${esc(val(c.ordem,p))}</div>
+ <p><b>Estruturas em foco:</b> ${esc(c.struct)} · <b>Série ${esc(SERIE.nome(S.serie))}</b> <small>(os valores deste pedido foram sorteados para o vosso gabinete; os outros gabinetes têm valores diferentes)</small></p>
  <h4>Como trabalha o gabinete neste contrato</h4>
  <table><tr><th>Fase</th><th>Papel</th><th>Quem</th><th>O que entrega</th></tr>
  ${[['Análise','Esclarece o pedido, classifica os dados e escreve casos de teste'],['Planeamento','Ordena as etapas do algoritmo'],['Pseudocódigo','Escreve e executa o algoritmo em pseudocódigo'],['Fluxograma','Desenha e executa o fluxograma equivalente'],['Testes','Faz a traçagem e assina o relatório de testes']].map((x,r)=>`<tr><td>${x[0]}</td><td>${ROLES[r]}</td><td><b>${esc(roleOf(k,r))}</b></td><td>${x[1]}</td></tr>`).join('')}</table>
@@ -1213,14 +1761,14 @@ function tPedido(c,s,k,el){const p=P(c);
  <div class="bar"><button class="btn" id="nx">Começar a análise</button></div>`;
  $('#nx').onclick=()=>{UI.tab='analise';s.tab='analise';render()}}
 /* ---------- Análise ---------- */
-function tAnalise(c,s,k,el){const p=P(c),qs=val(c.qs,p);const maxQ=3;
+function tAnalise(c,s,k,el){const p=P(c),qs=val(c.qs,p),els=ELS(c),eo=ordemSerie(els.length,c,'e'),qo=ordemSerie(qs.length,c,'q');const maxQ=3;
  el.innerHTML=`${whoLine(k,0)}<h3>Análise do problema</h3>
  <p class="dim" style="max-width:78ch">Antes de desenhar a solução, o Analista esclarece o pedido, separa os dados em entradas, processamento, saídas e regras, e escreve casos de teste com o resultado que o cliente espera.</p>
  <h4>1. Perguntas ao cliente <small>(no máximo ${maxQ}; escolham bem)</small></h4>
- <div class="qs">${qs.map((q,i)=>{const a=s.asked.includes(i);return`<div class="q"><button data-q="${i}" ${a||s.asked.length>=maxQ?'disabled':''}>${a?'':'Perguntar: '}${esc(q[0])}</button>${a?`<p class="a">${esc(c.who.split(',')[0])}: ${esc(q[1])}</p>`:''}</div>`}).join('')}</div>
+ <div class="qs">${qo.map(i=>{const q=qs[i],a=s.asked.includes(i);return`<div class="q"><button data-q="${i}" ${a||s.asked.length>=maxQ?'disabled':''}>${a?'':'Perguntar: '}${esc(q[0])}</button>${a?`<p class="a">${esc(c.who.split(',')[0])}: ${esc(q[1])}</p>`:''}</div>`}).join('')}</div>
  <h4>2. Classificar os elementos do pedido</h4>
  <p class="leg">E = Entrada · P = Processamento · S = Saída · R = Regra ou restrição · L = Irrelevante (lixo)</p>
- <div class="els">${c.els.map((e,i)=>`<div class="el" id="el${i}"><span>${esc(e[0])}</span><span class="seg" role="group" aria-label="${esc(e[0])}">${Object.keys(CATS).map(K=>`<button data-el="${i}" data-c="${K}" aria-pressed="${s.cls[i]===K}" title="${CATS[K]}">${K}</button>`).join('')}</span></div>`).join('')}</div>
+ <div class="els">${eo.map(i=>{const e=els[i];return`<div class="el" id="el${i}"><span>${esc(e[0])}</span><span class="seg" role="group" aria-label="${esc(e[0])}">${Object.keys(CATS).map(K=>`<button data-el="${i}" data-c="${K}" aria-pressed="${s.cls[i]===K}" title="${CATS[K]}">${K}</button>`).join('')}</span></div>`}).join('')}</div>
  <h4>3. Casos de teste <small>(pelo menos 3, com o resultado esperado)</small></h4>
  <p class="leg">Entradas pela ordem em que o algoritmo as lê, separadas por ponto e vírgula (ex.: <code>10; 3</code>). No resultado esperado escrevam o que o algoritmo deve mostrar (ex.: <code>IVA 6,9 / Total 36,9</code>). Incluam casos-limite.</p>
  <div id="tcs"></div>
@@ -1234,7 +1782,7 @@ function tAnalise(c,s,k,el){const p=P(c),qs=val(c.qs,p);const maxQ=3;
  $$('[data-q]').forEach(b=>b.onclick=()=>{if(s.asked.length<maxQ&&!s.asked.includes(+b.dataset.q)){s.asked.push(+b.dataset.q);render()}});
  $$('[data-el]').forEach(b=>b.onclick=()=>{s.cls[b.dataset.el]=b.dataset.c;$$(`[data-el="${b.dataset.el}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#el'+b.dataset.el).classList.remove('bad');save()});
  $('#addT').onclick=()=>{s.an.tests.push({i:'',e:''});drawT();save()};
- $('#valA').onclick=()=>{const ref=refSrc(c);let wrong=[];c.els.forEach((e,i)=>{const ok=s.cls[i]===e[1];$('#el'+i).classList.toggle('bad',!ok);if(!ok)wrong.push(i)});
+ $('#valA').onclick=()=>{const ref=refSrc(c);let wrong=[];els.forEach((e,i)=>{const ok=s.cls[i]===e[1];$('#el'+i).classList.toggle('bad',!ok);if(!ok)wrong.push(i)});
   const seen=new Set();let good=0;
   s.an.tests.forEach(t=>{t.ok=false;t.fb='';const inp=splitIn(t.i);if(!inp.length&&!t.e.trim())return;
    if(!inp.length){t.fb='Faltam as entradas.';return}if(!t.e.trim()){t.fb='Falta o resultado esperado.';return}
@@ -1246,16 +1794,16 @@ function tAnalise(c,s,k,el){const p=P(c),qs=val(c.qs,p);const maxQ=3;
   drawT();const mA=$('#mA');
   if(!wrong.length&&good>=3){let x='';if(!s.an.ok){s.an.ok=true;x=' '+award(k,0,s.an.tries,`análise do ${c.id}`)}setMsg(mA,'ok',`Análise validada com ${good} casos de teste.${x} Segue para o planeamento.`);save();renderHeader();$$('.tabs [data-tab=analise] .d').forEach(d=>d.classList.add('on'))}
   else{s.an.tries++;const parts=[];if(wrong.length)parts.push(`${wrong.length} elemento${wrong.length>1?'s':''} mal classificado${wrong.length>1?'s':''} (assinalado${wrong.length>1?'s':''} a vermelho)`);if(good<3)parts.push(`só ${good} caso${good===1?'':'s'} de teste válido${good===1?'':'s'} (precisam de 3)`);setMsg(mA,'bad','Ainda não: '+parts.join(' e ')+'.');save()}};
- const hA=$('#hA');if(hA)hA.onclick=()=>{const i=c.els.findIndex((e,i)=>s.cls[i]!==e[1]);if(i<0){setMsg($('#mA'),'info','A classificação já está certa. Concentrem-se nos casos de teste: façam as contas à mão, passo a passo.');return}
-  s.cls[i]=c.els[i][1];useHint(s,`classificação no ${c.id}`);render();setMsg($('#mA'),'info',`Pista: «${esc(c.els[i][0])}» é ${CATS[c.els[i][1]]}.`)}}
+ const hA=$('#hA');if(hA)hA.onclick=()=>{const i=eo.find(i=>s.cls[i]!==els[i][1]);const _u=i===undefined;if(_u){setMsg($('#mA'),'info','A classificação já está certa. Concentrem-se nos casos de teste: façam as contas à mão, passo a passo.');return}
+  s.cls[i]=els[i][1];useHint(s,`classificação no ${c.id}`);render();setMsg($('#mA'),'info',`Pista: «${esc(els[i][0])}» é ${CATS[els[i][1]]}.`)}}
 /* ---------- Planeamento ---------- */
-function tPlano(c,s,k,el){if(!s.ar.order)s.ar.order=shuffle(c.etapas.map((_,i)=>i),k*31+7);if(s.ar.order.every((x,i)=>x===i))s.ar.order=s.ar.order.slice().reverse();
+function tPlano(c,s,k,el){const et=ETA(c);if(!s.ar.order||s.ar.order.length!==et.length)s.ar.order=shuffle(et.map((_,i)=>i),/^CL/.test(S.serie)?k*31+7:SERIE.hash(S.serie+c.id+'p')%233280);if(s.ar.order.every((x,i)=>x===i))s.ar.order=s.ar.order.slice().reverse();
  el.innerHTML=`${whoLine(k,1)}<h3>Planear as etapas</h3>
  <p class="dim" style="max-width:78ch">O Arquiteto organiza a solução em etapas pela ordem em que o algoritmo as executa. Arrastem os cartões ou usem as setas.</p>
  <ol class="seq" id="seq"></ol>
  <div class="bar"><button class="btn" id="valP">Validar o plano</button>${s.ar.ok?'':hintBtn('hP')}</div><div id="mP" class="msg"></div>`;
  let drag=null;
- const draw=(mark)=>{$('#seq').innerHTML=s.ar.order.map((x,i)=>`<li draggable="true" data-i="${i}" class="${mark?(x===i?'good':'bad'):''}"><span class="n">${i+1}</span><span>${esc(c.etapas[x])}</span><span class="ctl"><button data-up="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Descer">↓</button></span></li>`).join('');
+ const draw=(mark)=>{$('#seq').innerHTML=s.ar.order.map((x,i)=>`<li draggable="true" data-i="${i}" class="${mark?(x===i?'good':'bad'):''}"><span class="n">${i+1}</span><span>${esc(et[x])}</span><span class="ctl"><button data-up="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Descer">↓</button></span></li>`).join('');
   const mv=(i,j)=>{if(j<0||j>=s.ar.order.length)return;const a=s.ar.order;[a[i],a[j]]=[a[j],a[i]];save();draw();const b=$(`[data-${j<i?'up':'dn'}="${j}"]`);b&&b.focus()};
   $$('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));$$('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
   $$('#seq li').forEach(li=>{li.ondragstart=e=>{drag=+li.dataset.i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x')};
@@ -1265,7 +1813,7 @@ function tPlano(c,s,k,el){if(!s.ar.order)s.ar.order=shuffle(c.etapas.map((_,i)=>
  $('#valP').onclick=()=>{const ok=s.ar.order.every((x,i)=>x===i);draw(true);
   if(ok){let x='';if(!s.ar.ok){s.ar.ok=true;x=' '+award(k,1,s.ar.tries,`plano do ${c.id}`)}setMsg($('#mP'),'ok','Plano validado: é este o esqueleto do pseudocódigo e do fluxograma.'+x);save();renderHeader();$('.tabs [data-tab=plano] .d').classList.add('on')}
   else{s.ar.tries++;const n=s.ar.order.filter((x,i)=>x!==i).length;setMsg($('#mP'),'bad',`${n} etapa${n>1?'s estão':' está'} fora do lugar (a vermelho). Perguntem: «o que tenho de saber antes de fazer isto?»`);save()}};
- const h=$('#hP');if(h)h.onclick=()=>{const i=s.ar.order.findIndex((x,i)=>x!==i);if(i<0)return;const j=s.ar.order.indexOf(i);const a=s.ar.order;[a[i],a[j]]=[a[j],a[i]];useHint(s,`plano do ${c.id}`);render();setMsg($('#mP'),'info',`Pista: a etapa ${i+1} é «${esc(c.etapas[i])}».`)}}
+ const h=$('#hP');if(h)h.onclick=()=>{const i=s.ar.order.findIndex((x,i)=>x!==i);if(i<0)return;const j=s.ar.order.indexOf(i);const a=s.ar.order;[a[i],a[j]]=[a[j],a[i]];useHint(s,`plano do ${c.id}`);render();setMsg($('#mP'),'info',`Pista: a etapa ${i+1} é «${esc(et[i])}».`)}}
 
 /* ===== Execução partilhada (pseudocódigo e fluxograma) ===== */
 function stopRun(){UI.run=null;if(UI.auto){clearInterval(UI.auto);UI.auto=null}}
@@ -1298,19 +1846,19 @@ function testsTable(res){return`<div class="scroll"><table><tr><th>#</th><th>Ent
 /* ===== Pseudocódigo (Redator) ===== */
 const SNIP=[['Estrutura','Algoritmo','ALGORITMO «Nome»\n\nFIM ALGORITMO'],['Estrutura','Constante','CONSTANTE «NOME» ← «valor»'],['Estrutura','Variável','VARIÁVEL «nome» : «real»'],
  ['Sequência','Ler','LER «variável»'],['Sequência','Escrever','ESCREVER "«texto»: ", «valor»'],['Sequência','Atribuir','«variável» ← «expressão»'],
- ['Decisão','Se … Então','SE «condição» ENTÃO\n   \nFIM SE'],['Decisão','Se … Senão','SE «condição» ENTÃO\n   \nSENÃO\n   \nFIM SE'],['Decisão','Senão se','SENÃO SE «condição» ENTÃO\n   '],
+ ['Decisão','Se … Então','SE «condição» ENTÃO\n   \nFIM SE'],['Decisão','Se … Senão','SE «condição» ENTÃO\n   \nSENÃO\n   \nFIM SE'],['Decisão','Senão se','SENÃO SE «condição» ENTÃO\n   '],['Decisão','Escolher … caso','ESCOLHER «variável»\n   CASO «valor»:\n      \n   OUTRO CASO:\n      \nFIM ESCOLHER'],
  ['Repetição','Enquanto','ENQUANTO «condição» FAZER\n   \nFIM ENQUANTO'],['Repetição','Para','PARA «i» DE 1 ATÉ «n» FAZER\n   \nFIM PARA'],['Repetição','Repetir … até','REPETIR\n   \nATÉ «condição»']];
 const OPS=['←','=','<>','<=','>=','E','OU','NÃO','DIV','MOD','ARREDONDAR(«x», 2)'];
 function insertSnippet(ta,snip,inline){const v=ta.value,pos=ta.selectionStart,end=ta.selectionEnd;let ins,at,atEnd;
  if(inline){ins=(/\w$/.test(v.slice(0,pos))?' ':'')+snip+' ';at=pos;atEnd=end}
  else{const ls=v.lastIndexOf('\n',pos-1)+1;let le=v.indexOf('\n',pos);if(le<0)le=v.length;const line=v.slice(ls,le);let ind=(line.match(/^\s*/)||[''])[0];
-  const opens=/(ENT[ÃA]O|FAZER|REPETIR|SEN[ÃA]O|IN[ÍI]CIO)\s*$/i.test(ENG.deacc(line).toUpperCase())||/^\s*ALGORITMO\b/i.test(line);
+  const opens=/(ENT[ÃA]O|FAZER|REPETIR|SEN[ÃA]O|IN[ÍI]CIO|CASO.*:)\s*$/i.test(ENG.deacc(line).toUpperCase())||/^\s*(ALGORITMO|ESCOLHER)\b/i.test(line);
   if(line.trim()===''){ins=snip.split('\n').map(l=>ind+l).join('\n');at=ls;atEnd=le}
   else{if(opens)ind+='   ';ins='\n'+snip.split('\n').map(l=>ind+l).join('\n');at=le;atEnd=le}}
  ta.focus();ta.setRangeText(ins,at,atEnd,'end');
  const st=ta.value.indexOf('«',at);if(st>=0&&st<at+ins.length){const en=ta.value.indexOf('»',st);ta.setSelectionRange(st,en+1)}
  ta.dispatchEvent(new Event('input'))}
-function skeletonHint(src){return src.split('\n').filter(l=>/^\s*(SE|SEN[ÃA]O|FIM|ENQUANTO|PARA|REPETIR|AT[ÉE]|ALGORITMO)\b/i.test(l)).map(l=>l.replace(/^(\s*(?:SEN[ÃA]O SE|SE|ENQUANTO|AT[ÉE]|PARA))\s.*?(\s(ENT[ÃA]O|FAZER))?$/i,(m,a,b)=>a+' …'+(b||''))).join('\n')}
+function skeletonHint(src){return src.split('\n').filter(l=>/^\s*(SE|SEN[ÃA]O|FIM|ENQUANTO|PARA|REPETIR|AT[ÉE]|ALGORITMO|ESCOLHER|CASO|OUTRO)\b/i.test(l)).map(l=>l.replace(/^(\s*(?:SEN[ÃA]O SE|SE|ENQUANTO|AT[ÉE]|PARA|ESCOLHER))\s.*?(\s(ENT[ÃA]O|FAZER))?$/i,(m,a,b)=>a+' …'+(b||''))).join('\n')}
 function tPseudo(c,s,k,el){if(!s.re.code)s.re.code=`ALGORITMO ${c.t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z ]/g,'').split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join('')}\n\nFIM ALGORITMO`;
  const groups=[...new Set(SNIP.map(x=>x[0]))];
  el.innerHTML=`${whoLine(k,2)}<h3>Pseudocódigo</h3>
@@ -1325,7 +1873,7 @@ function tPseudo(c,s,k,el){if(!s.re.code)s.re.code=`ALGORITMO ${c.t.normalize('N
  const upG=()=>{const n=ta.value.split('\n').length;const R=UI.run;const eL=R&&R.err&&R.kind==='p'?R.errLine:null;let h='';for(let i=1;i<=n;i++)h+=i===eL?`<span class="e">${i}</span>\n`:i+'\n';gut.innerHTML=h;gut.scrollTop=ta.scrollTop};
  let t0;ta.oninput=()=>{s.re.code=ta.value;upG();clearTimeout(t0);t0=setTimeout(save,400)};ta.onscroll=()=>gut.scrollTop=ta.scrollTop;
  ta.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('   ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}
-  else if(e.key==='Enter'){const v=ta.value,p=ta.selectionStart;const ls=v.lastIndexOf('\n',p-1)+1;const line=v.slice(ls,p);let ind=(line.match(/^\s*/)||[''])[0];if(/(ENT[ÃA]O|FAZER|REPETIR|SEN[ÃA]O)\s*$/i.test(line))ind+='   ';e.preventDefault();ta.setRangeText('\n'+ind,p,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}};
+  else if(e.key==='Enter'){const v=ta.value,p=ta.selectionStart;const ls=v.lastIndexOf('\n',p-1)+1;const line=v.slice(ls,p);let ind=(line.match(/^\s*/)||[''])[0];if(/(ENT[ÃA]O|FAZER|REPETIR|SEN[ÃA]O|CASO.*:)\s*$/i.test(line)||/^\s*ESCOLHER\b/i.test(line))ind+='   ';e.preventDefault();ta.setRangeText('\n'+ind,p,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}};
  upG();
  $$('[data-sn]').forEach(b=>b.onclick=()=>{if(UI.run&&UI.run.mode==='step')endStep();insertSnippet(ta,SNIP[b.dataset.sn][2],false)});
  $$('[data-op]').forEach(b=>b.onclick=()=>{if(UI.run&&UI.run.mode==='step')endStep();insertSnippet(ta,OPS[b.dataset.op],true)});
@@ -1345,7 +1893,7 @@ function tPseudo(c,s,k,el){if(!s.re.code)s.re.code=`ALGORITMO ${c.t.normalize('N
   const res=runAnalystTests(c,s,'p');$('#tR').innerHTML=testsTable(res);const nok=res.filter(x=>!x.ok).length;
   if(!nok){let x='';if(!s.re.ok){s.re.ok=true;x=' '+award(k,2,s.re.tries,`pseudocódigo do ${c.id}`)}setMsg($('#mR'),'ok','O pseudocódigo passa em todos os casos do Analista.'+x);save();renderHeader();$('.tabs [data-tab=pseudo] .d').classList.add('on')}
   else{s.re.tries++;setMsg($('#mR'),'bad',`${nok} caso${nok>1?'s':''} falhou. Usem o Passo a passo com essas entradas para ver onde o valor se afasta do esperado.`);save()}};
- const showH=()=>{const n=s.re.h||0;if(!n)return;let h=`<b>Pista:</b> ${esc(c.hint)}`;if(n>1)h+=`<br><b>Esqueleto das estruturas de controlo:</b><pre class="mono" style="margin:6px 0 0">${esc(skeletonHint(refSrc(c)))}</pre>`;setMsg($('#hintR'),'info',h)};showH();
+ const showH=()=>{const n=s.re.h||0;if(!n)return;let h=`<b>Pista:</b> ${esc(val(c.hint,P(c)))}`;if(n>1)h+=`<br><b>Esqueleto das estruturas de controlo:</b><pre class="mono" style="margin:6px 0 0">${esc(skeletonHint(refSrc(c)))}</pre>`;setMsg($('#hintR'),'info',h)};showH();
  $('#hR').onclick=()=>{if((s.re.h||0)>=2){setMsg($('#hintR'),'info',$('#hintR').innerHTML);return}s.re.h=(s.re.h||0)+1;useHint(s,`pseudocódigo do ${c.id}`);showH();renderHeader()};
  draw()}
 
@@ -1457,7 +2005,7 @@ function tFluxo(c,s,k,el){const fc=s.de.fc;
   const res=runAnalystTests(c,s,'f');$('#tF').innerHTML=testsTable(res);const nok=res.filter(x=>!x.ok).length;
   if(!nok){let x='';if(!s.de.ok){s.de.ok=true;x=' '+award(k,3,s.de.tries,`fluxograma do ${c.id}`)}setMsg($('#mF'),'ok','O fluxograma passa em todos os casos do Analista.'+x);save();renderHeader();$('.tabs [data-tab=fluxo] .d').classList.add('on')}
   else{s.de.tries++;setMsg($('#mF'),'bad',`${nok} caso${nok>1?'s':''} falhou. Usem o Passo a passo: o símbolo ativo fica verde e um erro fica a vermelho.`);save()}};
- const showH=()=>{const n=s.de.h||0;if(!n)return;let h=`<b>Pista:</b> ${esc(c.hint)}`;if(n>1){const src=refSrc(c);const d=(src.match(/^\s*(SE|SEN[ÃA]O SE|ENQUANTO|PARA|AT[ÉE])\b/gim)||[]).length;h+=`<br><b>Pista 2:</b> a solução de referência usa ${d} losango${d===1?'':'s'}. Verifiquem se cada losango tem as setas Sim e Não.`}setMsg($('#hintF'),'info',h)};showH();
+ const showH=()=>{const n=s.de.h||0;if(!n)return;let h=`<b>Pista:</b> ${esc(val(c.hint,P(c)))}`;if(n>1){const src=refSrc(c);const d=(src.match(/^\s*(SE|SEN[ÃA]O SE|ENQUANTO|PARA|AT[ÉE]|CASO)\b/gim)||[]).length;h+=`<br><b>Pista 2:</b> a solução de referência usa ${d} losango${d===1?'':'s'}. Verifiquem se cada losango tem as setas Sim e Não.`}setMsg($('#hintF'),'info',h)};showH();
  $('#hF').onclick=()=>{if((s.de.h||0)>=2)return;s.de.h=(s.de.h||0)+1;useHint(s,`fluxograma do ${c.id}`);showH();renderHeader()};
  draw()}
 
@@ -1509,15 +2057,15 @@ function tEntrega(c,s,k,el){const ph=[['Análise',0,'an'],['Planeamento',1,'ar']
  <ul class="chk">${ph.map(x=>`<li><span class="s ${s[x[2]].ok?'okc':'dim'}">${s[x[2]].ok?'✓':'○'}</span><span>${x[0]} <small>· ${ROLES[x[1]]}: ${esc(roleOf(k,x[1]))}</small></span><span class="badge ${s[x[2]].ok?'ok':''}">${s[x[2]].ok?'validada':'por validar'}</span></li>`).join('')}</ul>
  <div class="bar"><button class="btn co" id="ent" ${all&&!s.delivered?'':'disabled'}>${s.delivered?'Contrato entregue':'Entregar ao cliente'}</button></div><div id="vd"></div>`;
  if(s.delivered)$('#vd').innerHTML=verdictOk(c,s,k);
- $('#ent').onclick=()=>{const ref=refSrc(c),p=P(c);const tests=val(c.tests,p).map(t=>t.map(String));let fail=null;
+ $('#ent').onclick=()=>{const ref=refSrc(c),p=P(c);const tests=TESTS(c);let fail=null;
   for(const t of tests){const rr=ENG.runWith(ref,t);const a=ENG.runWith(s.re.code,t);if(a.err||!ENG.matches(a.out,rr.out,c.kws)){fail={t,w:'pseudocódigo',got:a.err?'erro: '+a.err:ENG.resultLines(a.out).join(' / ')};break}
    const b=ENG.runFlowWith(s.de.fc,t);if(b.err||!ENG.matches(b.out,rr.out,c.kws)){fail={t,w:'fluxograma',got:b.err?'erro: '+b.err:ENG.resultLines(b.out).join(' / ')};break}}
   if(fail){s.fails++;s.te.ok=false;log(`${c.id} recusado pelo cliente (${fail.w}).`);save();renderHeader();
    $('#vd').innerHTML=`<div class="verdict bad"><h4>O cliente recusou a entrega</h4><p>«Experimentámos com os dados <code>${esc(fail.t.join('; '))}</code> e o ${fail.w} respondeu <code>${esc(fail.got||'(nada)')}</code>. Isto não está de acordo com o que pedimos.»</p><p>Acrescentem este caso aos testes do Analista, calculem à mão o resultado certo, corrijam e voltem a assinar o relatório de testes.</p></div>`;$('#ent').disabled=true;$('.tabs [data-tab=testes] .d').classList.remove('on');return}
   const base=s.fails===0?3:s.fails===1?2:1;s.stars=Math.max(1,base-s.hints);s.delivered=true;
   S.members.forEach((_,i)=>S.xp[i]+=10*s.stars);log(`${c.id} entregue com ${s.stars} ★. Cada consultor ganhou ${10*s.stars} XP.`);save();render()}}
-function verdictOk(c,s,k){const nx=CONTRACTS[k+1];const msgs=['Funciona, mas deu trabalho chegar aqui.','Bom trabalho: está tudo como pedimos.','Impecável! Vamos recomendar a vossa agência.'];
- return`<div class="verdict ok"><h4>Contrato aceite ${starsHTML(s.stars)}</h4><p>«${msgs[s.stars-1]}» — ${esc(c.who)}</p><p>Cada consultor ganhou ${10*s.stars} XP. ${nx?`O contrato ${nx.id} (${esc(nx.t)}) já está desbloqueado.`:'Todos os contratos estão entregues: o gabinete está pronto para o escape room final.'}</p>
+function verdictOk(c,s,k){const nx=CONTRACTS[k+1];const fimBase=nx&&nx.adv&&!c.adv;const msgs=['Funciona, mas deu trabalho chegar aqui.','Bom trabalho: está tudo como pedimos.','Impecável! Vamos recomendar a vossa agência.'];
+ return`<div class="verdict ok"><h4>Contrato aceite ${starsHTML(s.stars)}</h4><p>«${msgs[s.stars-1]}» — ${esc(c.who)}</p><p>Cada consultor ganhou ${10*s.stars} XP. ${fimBase?`A campanha está completa: o gabinete está pronto para o escape room final. O contrato avançado ${nx.id} (${esc(nx.t)}) ficou desbloqueado para quem quiser ir mais longe.`:nx?`O contrato ${nx.id} (${esc(nx.t)}) já está desbloqueado.`:'Todos os contratos, incluindo os avançados, estão entregues.'}</p>
  <div class="bar"><button class="btn" onclick="UI.tab='auditoria';cs('${c.id}').tab='auditoria';render()">Caçar bugs (auditoria)</button><button class="btn ghost" onclick="go('hub')">Voltar ao escritório</button></div></div>`}
 /* ===== Auditoria / bug bounty ===== */
 function bugLines(c){const p=P(c);const ref=new Set(c.ref(p).split('\n').map(l=>l.trim()));const b=c.bug(p).split('\n');let d=b.map((l,i)=>ref.has(l.trim())?-1:i+1).filter(x=>x>0);const core=d.filter(i=>!/^\s*(VARI[ÁA]VE(L|IS)|CONSTANTE)\b/i.test(b[i-1]));return core.length?core:d}
@@ -1541,23 +2089,159 @@ function tAuditoria(c,s,k,el){const p=P(c);const bug=c.bug(p);
 function formador(){modal(`<h2>Área do formador</h2><div id="fz"><label for="pin">PIN</label><div class="row"><input type="password" id="pin" inputmode="numeric" style="width:140px"><button class="btn" id="pok">Entrar</button></div><p class="err" id="perr"></p></div>`,(d,close)=>{
  const go_=()=>{if(d.querySelector('#pin').value!==PIN){d.querySelector('#perr').textContent='PIN errado.';return}panel()};d.querySelector('#pok').onclick=go_;d.querySelector('#pin').onkeydown=e=>{if(e.key==='Enter')go_()};
  const panel=()=>{const z=d.querySelector('#fz');const started=Object.keys(S.c).length>0;
-  z.innerHTML=`<label for="fv">Variante dos contratos (muda limites e preços do C4 ao C8)</label><div class="row"><select id="fv">${VAR.map((v,i)=>`<option value="${i}" ${S.variante===i?'selected':''}>Variante ${v}</option>`).join('')}</select><small>${started?'Atenção: o gabinete já começou. Mudar a variante pode invalidar casos de teste já validados.':'Usem variantes diferentes em gabinetes vizinhos.'}</small></div>
-  <label><input type="checkbox" id="fu" ${S.unlockAll?'checked':''}> Desbloquear todos os contratos</label>
-  <label for="fs">Ver a solução de referência</label><div class="row"><select id="fs">${CONTRACTS.map(c=>`<option>${c.id}</option>`).join('')}</select><button class="btn ghost sm" id="fsb">Mostrar</button></div><pre id="fsp" hidden></pre>
+  z.innerHTML=`<label for="fse">Série deste gabinete (define os valores sorteados em cada pedido)</label>
+  <div class="row"><input type="text" id="fse" value="${esc(S.serie)}" maxlength="4" class="mono" style="width:110px;text-transform:uppercase"><button class="btn ghost sm" id="fseOk">Aplicar</button><button class="btn ghost sm" id="fseNew">Sortear outra</button></div><p class="err" id="fseE" style="color:var(--bad);margin:4px 0 0"></p>
+  <small>${started?'Atenção: este gabinete já começou. Mudar a série altera os valores dos pedidos e obriga a validar de novo os casos de teste.':'Cada gabinete recebe uma série ao acaso quando é aberto. Para dar exatamente o mesmo enunciado a toda a turma, escrevam a mesma série em todos os computadores.'} As séries CL0 a CL3 repõem as variantes A a D da primeira versão.</small>
+  <div class="scroll" style="margin-top:8px"><table><tr><th>Contrato</th><th>Valores nesta série</th></tr>${CONTRACTS.map(c=>`<tr><td>${c.id} · ${esc(c.t)}</td><td>${esc(c.par(P(c)))}</td></tr>`).join('')}</table></div>
+  <label><input type="checkbox" id="fu" ${S.unlockAll?'checked':''}> Desbloquear todos os contratos (incluindo os avançados)</label>
+  <label for="fs">Solução de referência e testes do cliente, para esta série</label><div class="row"><select id="fs">${CONTRACTS.map(c=>`<option>${c.id}</option>`).join('')}</select><button class="btn ghost sm" id="fsb">Mostrar</button></div><pre id="fsp" hidden></pre>
   <label>Relatório do gabinete</label><div class="bar" style="margin-top:0"><button class="btn ghost sm" id="frep">Copiar relatório</button><button class="btn ghost sm" id="fport">Ver portefólio</button></div>
   <label>Recomeçar</label><div class="bar" style="margin-top:0"><button class="btn ghost sm" id="fdel">Apagar este gabinete</button></div>`;
-  z.querySelector('#fv').onchange=e=>{S.variante=+e.target.value;log(`Formador mudou para a variante ${VAR[S.variante]}.`);save();render()};
+  const setSerie=v=>{v=String(v).trim().toUpperCase();if(!SERIE.ok(v)){z.querySelector('#fseE').textContent='Série inválida: são 4 caracteres (letras e algarismos, sem I, O, 0 e 1) ou CL0 a CL3.';return}
+   if(v!==S.serie){S.serie=v;Object.keys(S.c).forEach(id=>{const s=S.c[id];s.an.tests.forEach(t=>{t.ok=false;t.fb=''});s.ar.order=null});log(`Formador mudou a série para ${SERIE.nome(v)}.`);save();render()}panel()};
+  z.querySelector('#fseOk').onclick=()=>setSerie(z.querySelector('#fse').value);z.querySelector('#fseNew').onclick=()=>setSerie(SERIE.nova());
   z.querySelector('#fu').onchange=e=>{S.unlockAll=e.target.checked;save();render()};
-  z.querySelector('#fsb').onclick=()=>{const c=CONTRACTS[idx(z.querySelector('#fs').value)];const pr=z.querySelector('#fsp');pr.hidden=false;pr.textContent=refSrc(c)+`\n\n// Testes ocultos: ${val(c.tests,P(c)).map(t=>t.join('; ')).join('  |  ')}`};
-  z.querySelector('#frep').onclick=e=>{const t=`Gabinete ${S.gab} · variante ${VAR[S.variante]} · reputação ${rep()} ★\n`+S.members.map((n,i)=>`${n}: ${S.xp[i]} XP (${lvl(S.xp[i])})`).join('\n')+'\n'+CONTRACTS.map(c=>{const s=S.c[c.id];return s?`${c.id}: ${s.delivered?s.stars+' ★':'em curso'}${s.bounty?' + bug bounty':''} · recusas ${s.fails} · pistas ${s.hints} · fases ${PH.filter(p=>s[p].ok).length}/5`:`${c.id}: não iniciado`}).join('\n');copyText(t,e.target)};
+  z.querySelector('#fsb').onclick=()=>{const c=CONTRACTS[idx(z.querySelector('#fs').value)];const pr=z.querySelector('#fsp');pr.hidden=false;pr.textContent=`// ${c.id} · ${c.t} · série ${SERIE.nome(S.serie)}: ${c.par(P(c))}\n`+refSrc(c)+`\n\n// Testes do cliente: ${TESTS(c).map(t=>t.join('; ')).join('  |  ')}\n// Auditoria: o bug está na(s) linha(s) ${bugLines(c).join(', ')} da versão da concorrente.`};
+  z.querySelector('#frep').onclick=e=>{const t=`Gabinete ${S.gab} · série ${SERIE.nome(S.serie)} · reputação ${rep()} ★ · perguntas à Ada: ${S.adaN||0} · ginásio: ${S.gym.ok}/${S.gym.tot}\n`+S.members.map((n,i)=>`${n}: ${S.xp[i]} XP (${lvl(S.xp[i])})`).join('\n')+'\n'+CONTRACTS.map(c=>{const s=S.c[c.id];return s?`${c.id}: ${s.delivered?s.stars+' ★':'em curso'}${s.bounty?' + bug bounty':''} · recusas ${s.fails} · pistas fortes ${s.hints} · perguntas à Ada ${s.ada||0} · fases ${PH.filter(p=>s[p].ok).length}/5`:`${c.id}: não iniciado`}).join('\n');copyText(t,e.target)};
   z.querySelector('#fport').onclick=()=>{close();portfolio()};
-  const del=z.querySelector('#fdel');del.onclick=()=>{if(del.dataset.arm){try{localStorage.removeItem(KEY)}catch(e){}S=null;close();boot();return}del.dataset.arm=1;del.textContent='Confirmar: apagar tudo';del.classList.add('co')}}})}
+  const del=z.querySelector('#fdel');del.onclick=()=>{if(del.dataset.arm){try{localStorage.removeItem(KEY)}catch(e){}S=null;close();adaToggle(false);boot();return}del.dataset.arm=1;del.textContent='Confirmar: apagar tudo';del.classList.add('co')}}})}
+
+/* ===== Ada: painel de dicas (regras em bot.js) ===== */
+const AD={open:false,log:[],lv:{},greeted:false};
+function adaCtx(){if(!S||S.view==='hub')return{hub:true};const k=idx(S.view),c=CONTRACTS[k],s=cs(S.view);
+ return{c,k,s,p:P(c),tab:UI.tab||'pedido',ENG,ref:refSrc(c),tests:s.an.tests.filter(t=>t.ok).map(t=>splitIn(t.i))}}
+function adaLv(key){const id=(S.view||'')+'|'+key;const n=AD.lv[id]||0;AD.lv[id]=n+1;return n}
+function adaChipList(){const x=adaCtx();if(x.hub)return[['next','O que faço agora?'],['agencia','Como funciona a agência?'],['conc','Explica um conceito']];
+ const T={pedido:[['next','O que faço agora?'],['lerpedido','Como leio o pedido?'],['concc','Conceitos deste contrato']],
+  analise:[['next','O que falta na análise?'],['class','Como classifico os elementos?'],['caso','Como escrevo um caso de teste?'],['lim','Que casos-limite devo testar?']],
+  plano:[['plano','Como ordeno as etapas?'],['vplano','Verifica o meu plano']],
+  pseudo:[['ini','Por onde começo?'],['diagp','Analisa o meu pseudocódigo'],['concc','Conceitos deste contrato'],['forte','Pista forte (−1 ★)']],
+  fluxo:[['diagf','Analisa o meu fluxograma'],['p2f','Do pseudocódigo ao fluxograma'],['fciclo','Como desenho um ciclo?'],['forte','Pista forte (−1 ★)']],
+  testes:[['next','O que falta nos testes?'],['trac','Como faço a traçagem?'],['matriz','A matriz tem falhas. E agora?']],
+  entrega:[['recusa','O cliente recusou. Porquê?'],['estrelas','Como se ganham estrelas?']],
+  auditoria:[['bug','Como encontro o bug?'],['caso','Como escrevo um caso de teste?']]};
+ return T[x.tab]||T.pedido}
+function adaChips(){const C=$('#adaC');if(!C||!S)return;$('#adaBtn').hidden=AD.open;const x=adaCtx();
+ C.innerHTML=adaChipList().map(([k,t])=>`<button type="button" data-ak="${k}">${esc(t)}</button>`).join('');
+ $$('#adaC [data-ak]').forEach(b=>b.onclick=()=>{adaUser(b.textContent);adaDo(b.dataset.ak)});
+ $('#adaCtx').textContent=x.hub?'no escritório':`${x.c.id} · ${TABS.find(t=>t.k===x.tab).n}`}
+function adaDraw(){const L=$('#adaL');L.innerHTML=AD.log.map(m=>`<div class="am ${m.u?'u':'a'}">${m.h}</div>`).join('');L.scrollTop=L.scrollHeight;adaChips()}
+function adaSay(h){AD.log.push({h});AD.log=AD.log.slice(-40);adaDraw()}
+function adaUser(t){AD.log.push({u:1,h:esc(t)});const x=adaCtx();if(!x.hub)x.s.ada=(x.s.ada||0)+1;S.adaN=(S.adaN||0)+1;save()}
+function adaToggle(o){AD.open=o==null?!AD.open:o;$('#ada').hidden=!AD.open;$('#adaBtn').hidden=AD.open||!S;document.body.classList.toggle('adaopen',AD.open);$('#adaBtn').setAttribute('aria-expanded',AD.open);
+ if(AD.open&&S){if(!AD.greeted){AD.greeted=true;AD.log.push({h:`Olá, gabinete «${esc(S.gab)}». Sou a Ada, consultora sénior da agência. Não dou soluções, porque o cliente paga pelo vosso trabalho, mas ajudo-vos a pensar: explico conceitos, analiso o que já fizeram e digo-vos para onde olhar. As minhas orientações não custam estrelas. Escolham uma pergunta em baixo ou escrevam a vossa dúvida.`})}adaDraw();$('#adaI').focus()}}
+function adaTopics(keys,intro){adaSay(`${intro||'Escolham um tema:'}<div class="tps">${keys.map(k=>`<button type="button" class="tp" data-tp="${k}">${esc(ADA.KB[k].t)}</button>`).join('')}</div>`)}
+function adaDiag(F){const sh=F.slice(0,2);adaSay(sh.map(f=>f.t).join('<hr>')+(F.length>2?`<hr><small>Tenho mais ${F.length-2} observaç${F.length-2>1?'ões':'ão'}. Corrijam primeiro estas e peçam nova análise.</small>`:''))}
+function adaNext(x){const who=r=>`<b>${esc(roleOf(x.k,r))}</b>`;
+ if(x.hub){const nk=CONTRACTS.findIndex((c,k)=>unlocked(k)&&!(S.c[c.id]&&S.c[c.id].delivered));
+  if(nk<0)return'Todos os contratos desbloqueados estão entregues. Podem caçar os bugs que faltam nas auditorias, treinar no ginásio de traçagem ou enfrentar o escape room.';
+  const c=CONTRACTS[nk],baseDone=BASE().every(c=>S.c[c.id]&&S.c[c.id].delivered);
+  return`${baseDone?'A campanha base está completa e o escape room está à vossa espera. Se ainda houver tempo, o':'O'} próximo contrato é o <b>${c.id} · ${esc(c.t)}</b>${nk<8?` (tecla ${nk+1})`:''}. Estruturas em foco: ${esc(c.struct.toLowerCase())}. Quem estiver à espera da sua fase pode treinar no ginásio de traçagem.`}
+ const{c,s}=x,els=ELS(c);
+ if(!s.an.ok){const nc=els.filter((e,i)=>!s.cls[i]).length,ok=s.an.tests.filter(t=>t.ok).length,parts=[];
+  if(!s.asked.length)parts.push('ainda não fizeram nenhuma pergunta ao cliente (têm 3: gastem-nas nas dúvidas sobre limites e situações especiais)');
+  if(nc)parts.push(`falta classificar ${nc} elemento${nc>1?'s':''}`);
+  if(ok<3)parts.push(`têm ${ok} caso${ok===1?'':'s'} de teste validado${ok===1?'':'s'} e precisam de 3 (o botão Validar a análise confere-os um a um)`);
+  return`Fase de <b>análise</b>, a cargo de ${who(0)}: ${parts.length?parts.join('; ')+'.':'está tudo preenchido. Carreguem em Validar a análise.'}`}
+ if(!s.ar.ok)return`Fase de <b>planeamento</b>, a cargo de ${who(1)}: ordenem as etapas e carreguem em Validar o plano. Se quiserem, verifico a ordem convosco.`;
+ if(!s.re.ok){const vazio=!s.re.code||s.re.code.split('\n').filter(l=>l.trim()&&!/ALGORITMO/i.test(l)).length===0;
+  return`Fase de <b>pseudocódigo</b>, a cargo de ${who(2)}: ${vazio?'o editor ainda está vazio. Sigam o plano, etapa a etapa.':'quando correr sem erros, carreguem em «Testar com os casos do Analista». Posso analisar o que já escreveram.'}`}
+ if(!s.de.ok)return`Fase de <b>fluxograma</b>, a cargo de ${who(3)}: desenhem o mesmo algoritmo com símbolos e testem-no com os casos do Analista. O pseudocódigo validado é o vosso guia.`;
+ if(!s.te.ok){const tr=s.te.trace&&s.te.trace.ok;return`Fase de <b>testes</b>, a cargo de ${who(4)}: ${tr?'a traçagem está aprovada; confirmem a matriz e assinem o relatório.':'falta uma traçagem aprovada (70% de previsões certas). Depois, assinem o relatório.'}`}
+ if(!s.delivered)return'As cinco fases estão validadas. Antes de entregar, pensem: os casos de teste cobrem todos os valores-fronteira? O cliente vai testar situações que vocês não viram. Quando estiverem seguros, entreguem.';
+ if(!s.bounty)return'Contrato entregue. Ainda podem ganhar 1 ★ na auditoria: encontrar o bug na versão da concorrente.';
+ return'Este contrato está completo, com bug bounty. Voltem ao escritório para o próximo.'}
+function adaDo(k){const x=adaCtx();const need=()=>{if(x.hub){adaSay('Abram primeiro um contrato: aí consigo ver o vosso trabalho.');return true}return false};
+ switch(k){
+ case'next':return adaSay(adaNext(x));
+ case'agencia':return adaSay('Cada contrato segue sempre o mesmo fluxo: pedido do cliente, análise, planeamento, pseudocódigo, fluxograma, testes e entrega. O cliente testa a entrega com casos que vocês não conhecem, por isso os vossos casos de teste têm de cobrir os valores-fronteira.<br>'+ADA.topic('papeis'));
+ case'conc':return adaTopics(Object.keys(ADA.KB));
+ case'concc':if(need())return;return adaTopics(x.c.ada.conc,`Conceitos mais úteis no ${x.c.id}:`);
+ case'lerpedido':return adaSay('Leiam o pedido duas vezes. À primeira, assinalem os <b>valores</b>: são candidatos a entradas e a saídas. À segunda, assinalem as <b>condições</b>: palavras como «sempre», «só se», «acima de», «até», «pelo menos». Depois comparem com a especificação técnica, que fixa a ordem das entradas e das saídas. O que ficar ambíguo é matéria para as 3 perguntas ao cliente.');
+ case'class':return adaSay(ADA.topic('eps'));
+ case'caso':if(need())return;return adaSay(ADA.topic('casoteste')+`<br><b>Neste contrato.</b> ${esc(val(x.c.ordem,x.p))} Escrevam as entradas por essa ordem, separadas por ponto e vírgula.`);
+ case'lim':if(need())return;return adaSay(`<b>Situações a não esquecer no ${x.c.id}.</b> ${esc(x.c.ada.lim)}<br>Antes de calcularem os resultados, confirmem se já fizeram ao cliente as perguntas sobre os limites.`);
+ case'plano':return adaSay('Quase todos os algoritmos seguem esta ordem: preparar (pôr contadores e totais a zero), ler os dados (validando-os), processar e escrever os resultados. Para cada cartão perguntem: «que valores preciso de já ter para fazer isto?». Se um cartão usa algo que só outro produz, vem depois dele.');
+ case'vplano':{if(need())return;const o=x.s.ar.order,et=ETA(x.c);if(!o)return adaSay('Abram primeiro o separador Planeamento.');let n=0;while(n<o.length&&o[n]===n)n++;
+  if(n===o.length)return adaSay('O plano está na ordem certa. Carreguem em Validar o plano.');
+  return adaSay(`${n?`As primeiras ${n} etapa${n>1?'s estão':' está'} no sítio certo.`:'A primeira etapa ainda não está certa: um algoritmo começa quase sempre por preparar variáveis ou por ler dados.'} Olhem agora para a posição ${n+1}${n?`: o que tem de acontecer logo a seguir a «${esc(et[n-1])}»?`:'.'}`)}
+ case'ini':{if(need())return;const n=adaLv('ini');if(n===0)return adaSay(esc(x.c.ada.ini));
+  if(n===1)return adaSay(x.s.ar.ok?`Sigam o plano do Arquiteto, uma etapa de cada vez, e perguntem «que instrução faz isto?».<ol>${ETA(x.c).map(e=>`<li>${esc(e)}</li>`).join('')}</ol>Escrevam a primeira etapa, carreguem em Executar e só depois passem à seguinte.`:'O plano ainda não está validado. Peçam ao Arquiteto que o termine: cada etapa do plano corresponde a uma ou duas instruções do pseudocódigo.');
+  return adaSay('Já vos dei a orientação que posso dar sem entrar na solução. Escrevam o que conseguirem e peçam-me «Analisa o meu pseudocódigo»: digo-vos o que encontro. Se mesmo assim ficarem presos, a pista forte mostra a ideia-chave e, à segunda, o esqueleto das estruturas (custa 1 ★ de cada vez).')}
+ case'diagp':if(need())return;return adaDiag(ADA.diagPseudo(x.s.re.code,x));
+ case'diagf':if(need())return;return adaDiag(ADA.diagFlow(x.s.de.fc,x));
+ case'p2f':return adaSay('Traduzam linha a linha. Cada LER e cada ESCREVER passa a um paralelogramo. Cada atribuição (←) passa a um retângulo, e podem juntar várias no mesmo, separadas por ponto e vírgula. Cada SE passa a um losango com as saídas Sim e Não, que voltam a juntar-se depois do FIM SE. Cada ciclo passa a um losango com uma seta que volta atrás. As declarações não se desenham; as constantes entram como atribuições num retângulo, logo a seguir ao Início.');
+ case'fciclo':return adaSay(ADA.topic('fluxociclo'));
+ case'forte':{const b=$('#hR')||$('#hF')||$('#hA')||$('#hP');if(!b)return adaSay('Nesta fase não há pista forte disponível. Posso explicar um conceito ou analisar o que já fizeram.');b.click();return adaSay('Feito: a pista forte aparece no próprio separador. Custou 1 ★ à entrega deste contrato. Leiam-na com calma antes de pedirem outra.')}
+ case'trac':return adaSay(ADA.topic('tracagem')+'<br>Na traçagem do simulador têm de acertar pelo menos 70% das previsões. Façam primeiro a tabela em papel para o caso escolhido e só depois respondam.');
+ case'matriz':{if(need())return;if(x.tests.length<3)return adaSay('A matriz precisa de, pelo menos, 3 casos de teste validados pelo Analista.');
+  const rp=runAnalystTests(x.c,x.s,'p').filter(r=>!r.ok).length,rf=runAnalystTests(x.c,x.s,'f').filter(r=>!r.ok).length;
+  if(!rp&&!rf)return adaSay('A matriz está toda certa: o pseudocódigo e o fluxograma passam nos casos do Analista. Falta a traçagem e a assinatura.');
+  adaSay(`Falham ${rp} caso${rp===1?'':'s'} no pseudocódigo e ${rf} no fluxograma. ${rp&&rf?'Quando os dois falham no mesmo caso, o erro costuma estar na lógica: corrijam primeiro o pseudocódigo e depois repitam a alteração no fluxograma.':rp?'O fluxograma está certo e o pseudocódigo não: comparem os dois passo a passo, nesse caso.':'O pseudocódigo está certo e o fluxograma não: é um erro de tradução. Comparem símbolo a símbolo com as linhas do pseudocódigo.'}`);
+  return adaDiag(rp?ADA.diagPseudo(x.s.re.code,x):ADA.diagFlow(x.s.de.fc,x))}
+ case'recusa':{if(need())return;if(!x.s.fails)return adaSay('Neste contrato ainda não houve nenhuma recusa. Quando o cliente recusa, mostra o caso que falhou: esse caso deve ser acrescentado aos testes do Analista.');
+  const r=ADA.refusal(x,x.s.de.fc,x.s.re.code);if(!r.length)return adaSay('Com os meus casos de diagnóstico não encontro a falha. Peguem no caso que o cliente mostrou, calculem o resultado à mão e usem o Passo a passo com essas entradas.');
+  const n=adaLv('rec'),f=r[0];return adaSay(`Encontrei uma situação que os vossos testes não cobrem, ${f.onde}. ${esc(f.tip)}${n?`<br>Experimentem as entradas <code>${esc(f.i.join('; '))}</code> no Passo a passo e comparem com a conta feita à mão.`:''}${r.length>1?`<br><small>Depois desta, há mais ${r.length-1} situaç${r.length>2?'ões':'ão'} a rever.</small>`:''}`)}
+ case'estrelas':return adaSay(ADA.topic('papeis'));
+ case'bug':{if(need())return;const n=adaLv('bug');if(n===0)return adaSay('Um bug esconde-se quase sempre numa fronteira ou numa situação especial. Peguem nas regras do cliente e nas respostas dele e, para cada uma, inventem um caso que a ponha à prova. Depois executem mentalmente a versão da concorrente com esse caso.');
+  if(n===1)return adaSay(esc(x.c.ada.aud));return adaSay('Comparem a versão da concorrente, linha a linha, com o vosso pseudocódigo: as linhas diferentes são as suspeitas. Falta-vos só o caso de teste que as denuncia.')}
+ }}
+function adaAsk(txt){txt=txt.trim();if(!txt)return;adaUser(txt);const q=ADA.dz(txt),x=adaCtx();
+ if(/^(ola|oi|bom dia|boa tarde|boas)\b/.test(q))return adaSay('Olá! Digam-me em que ponto estão presos ou escolham uma das perguntas em baixo.');
+ if(/obrigad/.test(q))return adaSay('De nada. Bom trabalho!');
+ if(/(solucao|resposta certa|resolve|faz (isso |isto )?por (mim|nos)|codigo (completo|todo)|da-?me o (codigo|algoritmo|pseudocodigo))/.test(q))return adaSay('Isso não posso fazer: a solução tem de ser vossa e o cliente vai testá-la. Posso analisar o que já escreveram, explicar um conceito ou, em último caso, dar uma pista forte (custa 1 ★).');
+ if(/pista/.test(q))return adaSay('As minhas orientações são gratuitas. A pista forte mostra uma parte da solução e custa 1 ★: se a quiserem mesmo, usem o botão «Pista forte» aqui em baixo, no pseudocódigo ou no fluxograma.');
+ if(/(o que|que) (faco|fazemos|falta)|proximo passo|e agora/.test(q))return adaDo('next');
+ if(!x.hub){
+  if(/recus|cliente nao aceit/.test(q))return adaDo('recusa');
+  if(/(erro|errad|nao funciona|nao da\b|falha|analisa|verifica|corrig|o que esta mal)/.test(q)){const m={pseudo:'diagp',fluxo:'diagf',plano:'vplano',entrega:'recusa',testes:'matriz',analise:'next',auditoria:'bug',pedido:'next'};return adaDo(m[x.tab])}
+  if(/(casos?|testes?).*(limite|fronteira)|que (casos|testes)/.test(q))return adaDo('lim');
+  if(/(comec|por onde|nao sei (o que|como) fazer)/.test(q))return adaDo(x.tab==='pseudo'?'ini':'next')}
+ const k=ADA.find(txt);if(k)return adaSay(ADA.topic(k));
+ adaTopics(x.hub?['algoritmo','variavel','se','enquanto','contador','validacao','fluxograma','tracagem','casoteste']:x.c.ada.conc.concat(['casoteste','tracagem']),'Não tenho uma resposta preparada para essa pergunta. Sei ajudar com o próximo passo, com a análise do vosso pseudocódigo ou fluxograma, com casos de teste e com estes temas:')}
+
+/* ===== Ginásio de traçagem: exercícios gerados ao acaso ===== */
+function gymNew(lv){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[r(0,a.length-1)];
+ const G={1:[
+  ()=>{const a=r(13,69),b=r(3,9);return`VARIÁVEL a, b, q, s : inteiro\na ← ${a}\nb ← ${b}\nq ← a DIV b\ns ← a MOD b\nESCREVER q, " ", s`},
+  ()=>{const a=r(2,9),b=r(11,30);return`VARIÁVEL a, b : inteiro\na ← ${a}\nb ← ${b}\na ← a + b\nb ← a - b\na ← a - b\nESCREVER a, " ", b`},
+  ()=>{const a=r(2,9),b=r(2,9),c=r(2,5);return`VARIÁVEL x, y : inteiro\nx ← ${a} + ${b} * ${c}\ny ← (${a} + ${b}) * ${c}\nESCREVER x - y`},
+  ()=>{const p=r(2,9)*10,q=r(2,6),d=pk([10,20,25,50]);return`VARIÁVEL preco, total : real\nVARIÁVEL qtd : inteiro\npreco ← ${p}\nqtd ← ${q}\ntotal ← preco * qtd\ntotal ← total - total * ${d} / 100\nESCREVER total`}],
+ 2:[
+  ()=>{const n=r(1,35);return`VARIÁVEL n, r : inteiro\nn ← ${n}\nSE n > 20 ENTÃO\n   r ← n - 20\nSENÃO SE n > 10 ENTÃO\n   r ← n * 2\nSENÃO\n   r ← n + 10\nFIM SE\nESCREVER r`},
+  ()=>{const a=r(1,20),b=r(1,20),t=r(8,12);return`VARIÁVEL a, b, r : inteiro\na ← ${a}\nb ← ${b}\nr ← 0\nSE a > ${t} E b > ${t} ENTÃO\n   r ← 1\nFIM SE\nSE a > ${t} OU b > ${t} ENTÃO\n   r ← r + 2\nFIM SE\nESCREVER r`},
+  ()=>{const n=r(3,6),k=r(2,4);return`VARIÁVEL i, s : inteiro\ni ← 1\ns ← 0\nENQUANTO i <= ${n} FAZER\n   s ← s + i * ${k}\n   i ← i + 1\nFIM ENQUANTO\nESCREVER s`},
+  ()=>{const a=r(20,60),b=r(3,9);return`VARIÁVEL a, n : inteiro\na ← ${a}\nn ← 0\nENQUANTO a >= ${b} FAZER\n   a ← a - ${b}\n   n ← n + 1\nFIM ENQUANTO\nESCREVER n, " ", a`}],
+ 3:[
+  ()=>{const a=r(1,6),b=a+r(8,14),m=pk([2,3,4]);return`VARIÁVEL i, conta : inteiro\nconta ← 0\nPARA i DE ${a} ATÉ ${b} FAZER\n   SE i MOD ${m} = 0 ENTÃO\n      conta ← conta + 1\n   FIM SE\nFIM PARA\nESCREVER conta`},
+  ()=>{const n=r(1000,9999);return`VARIÁVEL n, s : inteiro\nn ← ${n}\ns ← 0\nENQUANTO n > 0 FAZER\n   s ← s + n MOD 10\n   n ← n DIV 10\nFIM ENQUANTO\nESCREVER s`},
+  ()=>{const n=r(40,200);return`VARIÁVEL n, c : inteiro\nn ← ${n}\nc ← 0\nREPETIR\n   n ← n DIV 2\n   c ← c + 1\nATÉ n < 5\nESCREVER c, " ", n`},
+  ()=>{const a=r(3,4),b=r(4,5);return`VARIÁVEL i, j, t : inteiro\nt ← 0\nPARA i DE 1 ATÉ ${a} FAZER\n   PARA j DE i ATÉ ${b} FAZER\n      t ← t + 1\n   FIM PARA\nFIM PARA\nESCREVER t`},
+  ()=>{const v=[r(3,30),r(3,30),r(3,30),r(3,30)];return`VARIÁVEL i, x, m : inteiro\nm ← 0\nPARA i DE 1 ATÉ 4 FAZER\n   x ← (i * ${r(5,9)} + ${v[0]}) MOD ${r(7,13)}\n   SE x > m ENTÃO\n      m ← x\n   FIM SE\nFIM PARA\nESCREVER m`}]};
+ const src='ALGORITMO Treino\n'+pk(G[lv])()+'\nFIM ALGORITMO';const res=ENG.runWith(src,[],{trace:true});return{lv,src,res,ans:ENG.resultLines(res.out).join(' ')}}
+function gym(){let X=null,lv=1;modal(`<h2>Ginásio de traçagem</h2><div id="gz"></div>`,(d,close)=>{const z=d.querySelector('#gz');
+ d.addEventListener('click',e=>{if(e.target.hasAttribute('data-close')||e.target===d){if(S&&S.view==='hub')render()}},true);
+ const draw=(fb)=>{z.innerHTML=`<p class="dim" style="margin:0 0 10px">Leiam o algoritmo, façam a traçagem em papel e escrevam o que aparece no ecrã. Cada exercício é gerado ao acaso. Certas: <b>${S.gym.ok}</b> em ${S.gym.tot}.</p>
+  <div class="row" style="margin-bottom:10px">${[1,2,3].map(n=>`<button class="btn ${lv===n?'':'ghost'} sm" data-lv="${n}">Nível ${n} · ${['sequência','decisão e ciclos','ciclos com decisões'][n-1]}</button>`).join('')}</div>
+  <div class="codev">${X.src.split('\n').map((l,i)=>`<div><span>${i+1}</span>${esc(l)||' '}</div>`).join('')}</div>
+  <form id="gf" class="row" style="margin-top:10px"><label for="ga" style="margin:0">Aparece no ecrã:</label><input type="text" id="ga" autocomplete="off" style="width:180px" class="mono" ${fb?'disabled':''}><button class="btn sm" ${fb?'disabled':''}>Responder</button><button type="button" class="btn ghost sm" id="gn">Outro exercício</button></form>
+  ${fb?`<div class="msg ${fb.ok?'ok':'bad'}">${fb.ok?'Certo!':`Não. A resposta é <code>${esc(X.ans)}</code>.`} <button type="button" class="btn ghost sm" id="gt">Ver a execução passo a passo</button></div><div id="gs"></div>`:''}`;
+  z.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;X=gymNew(lv);draw()});
+  z.querySelector('#gn').onclick=()=>{X=gymNew(lv);draw()};
+  z.querySelector('#gf').onsubmit=e=>{e.preventDefault();if(fb)return;const a=z.querySelector('#ga').value;if(!a.trim())return;const ok=ENG.sameTokens(a,X.res.out,[]);S.gym.tot++;if(ok)S.gym.ok++;save();draw({ok})};
+  const gt=z.querySelector('#gt');if(gt)gt.onclick=()=>{z.querySelector('#gs').innerHTML=`<div class="scroll"><table><tr><th>Passo</th><th>Linha</th><th>O que acontece</th></tr>${X.res.steps.slice(0,80).map((s,i)=>`<tr><td>${i+1}</td><td>${s.line}</td><td class="mono">${esc(s.note)}</td></tr>`).join('')}</table></div>`};
+  const ga=z.querySelector('#ga');if(!fb)ga.focus()};
+ X=gymNew(lv);draw()})}
 /* ===== Arranque ===== */
 document.addEventListener('DOMContentLoaded',()=>{
  $('#bNew').onclick=startNew;$('#gab').onkeydown=e=>{if(e.key==='Enter')startNew()};
  $('#bCont').onclick=()=>{S=load();if(!S)return boot();enter()};
  $('#bHub').onclick=()=>go('hub');$('#bForm').onclick=formador;
+ $('#adaBtn').onclick=()=>adaToggle(true);$('#adaX').onclick=()=>adaToggle(false);
+ $('#adaF').onsubmit=e=>{e.preventDefault();const i=$('#adaI');adaAsk(i.value);i.value=''};
+ $('#adaL').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(b){adaUser(b.textContent);adaSay(ADA.topic(b.dataset.tp))}});
  boot()});
+
 
 </script>
 </body>
