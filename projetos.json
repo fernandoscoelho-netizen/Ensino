@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-17T12:56:53+00:00",
+  "gerado": "2026-12-17T12:57:30+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -432,10 +432,19 @@
       "pasta": "uc00245",
       "ficheiros": [
         {
+          "nome": "index.html",
+          "caminho": "uc00245/index.html",
+          "tamanho": 64717
+        },
+        {
           "nome": "info",
           "caminho": "uc00245/info",
           "tamanho": 1
         }
+      ],
+      "principal": "uc00245/index.html",
+      "paginas": [
+        "uc00245/index.html"
       ]
     }
   ]
