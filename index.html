@@ -138,6 +138,10 @@ main{padding-block:20px 40px}
 .cota{font-weight:500;color:var(--c);letter-spacing:.04em}
 .c-top .repo{margin-left:auto}
 .c-top .sym{color:var(--c);font-size:15px;line-height:1;font-family:var(--f-body)}
+/* fichas de escape room: contorno tracejado, fita e cadeado */
+.card.escape{border:1.5px dashed var(--c);border-left:5px solid var(--c);background-image:repeating-linear-gradient(135deg,transparent 0 11px,color-mix(in srgb,var(--c) 7%,transparent) 11px 12px)}
+.card.escape::after{content:"ESCAPE ROOM";position:absolute;top:-9px;right:14px;background:var(--c);color:#fff;font:600 10px/1.5 var(--f-mono);letter-spacing:.16em;padding:1px 8px;border-radius:3px}
+.card.escape .sym svg{width:15px;height:15px;vertical-align:-2px}
 .card h3{font-family:var(--f-title);font-weight:600;font-size:18px;line-height:1.2;margin:0;text-wrap:balance}
 .card h3 a{text-decoration:none}
 .card h3 a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c)}
@@ -380,8 +384,10 @@ function card(p){
     p.auto?`<span class="t auto">Detetado automaticamente</span>`:''
   ].join('');
   const links=ex.map(([n,path])=>`<a class="ext" target="_blank" rel="noopener" href="${url(p,path)}">${esc(n)} ↗</a>`).join('');
-  return `<article class="card ${s.cls}">
-    <div class="c-top"><span class="cota" title="Cota na biblioteca">${esc(p.cota||'')}</span><span class="repo">${esc(p.repo.replace(/_/g,' '))}</span><span class="sym" aria-hidden="true">${s.icon}</span></div>
+  const esc_=p.tipo==='Escape room';
+  const sym=esc_?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="currentColor" fill-opacity=".15"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/><circle cx="8" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg>':s.icon;
+  return `<article class="card ${s.cls}${esc_?' escape':''}">
+    <div class="c-top"><span class="cota" title="Cota na biblioteca">${esc(p.cota||'')}</span><span class="repo">${esc(p.repo.replace(/_/g,' '))}</span><span class="sym" aria-hidden="true">${sym}</span></div>
     <h3><a target="_blank" rel="noopener" href="${url(p)}">${esc(p.title)}</a></h3>
     <p class="desc">${esc(p.desc||GENERIC[p.topic]||'Abre este projeto interativo para explorar os seus conteúdos.')}</p>
     <div class="tags">${tags}</div>
