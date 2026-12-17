@@ -1,0 +1,3 @@
+ÓRION · Recuperação
+Simulador da UC 00245 Desenvolver algoritmos: os formandos ajudam o agente de IA ÓRION a recuperar 5 módulos de lógica (definir o problema, planear etapas, pseudocódigo, fluxograma e teste de mesa), com temporizador, pistas, códigos de acesso e certificado. Funciona sem Internet.
+Abrir: index.html
