@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoria à Agência</title>
+<meta name="claude:search" content="Escape room virtual para a UC 00245 Desenvolver algoritmos. Um gabinete de consultores percorre cinco salas da Agência de Algoritmos, montando pseudocódigo e fluxogramas por peças de encaixar, classificando entradas e saídas, ordenando etapas e depurando algoritmos, até abrir o servidor. Tem cronómetro, pistas, cartões de verificação individuais e certificado final.">
+<style>
+:root{color-scheme:light;
+--bg:#f5f4ee;--pan:#fbfbf8;--pan2:#ecebf4;--ink:#1b1d2e;--dim:#555a74;--line:#b4b7cf;
+--g:#1f2a8a;--g2:#2a36a0;--lime:#dfe1f5;--co:#d93b3f;--ok:#1d7a4a;--bad:#c8341f;--warn:#9a6a00;
+--mono:"Cascadia Mono",Consolas,"DejaVu Sans Mono","Courier New",monospace;--serif:Georgia,"Cambria","Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+code,pre,.mono{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:600}
+.btn:hover{background:var(--g2)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--dim)}
+.btn.co{background:var(--co);border-color:var(--co);color:#1b0b07}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],input[type=password],textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan);font-size:16px}
+textarea{width:100%;min-height:64px;resize:vertical}
+small,.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.err{color:var(--bad);min-height:1.5em}
+/* boot */
+#boot{min-height:100vh;background:var(--g);color:#fff;display:grid;place-items:center;padding:24px 16px}
+.bootin{width:min(1100px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.bootin h1{font-size:clamp(36px,6vw,58px);color:var(--lime)}
+.bootin .lead{font-size:18px;max-width:58ch;color:#d7ecdf;margin:14px 0}
+.bootin blockquote{margin:16px 0;border-left:4px solid var(--co);padding:4px 0 4px 16px;color:#f2fbf3;font-style:italic}
+.card{background:var(--pan);color:var(--ink);border-radius:14px;padding:clamp(16px,3vw,28px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card h2{font-size:24px;margin-bottom:10px}
+.card label{display:block;font-weight:600;margin:12px 0 4px}
+.card input[type=text]{width:100%}
+.mem{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#prof{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+#prof .row label{margin:0;font-weight:400}
+.sol{font-size:14px;background:var(--pan2);border-radius:8px;padding:10px;margin-top:10px}
+/* app */
+#app[hidden],#boot[hidden]{display:none}
+header{background:var(--g);color:#fff;padding:10px clamp(14px,3vw,28px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{color:var(--lime);font-family:"Inter Tight",sans-serif;font-size:20px}
+header small{color:#b9d6c9;display:block}
+.clock{font:700 clamp(26px,4vw,36px)/1 "Inter Tight",sans-serif;color:var(--lime);font-variant-numeric:tabular-nums}
+.clock.warn{color:#ffd166}.clock.crit{color:var(--co)}
+.stats{display:flex;gap:16px;font-size:14px;color:#cfe6da}.stats b{color:#fff}
+header .btn.ghost{color:#fff;border-color:#3d7a6c}
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(14px,3vw,28px) 40px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}
+/* plan */
+.plan{background:var(--g);border-radius:14px;padding:12px;position:sticky;top:84px}
+.plan svg{display:block;width:100%;height:auto}
+.plan text{font-family:"Inter Tight",Inter,sans-serif;pointer-events:none}
+.rm{cursor:pointer}
+.rm rect{stroke-width:2}
+.rm.lock{cursor:not-allowed}
+.rm:focus{outline:none}.rm:focus rect.base{stroke:var(--co);stroke-width:4}
+.legend{color:#cfe6da;font-size:13px;margin:8px 4px 0}
+/* room */
+.room{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px)}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end}
+.rh h2{font-size:clamp(28px,3.6vw,40px)}
+.rh small{display:block;font-weight:600;color:var(--g2)}
+.brief{background:var(--pan2);border-left:4px solid var(--g2);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:80ch}
+.done{background:var(--lime);color:#123;border-radius:8px;padding:8px 12px;margin-top:12px;font-weight:600}
+.lockbox{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
+.lockbox h3{font-size:18px;margin-bottom:8px}
+.lockbox input.code{font:700 22px/1 Consolas,monospace;letter-spacing:4px;width:180px;text-transform:uppercase;text-align:center}
+.vc{background:var(--pan2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.vc p{margin:0 0 6px}
+.vc .mrow{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:start;margin:6px 0}
+/* sala 1 */
+.mail{background:var(--pan2);border-radius:10px;padding:12px 14px;max-width:75ch}
+.mail b{display:block;font-size:13px;color:var(--dim)}
+.pool,.bin{border:2px dashed var(--line);border-radius:10px;padding:8px;min-height:64px;background:var(--bg)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.bin h4,.pool h4{margin:0 0 6px;font-size:14px}
+.bin.over,.pool.over{border-color:var(--co)}
+.chip{display:inline-block;margin:4px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--pan);min-height:40px;font-size:14px;text-align:left}
+.chip.sel{border-color:var(--co);box-shadow:0 0 0 2px var(--co)}
+/* sala 2 */
+.seq{list-style:none;margin:10px 0 0;padding:0;counter-reset:s}
+.seq li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:6px 8px;margin:6px 0;cursor:grab}
+.seq li .n{font-weight:700;color:var(--g2);text-align:center}
+.seq li.out{opacity:.55;background:var(--bg)}
+.seq li.out .n{color:var(--dim)}
+.seq li.over{border-color:var(--co)}
+.seq .lt{font:700 15px Consolas,monospace;background:var(--g);color:var(--lime);border-radius:6px;padding:2px 8px;margin-right:8px}
+.seq .ctl{display:flex;gap:4px}
+.seq .ctl button{min-width:40px;min-height:40px;border:1px solid var(--line);background:transparent;border-radius:8px}
+/* sala 3 */
+.asm{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:14px;margin-top:10px}
+.zone{border:2px dashed var(--line);border-radius:10px;padding:8px;min-height:140px;background:var(--bg)}
+.zone.over{border-color:var(--co)}
+.zone h4{margin:0 0 6px;font-size:14px}
+.blk{display:flex;align-items:center;gap:6px;margin:4px 0;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--pan);font:14px/1.3 Consolas,monospace;cursor:grab;min-height:40px}
+.blk .k{color:var(--g2);font-weight:700}
+.blk .tx{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk .ln{color:var(--dim);width:22px;text-align:right;flex:none}
+.blk button{flex:none;min-width:32px;min-height:32px;border:1px solid var(--line);background:transparent;border-radius:6px;font-size:13px}
+.blk.hl{background:var(--lime);color:#123;border-color:var(--g2)}
+.blk.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.blk.drag{opacity:.4}
+.ins{height:4px;border-radius:2px;background:var(--co);margin:2px 0}
+.out{background:#06120f;color:#9cf2c8;border-radius:8px;padding:8px 12px;font:14px/1.5 Consolas,monospace;min-height:44px;white-space:pre-wrap}
+.out .e{color:#ff9b8a}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+th{background:var(--pan2)}
+td.ch{color:var(--co);font-weight:700}
+.scroll{overflow-x:auto}
+/* sala 4 */
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:14px;margin-top:10px}
+.cv{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cv svg{display:block;width:100%;height:auto}
+.cv text{font:13px Consolas,monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.cv .lab{font:600 12px Inter,sans-serif;fill:var(--co);text-anchor:start}
+.cv path.e{fill:none;stroke:var(--dim);stroke-width:2}
+.sh{fill:var(--pan);stroke:var(--g2);stroke-width:2}
+.slot{fill:transparent;stroke:var(--co);stroke-width:2;stroke-dasharray:6 4;cursor:pointer}
+.slot.sel{fill:rgba(255,111,89,.12)}
+.nd{cursor:pointer}
+.nd.hot .sh{fill:var(--lime);stroke:var(--g)}
+.nd.hot text{fill:#123}
+.nd.bad .sh{stroke:var(--bad);stroke-width:3}
+.pcs{display:flex;flex-direction:column;gap:6px}
+.pc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--pan);padding:4px 8px;min-height:48px;text-align:left;cursor:grab}
+.pc svg{flex:none;width:54px;height:30px}
+.pc svg *{fill:var(--pan2);stroke:var(--g2);stroke-width:2}
+.pc span{font:13px/1.25 Consolas,monospace}
+.pc.sel{border-color:var(--co);box-shadow:0 0 0 2px var(--co)}
+.vars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:8px}
+.vars div{background:var(--pan2);border-radius:8px;padding:6px}
+.vars b{display:block;font:700 20px Consolas,monospace}
+/* sala 5 */
+.algs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
+.alg{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.alg h4{margin:0 0 6px}
+.cl{display:flex;gap:8px;font:13px/1.4 Consolas,monospace;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.cl .ln{color:var(--dim);width:18px;text-align:right}
+.cl.mk{background:rgba(255,111,89,.18);outline:1px solid var(--co)}
+.alg .tst{margin-top:8px}
+.alg .tst input{width:100%;margin:4px 0}
+.res{font-size:14px;margin-top:6px}
+.res.ok{color:var(--ok);font-weight:600}
+.res.no{color:var(--bad)}
+/* modal & cert */
+#modal{position:fixed;inset:0;background:rgba(0,20,16,.7);display:grid;place-items:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+.mbox{width:min(560px,100%);background:var(--pan);border-radius:14px;padding:22px;border-top:6px solid var(--co)}
+.mbox h3{font-size:24px;margin-bottom:8px}
+.big{font:700 clamp(28px,6vw,40px)/1 Consolas,monospace;letter-spacing:4px;text-align:center;background:var(--g);color:var(--lime);border-radius:10px;padding:14px;margin:12px 0}
+.cert{text-align:center}
+.cert h2{font-size:clamp(30px,4vw,44px);color:var(--g2);margin:6px 0 10px}
+.cert table{margin:14px 0;text-align:left}
+.cert td,.cert th{text-align:left}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.plan{position:static}.bootin{grid-template-columns:1fr}.asm,.fl{grid-template-columns:1fr}}
+#main{scroll-margin-top:90px}
+@media(max-width:600px){header{position:static}#main{scroll-margin-top:8px}}
+@media(max-width:520px){.mem{grid-template-columns:1fr}.vc .mrow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===================== PELE «PAPEL TÉCNICO» (igual ao simulador) ===================== */
+body{font:17px/1.55 var(--serif);background-color:var(--bg);background-image:radial-gradient(circle,#c6c7d6 1px,transparent 1.4px);background-size:24px 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:400}
+h4{font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+code,pre,.mono{font-family:var(--mono)}
+button,input,select,textarea,.btn,small,table,label{font-family:var(--mono)}
+.kick{font:500 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.btn{border-radius:3px;border-width:1.5px;font-size:15px;letter-spacing:.02em}
+.btn.ghost{background:var(--pan);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--g);background:var(--pan)}
+.btn.co{background:var(--co);border-color:var(--co);color:#fff}
+.btn.co:hover{background:#b92f33}
+input[type=text],input[type=number],input[type=password],textarea{border-radius:3px;background:#fff}
+input:focus,textarea:focus{border-color:var(--g)}
+/* ecrã inicial: dossier de auditoria */
+#boot{background:transparent;color:var(--ink)}
+.bootin h1{color:var(--ink);font-size:clamp(40px,6vw,62px)}
+.bootin h1 em{color:var(--g)}
+.bootin .lead{color:#33364a;font-size:19px}
+.bootin blockquote{border-left:4px solid var(--co);color:var(--ink);background:#fff;padding:12px 16px;font-family:var(--serif)}
+.dossier{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.stamp{display:inline-block;transform:rotate(-4deg);border:2.5px solid var(--co);color:var(--co);font:700 14px var(--mono);letter-spacing:.22em;padding:4px 12px;opacity:.9}
+.card{border-radius:3px;border:1.5px solid var(--g);box-shadow:none;background:var(--pan)}
+.card h2{font-size:26px}
+.sol{border-radius:3px;font-family:var(--mono)}
+#prof{border-top-style:dashed}
+/* cabeçalho com cronómetro */
+header{background:rgba(245,244,238,.95);color:var(--ink);border-bottom:1.5px solid var(--g)}
+header b{color:var(--ink);font:400 22px var(--serif)}
+header small{color:var(--dim)}
+.stats{color:var(--dim);font-family:var(--mono)}.stats b{color:var(--g)}
+header .btn.ghost{color:var(--ink);border-color:var(--line)}
+.clock{font:700 clamp(28px,4vw,38px)/1 var(--mono);color:var(--g);border:1.5px solid var(--g);padding:6px 14px 6px;background:#fff;text-align:center}
+.clock::before{content:"TEMPO RESTANTE";display:block;font:500 10.5px var(--mono);letter-spacing:.18em;color:var(--dim);margin-bottom:4px}
+.clock.warn{color:var(--warn);border-color:var(--warn)}
+.clock.crit{color:#fff;background:var(--co);border-color:var(--co);animation:blink 1s steps(2) infinite}
+.clock.crit::before{color:#fff}
+.clock.fin{font-size:24px}.clock.fin::before{content:"AUDITORIA"}
+@keyframes blink{50%{opacity:.75}}
+/* planta */
+.plan{background:#fff;border:1.5px solid var(--g);border-radius:3px}
+.plan text{font-family:var(--mono)}
+.plan .it{font-family:var(--serif);font-style:italic}
+.plan .rt{font-family:var(--serif)}
+.rm:focus{outline:none}.rm:focus-visible rect.base{stroke:var(--co);stroke-width:4}
+.rm.open:hover rect.base{fill:var(--lime)}
+.legend{color:var(--dim);font:13px var(--mono)}
+@keyframes dashmove{to{stroke-dashoffset:-20}}
+.flow{animation:dashmove 1.2s linear infinite}
+/* salas */
+.room{border-radius:3px;border-color:var(--line);background:rgba(251,251,248,.94)}
+.rh small{color:var(--g);font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.rh h2{font-weight:400}
+.brief{background:#fff;border:1px solid var(--line);border-left:4px solid var(--g);border-radius:0}
+.done{background:var(--lime);color:var(--g);border:1.5px solid var(--g);border-radius:3px;font-family:var(--mono)}
+.lockbox{border-top:1.5px dashed var(--g)}
+.lockbox h3{font-size:22px;display:flex;align-items:center;gap:10px}
+.lockbox h3::before{content:"";width:18px;height:14px;border:2px solid var(--g);border-radius:2px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 9px var(--g);position:relative;top:3px}
+.lockbox input.code{font-family:var(--mono);border:2px solid var(--g);border-radius:3px;background:repeating-linear-gradient(90deg,#fff 0 28px,#f1f1f8 28px 30px)}
+.vc{border-radius:3px;background:#fff;border:1px solid var(--line)}
+.mail{border-radius:3px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--g)}
+.mail b{font-family:var(--mono)}
+.pool,.bin,.zone{border-radius:3px;border:1.5px dashed var(--line);background:rgba(255,255,255,.6)}
+.bin.over,.pool.over,.zone.over{border-color:var(--co)}
+.chip{border-radius:2px;background:#fff;font-family:var(--mono)}
+.seq li{border-radius:3px;background:#fff}
+.seq li .n{color:var(--g);font-family:var(--mono)}
+.seq .lt{background:var(--g);color:#fff;border-radius:2px}
+.seq .ctl button{border-radius:2px}
+.blk{border-radius:2px;background:#fff}
+.blk .k{color:var(--g)}
+.blk.hl{background:var(--lime);color:var(--ink);border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.blk button{border-radius:2px}
+.ins{background:var(--co);border-radius:0}
+.out{background:#fff;color:var(--ink);border:1.5px solid var(--g);border-radius:3px;font-family:var(--mono)}
+.out .e{color:var(--bad)}
+th{background:var(--pan2)}
+th,td{border-color:var(--line);font-family:var(--mono)}
+.cv{border-radius:3px;background-color:#fbfbf8;background-image:radial-gradient(circle,#cfd0dd 1px,transparent 1.3px);background-size:20px 20px}
+.cv text{font-family:var(--mono)}
+.cv .lab{font-family:var(--mono);fill:var(--co)}
+.cv path.e{stroke:var(--g);stroke-width:1.8}
+.sh{fill:#fff;stroke:var(--g)}
+.slot.sel{fill:rgba(217,59,63,.08)}
+.pc{border-radius:2px;background:#fff}
+.pc svg *{fill:var(--pan2);stroke:var(--g)}
+.vars div{border-radius:0;background:#fff;border:1.5px solid var(--g)}
+.vars b{font-family:var(--mono)}
+.alg{border-radius:3px;background:#fff}
+.alg h4{color:var(--g)}
+.cl{border-radius:0;font-family:var(--mono)}
+.cl.mk{background:#fbe0dc;outline:0;box-shadow:inset 4px 0 0 var(--co)}
+/* janelas, peça da chave e certificado */
+#modal{background:rgba(27,29,46,.5)}
+.mbox{border-radius:3px;border:1.5px solid var(--g);border-top:6px solid var(--co);background:var(--pan)}
+.mbox h3{font-size:28px}
+.big{font-family:var(--mono);background:#fff;color:var(--g);border:2px dashed var(--g);border-radius:3px;position:relative;padding:26px 14px 14px}
+.big::before{content:"PEÇA DA CHAVE";position:absolute;top:6px;left:0;right:0;font:500 11px var(--mono);letter-spacing:.2em;color:var(--dim)}
+.cert .big::before{content:"TEMPO TOTAL"}
+.cert{background:#fff;border:1.5px solid var(--g);padding:24px;position:relative}
+.cert h2{color:var(--g);font-weight:400}
+.cert::after{content:"AUDITORIA CONCLUÍDA";position:absolute;top:-14px;right:-8px;background:#fff;transform:rotate(6deg);border:2.5px solid var(--co);color:var(--co);font:700 12px var(--mono);letter-spacing:.2em;padding:4px 10px}
+</style>
+</head>
+<body>
+<section id="boot">
+ <div class="bootin">
+  <div>
+   <div class="dossier"><span class="kick">Dossier de auditoria · UC 00245</span><span class="stamp">CONFIDENCIAL</span></div>
+   <h1>Auditoria à <em>Agência</em></h1>
+   <p class="lead">Escape room final da UC 00245 Desenvolver algoritmos. Cinco salas, uma por competência, e um servidor bloqueado no fim.</p>
+   <blockquote>Esta manhã, uma auditoria externa encontrou o servidor da Agência de Algoritmos bloqueado. O sistema só aceita a chave se provarmos as cinco competências da agência: definir, planear, escrever, desenhar e testar. Cada sala que abrirem dá-vos uma peça da chave.</blockquote>
+   <p class="lead" id="durTxt">Têm 100 minutos. Cada pista acrescenta 5 minutos ao vosso tempo.</p>
+  </div>
+  <div class="card">
+   <h2>Identificação do gabinete</h2>
+   <label for="team">Nome do gabinete</label>
+   <input type="text" id="team" maxlength="40" placeholder="Ex.: Gabinete Delta">
+   <label>Consultores (para os cartões de verificação)</label>
+   <div class="mem">
+    <input type="text" id="m1" maxlength="30" placeholder="Consultor 1" aria-label="Consultor 1">
+    <input type="text" id="m2" maxlength="30" placeholder="Consultor 2" aria-label="Consultor 2">
+    <input type="text" id="m3" maxlength="30" placeholder="Consultor 3" aria-label="Consultor 3">
+    <input type="text" id="m4" maxlength="30" placeholder="Consultor 4" aria-label="Consultor 4">
+    <input type="text" id="m5" maxlength="30" placeholder="Consultor 5 (opcional)" aria-label="Consultor 5">
+   </div>
+   <div class="bar"><button class="btn co" id="go">Iniciar auditoria</button><button class="btn ghost" id="cont" hidden>Continuar jogo guardado</button></div>
+   <p class="err" id="bootErr"></p>
+   <button class="btn ghost" id="profBtn">Área do formador</button>
+   <div id="prof" hidden>
+    <div class="row"><input type="password" id="pin" maxlength="8" placeholder="PIN" aria-label="PIN do formador" style="width:120px"><button class="btn ghost" id="pinOk">Entrar</button></div>
+    <div id="profIn" hidden>
+     <div class="row" style="margin-top:10px"><label for="dur">Duração (min)</label><input type="number" id="dur" min="10" max="240" style="width:90px"><label for="hp">Pista (+min)</label><input type="number" id="hp" min="0" max="30" style="width:80px"></div>
+     <div class="row" style="margin-top:8px"><label><input type="checkbox" id="cards"> Cartões de verificação digitais obrigatórios</label></div>
+     <div class="bar"><button class="btn ghost" id="showSol">Ver soluções</button><button class="btn ghost" id="reset">Apagar jogo deste computador</button></div>
+     <p class="dim" id="profMsg"></p>
+     <div class="sol" id="sol" hidden>Sala 1: <b>3221</b> · Sala 2: <b>ETAPAS</b> · Sala 3: <b>1609</b> · Sala 4: <b>1652</b> · Sala 5: <b>327</b> (com os três erros demonstrados) · Servidor: <b>6809</b></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div id="app" hidden>
+ <header>
+  <div><b>Auditoria à Agência</b><small id="hTeam"></small></div>
+  <div class="stats"><span>Salas <b id="hRooms">0/6</b></span><span>Pistas <b id="hHints">0</b></span><span>Tentativas erradas <b id="hTry">0</b></span></div>
+  <div class="clock" id="clock">100:00</div>
+  <div class="row"><button class="btn ghost" id="snd">Som ligado</button><button class="btn ghost" id="exit">Pausa</button></div>
+ </header>
+ <div class="wrap">
+  <aside class="plan" aria-label="Planta da agência"><svg id="planSvg" viewBox="0 0 340 510" role="group"></svg><p class="legend">Cliquem numa sala aberta. Cada código abre a sala seguinte.</p></aside>
+  <main id="main" class="room"></main>
+ </div>
+</div>
+<div id="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const norm=s=>String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+const KEY='agencia-escape-ufcd245-v1';
+
+const ROOMS=[
+ {n:1,t:'Receção',o:'Definir o problema',code:'3221',x:12,y:12,w:150,h:120,
+  q:'Escreve um caso de teste de fronteira para este problema, com a saída esperada.',
+  hint:'A morada ajuda a calcular alguma coisa? Uma restrição diz que valores são aceites; não é uma entrada.'},
+ {n:2,t:'Arquivo',o:'Planear as etapas',code:'ETAPAS',x:178,y:12,w:150,h:120,
+  q:'O que acontece se a etapa "Inicializar contador e total a zero" passar para dentro do ciclo?',
+  hint:'Antes de perguntar se a venda é 0, é preciso ter uma venda. Há dois cartões que não pertencem à rotina: tirem-nos.'},
+ {n:3,t:'Sala de código',o:'Pseudocódigo',code:'1609',x:12,y:146,w:150,h:120,
+  q:'Qual é o valor de total no fim da iteração com i = 3? Explica como chegaste lá.',
+  hint:'O cofre começa com 1000 e tem 5 dias. "Dia par" escreve-se i MOD 2 = 0. O SENÃO fica entre o SE e o FIM SE.'},
+ {n:4,t:'Sala de mapas',o:'Fluxograma',code:'1652',x:178,y:146,w:150,h:120,
+  q:'Que símbolo representa a leitura de n e porque não pode ser um retângulo?',
+  hint:'Ler e Escrever usam o paralelogramo; condições usam o losango. Dividir por 2 só faz sentido para que números?'},
+ {n:5,t:'Sala dos servidores',o:'Testar e depurar',code:'327',x:12,y:280,w:150,h:120,
+  q:'Para o algoritmo B, escreve um caso de teste normal e um de fronteira, com as saídas esperadas.',
+  hint:'Em C, o que muda o valor de x dentro do ciclo? Em B, o que acontece a quem tem exatamente 9,5?'},
+ {n:6,t:'Servidor',o:'Chave final',code:'6809',x:178,y:280,w:150,h:120,q:'',
+  hint:'Somem os quatro códigos numéricos (Salas 1, 3, 4 e 5). MOD 10000 guarda apenas os 4 últimos dígitos.'}];
+
+const fresh=()=>({team:'',members:[],el:0,pen:0,hints:{},tries:0,solved:[],cur:1,answers:{},dur:100,hp:5,cards:true,sound:true,running:false,end:null,
+ s1:{},s2:null,s2out:{},s3:[],s4:{},s5:{marks:{},demo:{}}});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.solved)return d}catch(e){}return null};
+
+/* som */
+let AC=null;
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+function tone(f,d,t,v,w){if(!S.sound)return;const a=ac();if(!a)return;const s=a.currentTime+(w||0),o=a.createOscillator(),g=a.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v||.05,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.03)}
+const sfx={click:()=>tone(880,.05,'square',.02),ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.06,i*.08)),err:()=>{tone(170,.25,'sawtooth',.05);tone(120,.3,'sawtooth',.05,.1)},step:()=>tone(640,.04,'sine',.03),open:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.06,i*.08))};
+
+function modal(html,btns){$('#mbox').innerHTML=html+`<div class="bar">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;$('#modal').hidden=false;$$('#mbox [data-i]').forEach(x=>x.onclick=()=>{$('#modal').hidden=true;btns[+x.dataset.i].f&&btns[+x.dataset.i].f()});const f=$('#mbox button');f&&f.focus()}
+
+/* relógio */
+const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
+const remain=()=>S.dur*60-S.el-S.pen;
+const nHints=()=>Object.values(S.hints).filter(Boolean).length;
+function head(){const r=remain(),c=$('#clock');c.textContent=S.end?'CONCLUÍDO':fmt(r);c.className='clock'+(S.end?' fin':r<0?' crit':r<=600?' warn':'');$('#hRooms').textContent=S.solved.length+'/6';$('#hHints').textContent=nHints();$('#hTry').textContent=S.tries}
+setInterval(()=>{if($('#app').hidden||S.end||!S.running)return;S.el++;if(remain()===0){sfx.err();modal('<h3>Tempo esgotado</h3><p>O tempo previsto acabou. Podem continuar: o tempo extra fica registado no certificado.</p>',[{t:'Continuar'}])}head();if(S.el%5===0)save()},1000);
+
+/* planta */
+function plan(){const unl=n=>n===1||S.solved.includes(n-1)||S.solved.includes(n);const OY=40,I='#1f2a8a',C='#d93b3f',D='#555a74';
+ const lockIco=(x,y,st)=>st==='ok'?`<circle cx="${x}" cy="${y}" r="10" fill="${I}"/><path d="M${x-5} ${y}l3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.2" fill="none"/>`:
+  `<rect x="${x-8}" y="${y-3}" width="16" height="12" rx="1.5" fill="${st==='lock'?I:'#fff'}" stroke="${st==='lock'?I:C}" stroke-width="2"/><path d="M${x-5} ${y-3}v-4a5 5 0 0 1 10 0${st==='lock'?'v4':'v-1'}" fill="none" stroke="${st==='lock'?I:C}" stroke-width="2" ${st==='open'?`transform="translate(5 -3) rotate(18 ${x} ${y})"`:''}/>`;
+ let h=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#c3c5d8" stroke-width="2"/></pattern></defs>`;
+ h+=`<text x="8" y="16" font-size="11" fill="${D}" letter-spacing="2">PLANTA · PISO 0</text><text x="332" y="16" font-size="11" fill="${D}" text-anchor="end" letter-spacing="1">ESC. 1:100</text>`;
+ h+=`<line x1="8" y1="24" x2="332" y2="24" stroke="${I}" stroke-width="1.2"/>`;
+ h+=`<rect x="6" y="${OY+6}" width="328" height="400" fill="none" stroke="${I}" stroke-width="3.5"/>`;
+ // percurso da chave
+
+ h+=ROOMS.map(r=>{const st=S.solved.includes(r.n)?'ok':unl(r.n)?'open':'lock',cur=S.cur===r.n,y=r.y+OY;
+  const fill=st==='ok'?'#dfe1f5':st==='open'?'#ffffff':'url(#hatch)',ink=st==='lock'?D:'#1b1d2e';
+  const dx=r.x+r.w/2;
+  return`<g class="rm ${st}" data-r="${r.n}" tabindex="${st==='lock'?-1:0}" role="button" aria-label="${esc(r.t)}${st==='lock'?' (fechada)':st==='ok'?' (resolvida)':' (aberta)'}"><rect class="base" x="${r.x}" y="${y}" width="${r.w}" height="${r.h}" fill="${fill}" stroke="${cur?C:I}" stroke-width="${cur?3.5:2}"/>
+  <rect x="${dx-15}" y="${y+r.h-2}" width="30" height="4" fill="#fff"/><path d="M${dx-15} ${y+r.h} h30" stroke="${st==='lock'?I:C}" stroke-width="${st==='lock'?3:1}" ${st==='lock'?'':'stroke-dasharray="2 3"'}/>${st==='lock'?'':`<path d="M${dx-15} ${y+r.h} L${dx-15} ${y+r.h-20} A20 20 0 0 1 ${dx+5} ${y+r.h}" fill="none" stroke="${C}" stroke-width="1.2"/>`}
+  ${lockIco(r.x+r.w-18,y+18,st)}
+  <text x="${r.x+10}" y="${y+20}" font-size="11" fill="${D}" letter-spacing="1.5">${r.n<6?'SALA '+r.n:'NÚCLEO'}</text>
+  <text x="${r.x+10}" y="${y+44}" font-size="15" fill="${ink}" class="rt">${esc(r.t)}</text>
+  <text x="${r.x+10}" y="${y+64}" font-size="12" fill="${ink}" class="it">${esc(r.o)}</text>
+  <text x="${r.x+10}" y="${y+86}" font-size="11.5" fill="${st==='ok'?I:st==='open'?C:D}" font-weight="700">${st==='ok'?'RESOLVIDA · '+r.code:st==='open'?'ABERTA':'FECHADA'}</text></g>`}).join('');
+ // chave do servidor
+ const KY=OY+420;h+=`<text x="8" y="${KY+4}" font-size="11" fill="${D}" letter-spacing="2">CHAVE DO SERVIDOR</text>`;
+ ROOMS.slice(0,5).forEach((r,i)=>{const x=8+i*65,ok=S.solved.includes(r.n);h+=`<rect x="${x}" y="${KY+12}" width="60" height="30" fill="${ok?'#dfe1f5':'#fff'}" stroke="${ok?I:'#b4b7cf'}" stroke-width="1.5" ${ok?'':'stroke-dasharray="4 3"'}/><text x="${x+30}" y="${KY+32}" font-size="${r.code.length>4?11:13}" text-anchor="middle" fill="${ok?I:D}" font-weight="700">${ok?esc(r.code):'····'}</text>`});
+ $('#planSvg').innerHTML=h;
+ $$('#planSvg .rm').forEach(g=>{const go=()=>{const n=+g.dataset.r;if(!unl(n)){sfx.err();return}sfx.click();open(n)};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+function open(n){S.cur=n;save();plan();R[n]();$('#main').scrollIntoView({block:'start',behavior:'smooth'})}
+function hdr(r,brief){const R0=ROOMS[r-1];return`<div class="rh"><div><small>${r<6?'Sala '+r:'Núcleo'} · ${esc(R0.o)}</small><h2>${esc(R0.t)}</h2></div><button class="btn ghost" id="hint">${S.hints[r]?'Ver pista de novo':'Pedir pista (+'+S.hp+' min)'}</button></div><div class="brief">${brief}</div>`}
+function lockbox(r,note){const R0=ROOMS[r-1],ok=S.solved.includes(r);const mem=S.members.filter(Boolean),need=S.cards&&mem.length&&R0.q;
+ return`<div class="lockbox"><h3>Fechadura da sala</h3>${note?`<p class="dim">${note}</p>`:''}
+ ${need?`<div class="vc"><p><b>Cartão de verificação individual.</b> ${esc(R0.q)} Cada consultor responde sozinho, antes de introduzirem o código.</p>${mem.map((m,i)=>`<div class="mrow"><label for="vc${i}">${esc(m)}</label><textarea id="vc${i}" data-i="${i}" ${ok?'readonly':''}>${esc((S.answers[r]||{})[i]||'')}</textarea></div>`).join('')}</div>`:''}
+ ${ok?`<div class="done">Sala resolvida. Código: ${esc(R0.code)}</div>`:`<div class="row"><input class="code" id="code" maxlength="8" autocomplete="off" aria-label="Código"><button class="btn co" id="tryCode">Abrir</button></div><p class="err" id="codeErr"></p>`}</div>`}
+function bindRoom(r,extra){const h=$('#hint');h&&(h.onclick=()=>hint(r));
+ $$('.vc textarea').forEach(t=>t.oninput=()=>{(S.answers[r]=S.answers[r]||{})[t.dataset.i]=t.value;save()});
+ const b=$('#tryCode');if(!b)return;const c=$('#code');c.onkeydown=e=>{if(e.key==='Enter')b.click()};
+ b.onclick=()=>{const R0=ROOMS[r-1];const mem=S.members.filter(Boolean);
+  if(S.cards&&mem.length&&R0.q){const a=S.answers[r]||{};const miss=mem.filter((_,i)=>!(a[i]||'').trim());if(miss.length){$('#codeErr').textContent='Falta o cartão de verificação de: '+miss.join(', ')+'.';sfx.err();return}}
+  if(extra){const m=extra();if(m){$('#codeErr').textContent=m;sfx.err();return}}
+  if(norm(c.value)===norm(R0.code)){solve(r)}else{S.tries++;save();head();$('#codeErr').textContent='Código errado. A tentativa ficou registada.';sfx.err();c.select()}}}
+function hint(r){if(S.hints[r]){modal(`<h3>Pista</h3><p>${esc(ROOMS[r-1].hint)}</p>`,[{t:'Fechar'}]);return}
+ modal(`<h3>Pedir pista?</h3><p>Pedir a pista desta sala acrescenta ${S.hp} minutos ao tempo do gabinete.</p>`,[{t:'Ver pista (+'+S.hp+' min)',c:'co',f:()=>{S.hints[r]=true;S.pen+=S.hp*60;save();head();R[r]();modal(`<h3>Pista</h3><p>${esc(ROOMS[r-1].hint)}</p>`,[{t:'Fechar'}])}},{t:'Cancelar',c:'ghost'}])}
+function solve(r){if(!S.solved.includes(r))S.solved.push(r);sfx.open();
+ if(r===6){S.end={el:S.el,pen:S.pen,at:Date.now()};save();head();plan();R.cert();return}
+ save();head();plan();R[r]();
+ modal(`<h3>Sala ${r} aberta</h3><p>${esc(ROOMS[r-1].t)}: competência "${esc(ROOMS[r-1].o)}" provada. Guardem o código: é uma peça da chave do servidor.</p><div class="big">${esc(ROOMS[r-1].code)}</div>`,[{t:r<5?'Ir para a sala '+(r+1):'Ir para o servidor',c:'co',f:()=>open(r+1)},{t:'Ficar aqui',c:'ghost'}])}
+const R={};
+
+/* ---------- SALA 1 ---------- */
+const C1=[['nota 1','E'],['nota 2','E'],['nota 3','E'],['somar as três notas e dividir por 3','P'],['comparar a média com 9,5','P'],['média final','S'],['mensagem Aprovado ou Reprovado','S'],['cada nota está entre 0 e 20','R'],['morada da escola','L']];
+const B1=[['E','Entradas'],['P','Processamento'],['S','Saídas'],['R','Restrições'],['L','Não interessa']];
+let sel1=null;
+R[1]=()=>{if(!S.s1o)S.s1o=shuffle(C1.map((_,i)=>i));
+ $('#main').innerHTML=hdr(1,'O primeiro cliente do dia deixou um e-mail confuso. Façam o trabalho do Analista: arrastem cada cartão para a caixa certa (ou cliquem no cartão e depois na caixa). <b>O código da fechadura é o número de cartões em Entradas, Processamento, Saídas e Restrições, por esta ordem.</b>')+
+ `<div class="mail"><b>De: Escola Profissional do Vale · Assunto: aprovação dos formandos</b>Bom dia. Precisamos de saber se um formando ficou aprovado. Cada formando tem três notas de 0 a 20. Fazemos a média e quem tiver 9,5 ou mais está aprovado. Queremos ver a média e a mensagem. A escola fica na Rua das Flores.</div>
+ <div class="pool" data-b="" style="margin-top:12px"><h4>Cartões por classificar</h4><div id="p1"></div></div><div class="bins">${B1.map(b=>`<div class="bin" data-b="${b[0]}"><h4>${b[1]}</h4><div></div></div>`).join('')}</div>`+lockbox(1);
+ draw1();bindRoom(1);
+ $$('[data-b]').forEach(z=>{z.onclick=e=>{if(e.target.closest('.chip'))return;if(sel1!=null)put1(sel1,z.dataset.b)};z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');const i=e.dataTransfer.getData('text/plain');if(i!=='')put1(+i,z.dataset.b)}})};
+function put1(i,b){if(b)S.s1[i]=b;else delete S.s1[i];sel1=null;sfx.click();save();draw1()}
+function draw1(){const chip=i=>`<button class="chip ${sel1===i?'sel':''}" draggable="true" data-c="${i}">${esc(C1[i][0])}</button>`;
+ $('#p1').innerHTML=S.s1o.filter(i=>!S.s1[i]).map(chip).join('')||'<small>Todos os cartões estão numa caixa.</small>';
+ $$('.bin').forEach(b=>b.lastElementChild.innerHTML=S.s1o.filter(i=>S.s1[i]===b.dataset.b).map(chip).join(''));
+ $$('.chip').forEach(c=>{c.onclick=()=>{const i=+c.dataset.c;sel1=sel1===i?null:i;sfx.click();draw1()};c.ondragstart=e=>e.dataTransfer.setData('text/plain',c.dataset.c)})}
+
+/* ---------- SALA 2 ---------- */
+const C2=[['Inicializar contador e total a zero','E',1],['Ler a primeira venda','T',2],['Enquanto a venda for diferente de 0, repetir as duas etapas seguintes','A',3],['Somar 1 ao contador e a venda ao total','P',4],['Ler a venda seguinte','A',5],['Se houve vendas, calcular e mostrar a média','S',6],['Calcular a média dentro do ciclo, a cada venda','R',0],['Pedir ao cliente o número total de vendas antes de começar','O',0]];
+R[2]=()=>{if(!S.s2)S.s2=shuffle(C2.map((_,i)=>i));
+ $('#main').innerHTML=hdr(2,'Encontraram no arquivo o plano do <b>fecho de caixa</b>: ler as vendas do dia até aparecer 0 e mostrar a média. Os cartões estão baralhados e há dois que não pertencem ao plano. Ordenem as etapas (arrastar ou setas) e tirem da rotina os cartões que não servem. <b>O código é a palavra formada pelas letras das etapas da rotina, de cima para baixo.</b>')+`<ol class="seq" id="seq"></ol>`+lockbox(2);
+ draw2();bindRoom(2)};
+function draw2(){let from=null;
+ $('#seq').innerHTML=S.s2.map((v,p)=>{const out=S.s2out[v];return`<li draggable="true" data-p="${p}" class="${out?'out':''}"><span class="n">${out?'—':S.s2.slice(0,p+1).filter(x=>!S.s2out[x]).length}</span><span><span class="lt">${C2[v][1]}</span>${esc(C2[v][0])}</span><span class="ctl"><button data-u="${p}" aria-label="Subir">▲</button><button data-d="${p}" aria-label="Descer">▼</button><button data-x="${v}" aria-label="${out?'Repor na rotina':'Tirar da rotina'}">${out?'↺':'✕'}</button></span></li>`}).join('');
+ $$('#seq li').forEach(li=>{li.ondragstart=e=>{from=+li.dataset.p;e.dataTransfer.setData('text/plain',li.dataset.p)};li.ondragover=e=>{e.preventDefault();li.classList.add('over')};li.ondragleave=()=>li.classList.remove('over');li.ondrop=e=>{e.preventDefault();const f=from!=null?from:+e.dataTransfer.getData('text/plain'),t=+li.dataset.p;if(f===t)return;const[x]=S.s2.splice(f,1);S.s2.splice(t,0,x);sfx.click();save();draw2()}});
+ $$('#seq [data-u],#seq [data-d]').forEach(b=>b.onclick=()=>{const p=+(b.dataset.u??b.dataset.d),q=b.dataset.u!=null?p-1:p+1;if(q<0||q>=S.s2.length)return;[S.s2[p],S.s2[q]]=[S.s2[q],S.s2[p]];sfx.click();save();draw2();const nb=$(`#seq [data-${b.dataset.u!=null?'u':'d'}="${q}"]`);nb&&nb.focus()});
+ $$('#seq [data-x]').forEach(b=>b.onclick=()=>{const v=+b.dataset.x;S.s2out[v]=!S.s2out[v];sfx.click();save();draw2()})}
+
+/* ---------- SALA 3: montar pseudocódigo ---------- */
+const B3={
+ a:{t:'ALGORITMO Cofre',k:'start'},
+ b:{t:'total ← 1000',k:'set',v:'total',f:s=>1000},
+ c:{t:'total ← 0',k:'set',v:'total',f:s=>0},
+ d:{t:'PARA i DE 1 ATÉ 5 FAZER',k:'for',a:1,z:5},
+ e:{t:'PARA i DE 1 ATÉ 4 FAZER',k:'for',a:1,z:4},
+ f:{t:'SE i MOD 2 = 0 ENTÃO',k:'if',c:s=>s.i%2===0,u:['i']},
+ g:{t:'total ← total + i * 100',k:'set',v:'total',f:s=>s.total+s.i*100,u:['total','i']},
+ h:{t:'SENÃO',k:'else'},
+ j:{t:'total ← total + i',k:'set',v:'total',f:s=>s.total+s.i,u:['total','i']},
+ k:{t:'FIM SE',k:'endif'},
+ l:{t:'FIM PARA',k:'endfor'},
+ m:{t:'ESCREVER total',k:'write',u:['total'],w:s=>String(s.total)},
+ o:{t:'ESCREVER i',k:'write',u:['i'],w:s=>String(s.i)},
+ n:{t:'FIM ALGORITMO',k:'end'}};
+const KW=/^(ALGORITMO|PARA|SENÃO|SE|FIM SE|FIM PARA|FIM ALGORITMO|ESCREVER)/;
+let r3={run:null,pos:-1,timer:null,dragId:null,dragFrom:null};
+function indents(list){let d=0;return list.map(id=>{const k=B3[id].k;if(['endif','endfor','end'].includes(k))d=Math.max(0,d-1);let my=d;if(k==='else')my=Math.max(0,d-1);if(['start','for','if'].includes(k))d++;return my})}
+function compile3(list){const st=[],err=(i,m)=>({err:m,line:i});if(!list.length)return err(-1,'O programa está vazio.');
+ if(B3[list[0]].k!=='start')return err(0,'Um algoritmo começa por ALGORITMO.');if(B3[list[list.length-1]].k!=='end')return err(list.length-1,'Um algoritmo termina com FIM ALGORITMO.');
+ const root={body:[]};let cur=[root];
+ for(let i=0;i<list.length;i++){const b=B3[list[i]],top=cur[cur.length-1];
+  if(b.k==='start'){if(i!==0)return err(i,'ALGORITMO só pode aparecer no início.');continue}
+  if(b.k==='end'){if(i!==list.length-1)return err(i,'FIM ALGORITMO só pode aparecer no fim.');if(cur.length>1)return err(i,`Falta fechar ${cur[cur.length-1].k==='for'?'o PARA (FIM PARA)':'o SE (FIM SE)'}.`);continue}
+  if(b.k==='for'||b.k==='if'){const n={k:b.k,b,i,body:[],els:null,tgt:'body'};top[top.tgt||'body'].push(n);cur.push(n);continue}
+  if(b.k==='else'){if(top.k!=='if')return err(i,'SENÃO sem SE à frente.');if(top.els)return err(i,'Este SE já tem SENÃO.');top.els=[];top.tgt='els';continue}
+  if(b.k==='endif'){if(top.k!=='if')return err(i,top.k==='for'?'Encontrei FIM SE mas o bloco aberto é um PARA.':'FIM SE sem SE.');cur.pop();continue}
+  if(b.k==='endfor'){if(top.k!=='for')return err(i,top.k==='if'?'Encontrei FIM PARA mas o bloco aberto é um SE.':'FIM PARA sem PARA.');cur.pop();continue}
+  top[top.tgt||'body'].push({k:b.k,b,i})}
+ return{root}}
+function exec3(list){const c=compile3(list);if(c.err)return{steps:[],out:[],err:c.err,line:c.line};
+ const s={},steps=[],out=[];let fail=null;
+ const need=(n,i)=>{for(const v of(n.b.u||[]))if(s[v]===undefined){fail={err:`A variável ${v} ainda não tem valor.`,line:i};return false}return true};
+ const snap=(i,ch,msg)=>steps.push({line:i,v:{i:s.i,total:s.total},ch,out:out.slice(),msg});
+ const run=arr=>{for(const n of arr){if(fail)return;
+  if(n.k==='set'){if(!need(n,n.i))return;s[n.b.v]=n.b.f(s);snap(n.i,n.b.v,`${n.b.v} ← ${s[n.b.v]}`)}
+  else if(n.k==='write'){if(!need(n,n.i))return;out.push(n.b.w(s));snap(n.i,null,'Escreve '+out[out.length-1])}
+  else if(n.k==='for'){for(let x=n.b.a;x<=n.b.z;x++){s.i=x;snap(n.i,'i',`i = ${x}`);run(n.body);if(fail)return}s.i=n.b.z+1;snap(n.i,'i',`i = ${s.i}: sai do ciclo`)}
+  else if(n.k==='if'){if(!need(n,n.i))return;const v=n.b.c(s);snap(n.i,null,`Condição ${v?'verdadeira':'falsa'}`);run(v?n.body:(n.els||[]))}}};
+ run(c.root.body);return{steps,out,err:fail&&fail.err,line:fail?fail.line:-1}}
+R[3]=()=>{if(!S.s3)S.s3=[];r3.run=null;r3.pos=-1;clearInterval(r3.timer);
+ $('#main').innerHTML=hdr(3,'O cofre da agência é controlado por um algoritmo que foi desmontado. Montem-no de novo arrastando as linhas para a área de montagem (ou cliquem numa peça para a juntar ao fim). A indentação ajusta-se sozinha. Atenção: há peças-armadilha. <b>Especificação:</b> o cofre começa com 1000 créditos; durante os dias 1 a 5, nos dias pares recebe 100 vezes o número do dia e nos dias ímpares recebe o número do dia; no fim, mostra o total. <b>O código é o valor que o algoritmo escreve.</b>')+
+ `<div class="asm"><div class="zone" id="pal" data-z="pal"><h4>Peças</h4><div id="palI"></div></div><div><div class="zone" id="prg" data-z="prg"><h4>Montagem</h4><div id="prgI"></div></div>
+ <div class="bar"><button class="btn" id="run3">Executar</button><button class="btn ghost" id="step3">Passo a passo</button><button class="btn ghost" id="clr3">Desmontar tudo</button></div>
+ <h4 style="margin:12px 0 4px">Saída</h4><div class="out" id="out3"></div>
+ <h4 style="margin:12px 0 4px">Tabela de traçagem</h4><div class="scroll"><table><thead><tr><th>Passo</th><th>Linha</th><th>i</th><th>total</th><th>Saída</th></tr></thead><tbody id="tr3"></tbody></table></div></div></div>`+lockbox(3);
+ bindRoom(3);draw3();
+ $('#run3').onclick=()=>{if(!prep3())return;clearInterval(r3.timer);r3.timer=setInterval(()=>{if(!adv3())clearInterval(r3.timer)},260)};
+ $('#step3').onclick=()=>{clearInterval(r3.timer);if(!r3.run||r3.pos>=r3.run.steps.length-1){if(!prep3())return}adv3()};
+ $('#clr3').onclick=()=>{S.s3=[];r3.run=null;save();sfx.click();draw3()};
+ ['pal','prg'].forEach(z=>{const el=$('#'+z);el.ondragover=e=>{e.preventDefault();el.classList.add('over');if(z==='prg')markIns(e)};el.ondragleave=()=>{el.classList.remove('over');$$('.ins').forEach(x=>x.remove())};el.ondrop=e=>{e.preventDefault();el.classList.remove('over');const at=z==='prg'?insIndex(e):-1;$$('.ins').forEach(x=>x.remove());drop3(z,at)}})};
+function insIndex(e){const items=$$('#prgI .blk');for(let k=0;k<items.length;k++){const r=items[k].getBoundingClientRect();if(e.clientY<r.top+r.height/2)return k}return items.length}
+function markIns(e){$$('.ins').forEach(x=>x.remove());const k=insIndex(e),items=$$('#prgI .blk'),d=document.createElement('div');d.className='ins';if(k<items.length)items[k].before(d);else $('#prgI').appendChild(d)}
+function drop3(z,at){const id=r3.dragId,from=r3.dragFrom;if(!id)return;
+ if(from==='prg'){const p=S.s3.indexOf(id);S.s3.splice(p,1);if(z==='prg'){S.s3.splice(at>p?at-1:at,0,id)}}
+ else if(z==='prg'){S.s3.splice(at<0?S.s3.length:at,0,id)}
+ r3.dragId=null;r3.run=null;sfx.click();save();draw3()}
+function blkHtml(id,ln,ind,inPrg){const t=B3[id].t,m=t.match(KW);const tx=m?`<span class="k">${esc(m[0])}</span>${esc(t.slice(m[0].length))}`:esc(t);
+ return`<div class="blk" draggable="true" data-id="${id}" data-from="${inPrg?'prg':'pal'}">${inPrg?`<span class="ln">${ln}</span>`:''}<span class="tx">${'   '.repeat(ind)}${tx}</span>${inPrg?`<button data-up="${ln-1}" aria-label="Subir">▲</button><button data-dn="${ln-1}" aria-label="Descer">▼</button><button data-rm="${ln-1}" aria-label="Retirar">✕</button>`:''}</div>`}
+function draw3(){if(!$('#palI'))return;const used=new Set(S.s3);if(!S.s3pal)S.s3pal=shuffle(Object.keys(B3));
+ $('#palI').innerHTML=S.s3pal.filter(id=>!used.has(id)).map(id=>blkHtml(id,0,0,false)).join('')||'<small>Todas as peças estão na montagem.</small>';
+ const ind=indents(S.s3);$('#prgI').innerHTML=S.s3.map((id,i)=>blkHtml(id,i+1,ind[i],true)).join('')||'<small>Arrastem para aqui as peças, pela ordem certa.</small>';
+ $$('.blk').forEach(b=>{b.ondragstart=e=>{r3.dragId=b.dataset.id;r3.dragFrom=b.dataset.from;b.classList.add('drag');e.dataTransfer.setData('text/plain',b.dataset.id)};b.ondragend=()=>b.classList.remove('drag');
+  if(b.dataset.from==='pal')b.onclick=()=>{S.s3.push(b.dataset.id);r3.run=null;sfx.click();save();draw3()}});
+ $$('#prgI [data-up],#prgI [data-dn]').forEach(x=>x.onclick=()=>{const p=+(x.dataset.up??x.dataset.dn),q=x.dataset.up!=null?p-1:p+1;if(q<0||q>=S.s3.length)return;[S.s3[p],S.s3[q]]=[S.s3[q],S.s3[p]];r3.run=null;sfx.click();save();draw3()});
+ $$('#prgI [data-rm]').forEach(x=>x.onclick=()=>{S.s3.splice(+x.dataset.rm,1);r3.run=null;sfx.click();save();draw3()});
+ show3()}
+function prep3(){r3.run=exec3(S.s3);r3.pos=-1;if(r3.run.err&&!r3.run.steps.length){show3();sfx.err();return false}return true}
+function adv3(){if(!r3.run||r3.pos>=r3.run.steps.length-1){if(r3.run&&r3.run.err&&r3.pos===r3.run.steps.length-1){show3(true);sfx.err()}return false}r3.pos++;sfx.step();show3(r3.pos===r3.run.steps.length-1);return r3.pos<r3.run.steps.length-1}
+function show3(final){$$('#prgI .blk').forEach(b=>b.classList.remove('hl','bad'));const o=$('#out3'),tb=$('#tr3');if(!o)return;
+ if(!r3.run){o.innerHTML='';tb.innerHTML='';return}
+ const rs=r3.run,s=rs.steps[r3.pos];
+ if(s){const b=$$('#prgI .blk')[s.line];b&&b.classList.add('hl')}
+ tb.innerHTML=rs.steps.slice(0,r3.pos+1).filter(x=>x.ch||x.out.length).map((x,k,arr)=>`<tr><td>${k+1}</td><td>${x.line+1}</td><td class="${x.ch==='i'?'ch':''}">${x.v.i??''}</td><td class="${x.ch==='total'?'ch':''}">${x.v.total??''}</td><td>${esc(x.out.join(' '))}</td></tr>`).join('');
+ const showErr=rs.err&&(final||!rs.steps.length);
+ if(showErr&&rs.line>=0){const b=$$('#prgI .blk')[rs.line];b&&b.classList.add('bad')}
+ o.innerHTML=esc((s?s.out:[]).join('\n'))+(showErr?`<span class="e">${(s&&s.out.length)?'\n':''}Erro${rs.line>=0?' na linha '+(rs.line+1):''}: ${esc(rs.err)}</span>`:'')+(final&&!rs.err?'\n— fim da execução —':'')}
+
+/* ---------- SALA 4: encaixar fluxograma ---------- */
+const DIM={term:[130,40],io:[204,44],proc:[200,44],dec:[190,72]};
+const shp=(s,w,h)=>s==='term'?`<rect class="sh" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:s==='io'?`<polygon class="sh" points="${-w/2+16},${-h/2} ${w/2},${-h/2} ${w/2-16},${h/2} ${-w/2},${h/2}"/>`:s==='proc'?`<rect class="sh" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`:`<polygon class="sh" points="0,${-h/2} ${w/2},0 0,${h/2} ${-w/2},0"/>`;
+const PC=[
+ {id:'p1',s:'io',t:'Ler n',k:'read'},{id:'p2',s:'proc',t:'Ler n',k:'read'},
+ {id:'p3',s:'proc',t:'passos ← 0 ; maior ← n',k:'init'},
+ {id:'p4',s:'dec',t:'n ≠ 1 ?',k:'ne1'},{id:'p5',s:'dec',t:'n = 1 ?',k:'eq1'},
+ {id:'p6',s:'dec',t:'n MOD 2 = 0 ?',k:'par'},{id:'p7',s:'dec',t:'n MOD 2 = 1 ?',k:'imp'},
+ {id:'p8',s:'proc',t:'n ← n DIV 2',k:'half'},{id:'p9',s:'proc',t:'n ← 3 * n + 1',k:'tri'},{id:'p12',s:'proc',t:'n ← n * 2',k:'dbl'},
+ {id:'p10',s:'io',t:'Escrever passos, maior',k:'wr'},{id:'p11',s:'io',t:'Escrever n',k:'wrn'}];
+const KSH={read:'io',wr:'io',wrn:'io',init:'proc',half:'proc',tri:'proc',dbl:'proc',ne1:'dec',eq1:'dec',par:'dec',imp:'dec'};
+const NODES={
+ ini:{x:270,y:40,fix:{s:'term',t:'Início',k:'ini'},nx:'ler'},
+ ler:{x:270,y:108,nx:'init'},
+ init:{x:270,y:180,nx:'loop'},
+ loop:{x:270,y:268,dec:true,yes:'cond',no:'wr'},
+ cond:{x:270,y:380,dec:true,yes:'half',no:'trip'},
+ half:{x:470,y:465,nx:'pas'},
+ trip:{x:130,y:465,nx:'pas'},
+ pas:{x:270,y:550,fix:{s:'proc',t:'passos ← passos + 1',k:'pas'},nx:'dmx'},
+ dmx:{x:270,y:640,fix:{s:'dec',t:'n > maior ?',k:'gt'},dec:true,yes:'mx',no:'loop'},
+ mx:{x:500,y:640,fix:{s:'proc',t:'maior ← n',k:'mx'},nx:'loop'},
+ wr:{x:530,y:268,nx:'fim'},
+ fim:{x:530,y:345,fix:{s:'term',t:'Fim',k:'fim'}}};
+const SLOTS=['ler','init','loop','cond','half','trip','wr'];
+const EDGES=[['M270,60 V86'],['M270,130 V158'],['M270,202 V232'],['M270,304 V344','Sim',278,322],['M365,268 H428','Não',372,258],['M530,290 V325'],['M365,380 H470 V443','Sim',372,370],['M175,380 H130 V443','Não',140,370],['M470,487 V508 H270 V528'],['M130,487 V508 H270',null,0,0,1],['M270,572 V604'],['M365,640 H400','Sim',368,630],['M270,676 V720 H12 V214 H270','Não',278,694],['M500,662 V720 H270',null,0,0,1]];
+let r4={sel:null,busy:false,v:{},out:'',hot:null,bad:null};
+R[4]=()=>{r4.v={};r4.out='';r4.hot=null;r4.bad=null;
+ $('#main').innerHTML=hdr(4,'O mapa do algoritmo de verificação ficou com 7 buracos. Encaixem as peças nos lugares tracejados: arrastem a peça para o lugar, ou cliquem na peça e depois no lugar. Há peças-armadilha, algumas com o <b>símbolo errado</b>. Depois executem com <b>n = 7</b>: o algoritmo conta quantos passos leva n a chegar a 1 e qual foi o maior valor atingido. <b>O código é o valor de passos seguido do valor de maior.</b>')+
+ `<div class="fl"><div class="cv"><svg id="fsv" viewBox="0 0 640 760" role="img" aria-label="Fluxograma com lugares para encaixar"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f2a8a"/></marker></defs><g id="fg"></g></svg></div>
+ <div><h4 style="margin:0 0 6px">Peças</h4><div class="pcs" id="pcs"></div>
+ <div class="row" style="margin-top:12px"><label for="nIn">n =</label><input type="number" id="nIn" value="7" min="1" max="999" style="width:90px"></div>
+ <div class="bar"><button class="btn" id="run4">Executar</button><button class="btn ghost" id="clr4">Retirar peças</button></div>
+ <div class="vars"><div>n<b id="vn">–</b></div><div>passos<b id="vp">–</b></div><div>maior<b id="vm">–</b></div></div>
+ <div class="out" id="out4" style="margin-top:8px"></div></div></div>`+lockbox(4);
+ bindRoom(4);draw4();
+ $('#run4').onclick=run4;$('#clr4').onclick=()=>{if(r4.busy)return;S.s4={};r4.sel=null;r4.bad=null;r4.out='';save();sfx.click();draw4()}};
+function draw4(){const g=$('#fg');if(!g)return;const used=new Set(Object.values(S.s4));
+ g.innerHTML=EDGES.map(e=>`<path class="e" d="${e[0]}" ${e[4]?'':'marker-end="url(#ar)"'}/>${e[1]?`<text class="lab" x="${e[2]}" y="${e[3]}">${e[1]}</text>`:''}`).join('')+
+ Object.entries(NODES).map(([k,n])=>{const p=n.fix||PC.find(x=>x.id===S.s4[k]);const cls=`nd ${r4.hot===k?'hot':''} ${r4.bad===k?'bad':''}`;
+  if(!p){const[w,h]=n.dec?DIM.dec:DIM.proc;return`<g class="${cls}" data-n="${k}" transform="translate(${n.x},${n.y})"><rect class="slot ${r4.sel?'sel':''}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10"/><text>encaixar aqui</text></g>`}
+  const[w,h]=DIM[p.s];return`<g class="${cls}" data-n="${k}" transform="translate(${n.x},${n.y})">${shp(p.s,w,h)}<text>${esc(p.t)}</text></g>`}).join('');
+ $('#pcs').innerHTML=PC.filter(p=>!used.has(p.id)).map(p=>`<button class="pc ${r4.sel===p.id?'sel':''}" draggable="true" data-p="${p.id}"><svg viewBox="-30 -17 60 34">${shp(p.s,p.s==='dec'?56:54,p.s==='dec'?32:24).replace('class="sh"','')}</svg><span>${esc(p.t)}</span></button>`).join('')||'<small>Todas as peças estão no mapa.</small>';
+ $$('.pc').forEach(b=>{b.onclick=()=>{r4.sel=r4.sel===b.dataset.p?null:b.dataset.p;sfx.click();draw4()};b.ondragstart=e=>{r4.sel=b.dataset.p;e.dataTransfer.setData('text/plain',b.dataset.p)}});
+ $$('#fg .nd').forEach(n=>{const k=n.dataset.n;if(NODES[k].fix)return;
+  n.onclick=()=>{if(r4.busy)return;if(r4.sel){S.s4[k]=r4.sel;r4.sel=null;r4.bad=null;sfx.click();save();draw4()}else if(S.s4[k]){delete S.s4[k];sfx.click();save();draw4()}};
+  n.ondragover=e=>e.preventDefault();n.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain')||r4.sel;if(!id||r4.busy)return;S.s4[k]=id;r4.sel=null;r4.bad=null;sfx.click();save();draw4()}});
+ $('#vn').textContent=r4.v.n??'–';$('#vp').textContent=r4.v.passos??'–';$('#vm').textContent=r4.v.maior??'–';$('#out4').textContent=r4.out}
+async function run4(){if(r4.busy)return;const miss=SLOTS.filter(k=>!S.s4[k]);if(miss.length){r4.out=`Faltam ${miss.length} peça(s) no mapa.`;sfx.err();draw4();return}
+ for(const k of SLOTS){const p=PC.find(x=>x.id===S.s4[k]);if(p.s!==KSH[p.k]){r4.bad=k;r4.out=`Símbolo errado: "${p.t}" não usa ${p.s==='proc'?'o retângulo':p.s==='io'?'o paralelogramo':'o losango'}. ${KSH[p.k]==='io'?'Leituras e escritas usam o paralelogramo.':KSH[p.k]==='dec'?'Condições usam o losango.':'Cálculos e atribuições usam o retângulo.'}`;sfx.err();draw4();return}
+  if(!!NODES[k].dec!==(p.s==='dec')){r4.bad=k;r4.out=NODES[k].dec?'Este ponto do mapa tem duas saídas (Sim e Não): precisa de uma condição.':'Este ponto do mapa tem uma só saída: uma condição não cabe aqui.';sfx.err();draw4();return}}
+ const nIn=parseInt($('#nIn').value,10);if(!(nIn>=1)){r4.out='Escolham um n inteiro maior ou igual a 1.';sfx.err();draw4();return}
+ r4.busy=true;r4.bad=null;r4.v={};r4.out='';$('#run4').disabled=true;const v=r4.v;let cur='ini',steps=0,out=[],fail=null;
+ const need=(...a)=>{for(const x of a)if(v[x]===undefined){fail=`A variável ${x} é usada antes de ter valor.`;return false}return true};
+ const fast=nIn!==7?4:150;
+ while(cur){const N=NODES[cur],p=N.fix||PC.find(x=>x.id===S.s4[cur]);r4.hot=cur;draw4();sfx.step();await sleep(fast);
+  if(++steps>1500){fail='O fluxograma entrou num ciclo infinito.';break}
+  let go=N.nx,k=p.k;
+  if(k==='read')v.n=nIn;else if(k==='init'){if(!need('n'))break;v.passos=0;v.maior=v.n}
+  else if(k==='half'){if(!need('n'))break;v.n=Math.trunc(v.n/2)}else if(k==='tri'){if(!need('n'))break;v.n=3*v.n+1}else if(k==='dbl'){if(!need('n'))break;v.n=2*v.n}
+  else if(k==='pas'){if(!need('passos'))break;v.passos++}else if(k==='mx'){if(!need('n'))break;v.maior=v.n}
+  else if(k==='wr'){if(!need('passos','maior'))break;out.push(`passos = ${v.passos}   maior = ${v.maior}`)}else if(k==='wrn'){if(!need('n'))break;out.push(`n = ${v.n}`)}
+  else if(N.dec){let c;if(k==='ne1'){if(!need('n'))break;c=v.n!==1}else if(k==='eq1'){if(!need('n'))break;c=v.n===1}else if(k==='par'){if(!need('n'))break;c=v.n%2===0}else if(k==='imp'){if(!need('n'))break;c=v.n%2===1}else if(k==='gt'){if(!need('n','maior'))break;c=v.n>v.maior}go=c?N.yes:N.no}
+  else if(k==='fim')go=null;
+  r4.out=out.join('\n');cur=go}
+ if(fail){r4.bad=r4.hot;r4.out=(out.join('\n')+'\nErro: '+fail).trim();sfx.err()}else{r4.hot=null;r4.out=(out.join('\n')||'(o fluxograma não escreveu nada)')+'\n— fim da execução —';sfx.ok()}
+ r4.busy=false;$('#run4').disabled=false;draw4()}
+
+/* ---------- SALA 5 ---------- */
+const A5=[
+ {id:'A',t:'A: média de N valores',l:['LER n','soma ← 0','PARA i DE 1 ATÉ n - 1 FAZER','   LER valor','   soma ← soma + valor','FIM PARA','ESCREVER soma / n'],
+  ph:'Ex.: 3; 4, 6, 8  (n; valores)',
+  run:s=>{const m=s.split(';');const n=parseInt(m[0],10);const vals=(m[1]||'').split(/[ ,]+/).filter(Boolean).map(Number);if(!(n>=1)||vals.some(isNaN))return{e:'Escrevam n, ponto e vírgula, e os valores separados por vírgulas.'};if(vals.length<n)return{e:`Para n = ${n} são precisos ${n} valores.`};
+   const r=x=>Math.round(x*100)/100;return{bug:String(r(vals.slice(0,n-1).reduce((a,b)=>a+b,0)/n)),ok:String(r(vals.slice(0,n).reduce((a,b)=>a+b,0)/n))}}},
+ {id:'B',t:'B: aprovação',l:['LER nota','SE nota > 9.5 ENTÃO','   ESCREVER "Aprovado"','SENÃO','   ESCREVER "Reprovado"','FIM SE'],
+  ph:'Ex.: 12  (uma nota)',
+  run:s=>{const x=parseFloat(s.replace(',','.'));if(isNaN(x))return{e:'Escrevam uma nota, por exemplo 12.'};return{bug:x>9.5?'Aprovado':'Reprovado',ok:x>=9.5?'Aprovado':'Reprovado'}}},
+ {id:'C',t:'C: contar positivos até 0',l:['conta ← 0','LER x','ENQUANTO x <> 0 FAZER','   SE x > 0 ENTÃO','      conta ← conta + 1','   FIM SE','FIM ENQUANTO','ESCREVER conta'],
+  ph:'Ex.: 5, -2, 3, 0  (valores lidos)',
+  run:s=>{const vals=s.split(/[ ,;]+/).filter(Boolean).map(Number);if(!vals.length||vals.some(isNaN))return{e:'Escrevam os valores separados por vírgulas, a terminar em 0.'};const z=vals.indexOf(0);if(z<0)return{e:'A sequência tem de terminar com 0.'};
+   return{bug:vals[0]!==0?'o programa nunca termina (ciclo infinito)':'0',ok:String(vals.slice(0,z).filter(x=>x>0).length)}}}];
+R[5]=()=>{if(!S.s5)S.s5={marks:{},demo:{}};
+ $('#main').innerHTML=hdr(5,'Três algoritmos de outros gabinetes falham. Encontrem em cada um a linha com o erro (cliquem nela para a marcar) e <b>provem o erro com um caso de teste</b>: o simulador corre o algoritmo com erro e o algoritmo corrigido; o erro fica demonstrado quando os resultados diferem. Se falta uma linha, a linha errada é a do sítio onde ela devia estar. <b>O código é formado pelos números das linhas com erro, em A, B e C.</b>')+
+ `<div class="algs">${A5.map(a=>`<div class="alg"><h4>${esc(a.t)}</h4>${a.l.map((l,i)=>`<div class="cl ${S.s5.marks[a.id]===i+1?'mk':''}" data-a="${a.id}" data-l="${i+1}"><span class="ln">${i+1}</span>${esc(l)}</div>`).join('')}
+ <div class="tst"><label for="t${a.id}"><small>Caso de teste</small></label><input type="text" id="t${a.id}" placeholder="${esc(a.ph)}" value="${esc((S.s5.demo[a.id]||{}).inp||'')}"><button class="btn ghost" data-t="${a.id}">Testar</button><div class="res" id="r${a.id}"></div></div></div>`).join('')}</div>`+
+ lockbox(5,'O auditor só aceita o código com os três erros demonstrados por casos de teste.');
+ bindRoom(5,()=>{const miss=A5.filter(a=>!(S.s5.demo[a.id]||{}).ok).map(a=>a.id);return miss.length?`Falta demonstrar o erro de: ${miss.join(', ')}.`:''});
+ $$('.cl').forEach(c=>c.onclick=()=>{const a=c.dataset.a,l=+c.dataset.l;S.s5.marks[a]=S.s5.marks[a]===l?null:l;sfx.click();save();$$(`.cl[data-a="${a}"]`).forEach(x=>x.classList.toggle('mk',+x.dataset.l===S.s5.marks[a]))});
+ A5.forEach(a=>showT(a));
+ $$('[data-t]').forEach(b=>b.onclick=()=>{const a=A5.find(x=>x.id===b.dataset.t),inp=$('#t'+a.id).value;const r=a.run(inp);S.s5.demo[a.id]={inp,r,ok:!r.e&&r.bug!==r.ok};save();r.e?sfx.err():S.s5.demo[a.id].ok?sfx.ok():sfx.step();showT(a)})};
+function showT(a){const d=S.s5.demo[a.id],el=$('#r'+a.id);if(!d||!el)return;const r=d.r;
+ if(r.e){el.className='res no';el.textContent=r.e;return}
+ el.className='res '+(d.ok?'ok':'');el.innerHTML=`Com erro: <b>${esc(r.bug)}</b><br>Corrigido: <b>${esc(r.ok)}</b><br>${d.ok?'Erro demonstrado.':'Os resultados são iguais: este caso não revela o erro.'}`}
+
+/* ---------- SERVIDOR ---------- */
+R[6]=()=>{$('#main').innerHTML=hdr(6,'O servidor pede a chave de acesso. A chave é calculada por este algoritmo, a partir dos códigos que obtiveram. Executem-no à mão (ou numa folha de traçagem) e introduzam o resultado.')+
+ `<pre class="out">ALGORITMO ChaveServidor
+   VARIÁVEL a, b, c, d, chave : inteiro
+   LER a    // código da Sala 1
+   LER b    // código da Sala 3
+   LER c    // código da Sala 4
+   LER d    // código da Sala 5
+   chave ← (a + b + c + d) MOD 10000
+   ESCREVER chave
+FIM ALGORITMO</pre>`+lockbox(6);bindRoom(6)};
+
+/* ---------- CERTIFICADO ---------- */
+R.cert=()=>{const e=S.end||{el:S.el,pen:S.pen},d=new Date(e.at||Date.now()),ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+ const mem=S.members.filter(Boolean),tot=e.el+e.pen;
+ $('#main').innerHTML=`<div class="cert"><small>Agência de Algoritmos · UC 00245 Desenvolver algoritmos</small><h2>Servidor desbloqueado</h2><p>O gabinete <b>${esc(S.team)}</b> provou as cinco competências da agência em ${ds}.</p><div class="big">${fmt(tot)}</div>
+ <div class="scroll"><table><tbody><tr><th>Tempo de jogo</th><td>${fmt(e.el)}</td></tr><tr><th>Penalizações por pistas</th><td>${Math.round(e.pen/60)} min (${nHints()} pista${nHints()===1?'':'s'})</td></tr><tr><th>Tentativas de código erradas</th><td>${S.tries}</td></tr><tr><th>Dentro do tempo previsto (${S.dur} min)</th><td>${tot<=S.dur*60?'Sim':'Não'}</td></tr>${mem.length?`<tr><th>Consultores</th><td>${esc(mem.join(', '))}</td></tr>`:''}</tbody></table></div>
+ <div class="bar" style="justify-content:center"><button class="btn co" id="cp">Copiar resultado para o formador</button><button class="btn ghost" id="again">Ver salas</button></div><p class="dim" id="cpMsg"></p>
+ <pre class="out" id="cpTxt" hidden></pre></div>`;
+ $('#again').onclick=()=>open(1);
+ $('#cp').onclick=async()=>{const lines=[`AUDITORIA À AGÊNCIA · ${S.team} · ${ds}`,`Tempo total: ${fmt(tot)} (jogo ${fmt(e.el)} + pistas ${Math.round(e.pen/60)} min) · Pistas: ${nHints()} · Tentativas erradas: ${S.tries}`];
+  if(mem.length){lines.push('','CARTÕES DE VERIFICAÇÃO');ROOMS.filter(r=>r.q).forEach(r=>{lines.push(`Sala ${r.n} · ${r.q}`);mem.forEach((m,i)=>lines.push(`  ${m}: ${((S.answers[r.n]||{})[i]||'(sem resposta)').replace(/\s+/g,' ')}`))})}
+  const txt=lines.join('\n');try{await navigator.clipboard.writeText(txt);$('#cpMsg').textContent='Copiado. Colem num e-mail ou documento para o formador.'}catch(err){$('#cpTxt').hidden=false;$('#cpTxt').textContent=txt;$('#cpMsg').textContent='Não foi possível copiar automaticamente: selecionem o texto abaixo.'}}};
+
+/* ---------- arranque ---------- */
+function enter(){$('#boot').hidden=true;$('#app').hidden=false;S.running=true;$('#hTeam').textContent=S.team+(S.members.filter(Boolean).length?' · '+S.members.filter(Boolean).join(', '):'');$('#snd').textContent=S.sound?'Som ligado':'Som desligado';head();plan();
+ if(S.end)R.cert();else{const n=Math.min(S.cur||1,6);open(S.solved.includes(n)||n===1||S.solved.includes(n-1)?n:1)}save()}
+function fillBoot(){$('#team').value=S.team||'';for(let i=0;i<5;i++)$('#m'+(i+1)).value=S.members[i]||'';$('#dur').value=S.dur;$('#hp').value=S.hp;$('#cards').checked=S.cards;$('#durTxt').textContent=`Têm ${S.dur} minutos. Cada pista acrescenta ${S.hp} minutos ao vosso tempo.`;$('#cont').hidden=!(S.solved.length||S.el>0)}
+function boot(d){const ls=load();if(d&&d.solved)S=Object.assign(fresh(),d);else if(ls)S=Object.assign(fresh(),ls);
+ window.claude?.hot?.snapshot?.(()=>S);fillBoot();if(d&&d.solved&&!$('#boot').hidden&&d.running)enter()}
+$('#go').onclick=()=>{ac();const team=$('#team').value.trim();if(!team){$('#bootErr').textContent='Escrevam o nome do gabinete.';$('#team').focus();return}
+ const keep={dur:S.dur,hp:S.hp,cards:S.cards,sound:S.sound};const start=()=>{S=Object.assign(fresh(),keep);S.team=team;S.members=[1,2,3,4,5].map(i=>$('#m'+i).value.trim()).filter(Boolean);$('#bootErr').textContent='';sfx.open();enter()};
+ if(S.solved.length||S.el>30)modal('<h3>Começar de novo?</h3><p>Há um jogo guardado neste computador. Começar de novo apaga-o.</p>',[{t:'Começar de novo',c:'co',f:start},{t:'Cancelar',c:'ghost'}]);else start()};
+$('#cont').onclick=()=>{ac();sfx.click();enter()};
+$('#profBtn').onclick=()=>{$('#prof').hidden=!$('#prof').hidden};
+$('#pinOk').onclick=()=>{if($('#pin').value==='245'){$('#profIn').hidden=false;$('#profMsg').textContent=''}else{$('#profMsg').textContent='';$('#profIn').hidden=true;$('#bootErr').textContent='PIN errado.'}};
+$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
+$('#dur').onchange=()=>{S.dur=Math.max(10,Math.min(240,parseInt($('#dur').value,10)||100));fillBoot();save()};
+$('#hp').onchange=()=>{S.hp=Math.max(0,Math.min(30,parseInt($('#hp').value,10)||0));fillBoot();save()};
+$('#cards').onchange=()=>{S.cards=$('#cards').checked;save()};
+$('#showSol').onclick=()=>{$('#sol').hidden=!$('#sol').hidden};
+let rc=0;$('#reset').onclick=()=>{if(!rc){rc=1;$('#profMsg').textContent='Cliquem outra vez para confirmar.';setTimeout(()=>{rc=0},4000);return}const keep={dur:S.dur,hp:S.hp,cards:S.cards,sound:S.sound};S=Object.assign(fresh(),keep);save();fillBoot();rc=0;$('#profMsg').textContent='Jogo apagado neste computador.'};
+$('#snd').onclick=()=>{S.sound=!S.sound;$('#snd').textContent=S.sound?'Som ligado':'Som desligado';save()};
+$('#exit').onclick=()=>{S.running=false;save();$('#app').hidden=true;$('#boot').hidden=false;fillBoot();$('#cont').textContent='Continuar jogo (pausado)'};
+$('#team').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+const h=window.claude?.hot;h&&h.ready?h.ready(boot):boot(null);
+}
+</script>
+</body>
+</html>

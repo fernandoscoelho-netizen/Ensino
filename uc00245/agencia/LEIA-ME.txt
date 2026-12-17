@@ -1,0 +1,21 @@
+AGÊNCIA DE ALGORITMOS · UC 00245
+
+Conteúdo
+  index.html            abre logo o simulador
+  simulador/index.html  simulador da campanha (contratos C1 a C8)
+  escape-room/index.html escape room «Auditoria à Agência»
+
+Publicar no GitHub Pages (repositório Ensino)
+1. Descompactar o zip.
+2. No GitHub, abrir o repositório Ensino, entrar na pasta uc00245
+   (a mesma do ÓRION-7) e usar «Add file > Upload files».
+3. Arrastar a pasta «agencia» inteira e fazer «Commit changes».
+4. Esperar 1 a 2 minutos. Os endereços ficam:
+   https://fernandoscoelho-netizen.github.io/Ensino/uc00245/agencia/
+   https://fernandoscoelho-netizen.github.io/Ensino/uc00245/agencia/escape-room/
+
+Importante
+- As pastas simulador e escape-room têm de ficar lado a lado dentro de agencia:
+  o botão «Abrir o escape room» do simulador procura ../escape-room/.
+- Funciona também sem internet: basta abrir agencia/index.html no computador.
+- O progresso fica guardado no navegador de cada computador.
