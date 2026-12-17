@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-17T13:04:05+00:00",
+  "gerado": "2026-12-17T13:04:28+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -443,11 +443,29 @@
           "nome": "info",
           "caminho": "uc00245/info",
           "tamanho": 1
+        },
+        {
+          "nome": "agencia/index.html",
+          "caminho": "uc00245/agencia/index.html",
+          "tamanho": 326
+        },
+        {
+          "nome": "agencia/escape-room/index.html",
+          "caminho": "uc00245/agencia/escape-room/index.html",
+          "tamanho": 65315
+        },
+        {
+          "nome": "agencia/simulador/index.html",
+          "caminho": "uc00245/agencia/simulador/index.html",
+          "tamanho": 147832
         }
       ],
       "principal": "uc00245/index.html",
       "paginas": [
-        "uc00245/index.html"
+        "uc00245/index.html",
+        "uc00245/agencia/index.html",
+        "uc00245/agencia/escape-room/index.html",
+        "uc00245/agencia/simulador/index.html"
       ]
     }
   ]
