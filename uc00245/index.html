@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal de Recuperação ÓRION-7</title>
+<meta name="claude:search" content="Simulador web em estilo de agente de IA, com painéis de vidro escuro sobre um fundo aurora verde-água e âmbar e uma animação de fundo onde tarefas entram numa rede neural, são processadas e saem concluídas. Os formandos ajudam o agente ÓRION a recuperar cinco módulos de lógica: classificar entradas, processos e saídas, ordenar etapas, executar pseudocódigo passo a passo, construir um fluxograma e preencher um teste de mesa. Tem conversa com o agente, temporizador, sons, pistas, códigos e certificado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--pan:#fff;--pan2:#eef1f6;--line:#e2e5ec;--ink:#10131c;--dim:#5d6577;--ac:#3a57f5;--onac:#fff;--acs:#e9edff;--ok:#0b8a4b;--oks:#e3f6ec;--bad:#d1242f;--bads:#fdeced;--warn:#b45d00;--warns:#fff3e0;--info:#3a57f5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0d12;--pan:#141720;--pan2:#1c202b;--line:#272c39;--ink:#e9ecf3;--dim:#98a1b3;--ac:#8197ff;--onac:#0b0d12;--acs:#1f2643;--ok:#3ddc84;--oks:#11291d;--bad:#ff6b70;--bads:#33171a;--warn:#f5b544;--warns:#2f2410;--info:#8197ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b0d12;--pan:#141720;--pan2:#1c202b;--line:#272c39;--ink:#e9ecf3;--dim:#98a1b3;--ac:#8197ff;--onac:#0b0d12;--acs:#1f2643;--ok:#3ddc84;--oks:#11291d;--bad:#ff6b70;--bads:#33171a;--warn:#f5b544;--warns:#2f2410;--info:#8197ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.flash{animation:fl .45s}
+@keyframes fl{30%{background:var(--bads)}}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+.code,.code-big,.out,.chip b{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+.btn{min-height:44px;padding:9px 18px;border:1px solid var(--ac);background:var(--ac);color:var(--onac);border-radius:10px;font-weight:600;transition:filter .15s,background .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--pan);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--dim);filter:none}
+.btn.red{background:var(--bads);border-color:transparent;color:var(--bad)}
+.btn.on{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],select{min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+small{color:var(--dim)}
+#boot{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1100px 560px at 50% -10%,var(--acs),transparent 70%)}
+.bootbox{width:min(720px,100%);background:var(--pan);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,44px);box-shadow:0 30px 80px -30px rgba(20,30,80,.25)}
+.agent{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+.agent b{display:block;font-size:16px}.agent small{font-size:13px}
+.bootbox h1{font-size:clamp(30px,5vw,46px);line-height:1.05}
+.sub{color:var(--dim);font-size:17px;margin:12px 0 4px;max-width:60ch}
+.radar{display:flex;align-items:center;justify-content:center;gap:5px;height:84px;margin:22px 0;border-radius:16px;background:var(--pan2);overflow:hidden}
+.radar span{flex:none;width:4px;height:60%;border-radius:4px;background:linear-gradient(var(--ac),#1fb8d0);animation:wave 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.orb{flex:none;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--ac),#1fb8d0,#4fd39a,var(--ac));animation:spin 6s linear infinite;box-shadow:0 0 0 5px var(--acs);position:relative}
+.orb::after{content:"";position:absolute;inset:30%;border-radius:50%;background:var(--pan);opacity:.9}
+.orb.sm{width:32px;height:32px;box-shadow:0 0 0 4px var(--acs)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.row input[type=text]{flex:1 1 220px}
+.err{color:var(--bad)}
+#prof{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#app{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr);height:100vh}
+#app[hidden],#boot[hidden]{display:none}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--pan)}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{display:block;font-size:15px}.brand small{display:block;font-size:12.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stats span{background:var(--pan2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--dim)}
+.stats b{color:var(--ink)}
+.clock{font-size:clamp(20px,2.6vw,26px);font-weight:700;font-variant-numeric:tabular-nums;padding:4px 18px;border-radius:999px;background:var(--acs);color:var(--ac)}
+.clock.warn{background:var(--warns);color:var(--warn)}
+.clock.crit{background:var(--bads);color:var(--bad);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.5}}
+#mods{border-right:1px solid var(--line);background:var(--pan);padding:16px 12px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#mods::before{content:"Módulos de lógica";font-size:12px;color:var(--dim);padding:0 6px 4px;font-weight:600}
+.mod{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid transparent;border-radius:12px;background:transparent;min-height:58px}
+.mod:hover{background:var(--pan2)}
+.mod b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pan2);color:var(--dim);font-size:13px}
+.mod span{font-size:13.5px;line-height:1.3;font-weight:600}
+.mod small{display:block;font-size:12px;font-weight:400}
+.mod i{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+.mod.open i{background:var(--acs);color:var(--ac)}
+.mod.done i,.mod.done b{background:var(--oks);color:var(--ok)}
+.mod.lock i{background:var(--pan2);color:var(--dim)}
+.mod.lock{opacity:.5;cursor:not-allowed}.mod.lock:hover{background:transparent}
+.mod.cur{background:var(--acs)}
+.mod.cur b{background:var(--ac);color:var(--onac)}
+main{overflow:auto;padding:24px clamp(16px,3vw,36px) 36px}
+#agent{border-left:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;min-height:0}
+.ah{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ah b{display:block;font-size:14px}.ah small{font-size:12px}
+#aState::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+#log{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+#log p{margin:0;max-width:96%;background:var(--pan2);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:13.5px;line-height:1.45}
+#log p time{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+#log p.ok{background:var(--oks)}#log p.bad{background:var(--bads)}#log p.warn{background:var(--warns)}#log p.info{background:var(--acs)}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:12px}
+.mh small{font-weight:600;color:var(--ac)}
+.mh h2{font-size:clamp(28px,3.6vw,40px);margin-top:4px}
+.brief{max-width:82ch;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:8px 0 20px}
+.donebar{background:var(--oks);color:var(--ok);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pool,.bin{border:1.5px dashed var(--line);border-radius:14px;padding:12px;background:var(--pan);min-height:80px;transition:border-color .15s,background .15s}
+.pool h3,.bin h3{font-size:14px;margin-bottom:8px}
+.bin h3 small{font-weight:400}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.bin.over,.pool.over{border-color:var(--ac);background:var(--acs)}
+.chip{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:13.5px;min-height:44px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.chip b{color:var(--ac);font-weight:600;font-size:12px;margin-right:6px}
+.chip.sel{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.chip.bad{border-color:var(--bad);background:var(--bads)}.chip.good{border-color:var(--ok);background:var(--oks)}
+.pool .chip{display:inline-block;width:auto;margin:4px}
+.seq{list-style:none;margin:0;padding:0;max-width:780px;counter-reset:s}
+.seq li{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:8px 10px;margin:8px 0;cursor:grab;counter-increment:s}
+.seq li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acs);color:var(--ac);font-weight:700;font-size:13px}
+.seq li.drag{opacity:.4}.seq li.over{border-color:var(--ac)}
+.seq li.bad{border-color:var(--bad);background:var(--bads)}.seq li.good{border-color:var(--ok);background:var(--oks)}
+.seq .arr{display:flex;gap:4px}
+.seq .arr button{width:40px;height:40px;border:1px solid var(--line);background:var(--pan);border-radius:10px;color:var(--dim)}
+.m3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.code{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 0;font-size:13.5px}
+.ln{display:flex;gap:12px;padding:2px 14px;min-height:32px;align-items:center;border-left:3px solid transparent}
+.ln .no{color:var(--dim);opacity:.6;width:22px;text-align:right;flex:none}
+.ln code{white-space:pre-wrap;font:inherit}
+.ln.hl{background:var(--acs);border-left-color:var(--ac)}
+.kw{color:var(--ac);font-weight:600}.st{color:var(--ok)}
+.ln select{min-height:32px;padding:2px 8px;font-size:13.5px;border:1px dashed var(--ac);color:var(--ac);background:var(--acs);border-radius:8px;font-family:inherit}
+.ln select.miss{border-color:var(--bad);color:var(--bad);background:var(--bads)}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:12px 14px}
+.box h3{font-size:13px;color:var(--dim);margin-bottom:8px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center}
+th{color:var(--dim);font-weight:600;font-size:12.5px}
+td.ch{color:var(--ac);font-weight:700;background:var(--acs)}
+.out{min-height:60px;background:var(--pan2);padding:10px 12px;border-radius:10px;font-size:13.5px}
+.ins{display:flex;gap:8px;flex-wrap:wrap}
+.ins input{width:90px}
+.tc{display:flex;gap:6px;flex-wrap:wrap}
+.tc button{border:1px solid var(--line);background:var(--pan);border-radius:999px;padding:6px 12px;min-height:40px;font-size:13px}
+.tc button.pass{border-color:var(--ok);background:var(--oks);color:var(--ok)}.tc button.fail{border-color:var(--bad);background:var(--bads);color:var(--bad)}
+.note{font-size:13.5px;color:var(--ac);min-height:22px;margin-top:8px}
+.m4{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+.canvas{border:1px solid var(--line);border-radius:14px;background-color:var(--pan);background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:22px 22px;touch-action:none;overflow:hidden}
+.canvas svg{display:block;width:100%;height:auto;user-select:none}
+.nd path,.nd rect,.nd polygon{fill:var(--pan);stroke:var(--dim);stroke-width:1.5}
+.nd text{fill:var(--ink);font-size:13px;font-family:Inter,"Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.nd text.empty{fill:var(--warn)}
+.nd{cursor:move}
+.nd.sel path,.nd.sel rect,.nd.sel polygon{stroke:var(--ac);stroke-width:2.5}
+.nd.src path,.nd.src rect,.nd.src polygon{stroke:var(--ac);stroke-dasharray:5 3}
+.nd.hot path,.nd.hot rect,.nd.hot polygon{fill:var(--acs);stroke:var(--ac);stroke-width:3}
+.nd.bad path,.nd.bad rect,.nd.bad polygon{stroke:var(--bad);fill:var(--bads)}
+.ed path.v{fill:none;stroke:var(--ac);stroke-width:2}
+.ed path.h{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.ed.sel path.v{stroke:var(--warn)}
+.ed text{fill:var(--ac);font-size:12px;font-weight:600;font-family:Inter,"Segoe UI",sans-serif}
+#ar path{fill:var(--ac)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal button{border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:8px;min-height:70px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pal button:hover{border-color:var(--ac);background:var(--acs)}
+.pal svg{width:60px;height:28px}
+.pal svg *{fill:var(--acs);stroke:var(--ac);stroke-width:2}
+.m5{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.tt input{width:72px;min-height:36px;text-align:center;padding:2px 4px;border-radius:8px;background:var(--pan);border:1px solid var(--line);font-size:15px}
+.tt input.good{border-color:var(--ok);background:var(--oks);color:var(--ok)}.tt input.bad{border-color:var(--bad);background:var(--bads);color:var(--bad)}
+.tt td.l{color:var(--ac);font-weight:700}
+.scroll{overflow-x:auto}
+.q{margin-top:14px}
+.q p{margin:10px 0 4px;font-weight:600}
+.q label{display:inline-flex;gap:6px;align-items:center;margin:4px 6px 4px 0;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer}
+.q label:has(input:checked){border-color:var(--ac);background:var(--acs)}
+#modal{position:fixed;inset:0;background:rgba(10,14,25,.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px;z-index:40}
+#modal[hidden]{display:none}
+.mbox{width:min(520px,100%);background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35)}
+.mbox h3{font-size:22px;margin-bottom:10px}
+.code-big{font-size:clamp(24px,5.5vw,36px);font-weight:700;color:var(--ac);background:var(--acs);letter-spacing:2px;text-align:center;padding:14px;margin:16px 0;border-radius:14px}
+.cert{max-width:760px;border:1px solid var(--line);padding:clamp(20px,4vw,40px);border-radius:22px;background:var(--pan);text-align:center;box-shadow:0 30px 80px -40px rgba(20,30,80,.3)}
+.cert .orb{margin:0 auto 16px;width:64px;height:64px}
+.cert h2{font-size:clamp(28px,4vw,42px);margin:8px 0}
+.cert table{margin:18px 0}
+@media(max-width:1600px){.m4{grid-template-columns:1fr}.m4 .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start}}
+@media(max-width:1180px){#app{grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 230px}#mods{grid-row:2/4}#agent{grid-column:2;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) 260px;height:auto;min-height:100vh}#mods{grid-row:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}#mods::before{display:none}.mod{flex:0 0 210px}#agent{grid-column:1}.m3,.m4,.m5{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* tema Aurora neural */
+:root:root:root{--bg:#0d0f12;--pan:rgba(255,255,255,.06);--pan2:rgba(255,255,255,.08);--line:rgba(255,255,255,.13);--ink:#f2f4f3;--dim:#a2aaa8;--ac:#2fe0c0;--onac:#04120f;--acs:rgba(47,224,192,.14);--ok:#7cf29a;--oks:rgba(124,242,154,.13);--bad:#ff7a6b;--bads:rgba(255,122,107,.15);--warn:#ffc46b;--warns:rgba(255,196,107,.13);color-scheme:dark}
+body,#boot{font-family:"Space Grotesk","Segoe UI",sans-serif;background:radial-gradient(700px 500px at 10% 10%,rgba(47,224,192,.28),transparent 60%),radial-gradient(600px 500px at 90% 30%,rgba(255,170,80,.22),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(255,100,110,.2),transparent 60%),#0d0f12;background-attachment:fixed}
+#app{background:transparent}
+.bootbox,.box,.code,.brief,.mbox,.cert,.canvas,header,#mods,#agent{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(255,255,255,.05)}
+.bootbox,.box,.code,.brief,.mbox,.cert,.canvas{border-radius:22px;box-shadow:0 20px 60px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.bootbox h1{font-size:54px;font-weight:600;background:linear-gradient(90deg,#fff,#2fe0c0 60%,#ffc46b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mh h2{font-weight:600}
+.btn{border-radius:999px;background:linear-gradient(90deg,#2fe0c0,#9cf2a8);border:0;color:var(--onac)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink)}
+.orb{width:56px;height:56px;background:radial-gradient(circle at 35% 30%,#fff 0 6%,transparent 25%),conic-gradient(#2fe0c0,#ffc46b,#ff7a6b,#2fe0c0);filter:saturate(1.2);box-shadow:0 0 40px rgba(47,224,192,.6)}.orb::after{display:none}
+.orb.sm{width:30px;height:30px;box-shadow:0 0 18px rgba(47,224,192,.6)}
+.clock{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}
+#log p{border-radius:18px 18px 18px 6px}
+.mod.cur{background:rgba(47,224,192,.14);box-shadow:inset 0 0 0 1px rgba(47,224,192,.4)}
+.radar{background:rgba(255,255,255,.05)}.radar span{background:linear-gradient(#2fe0c0,#ffc46b)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.95}
+#app,#boot{position:relative;z-index:1}
+#boot{background:transparent}
+header,#mods,#agent{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(15,17,21,.9)}
+.bootbox,.mbox{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,25,30,.86)}
+main .box,main .code,main .brief,main .cert,main .canvas,main .pool,main .bin,main .seq li,main .chip{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:rgba(20,23,28,.74)}
+.nd text,.ed text{font-family:"Space Grotesk",sans-serif}
+.nd path,.nd rect,.nd polygon{fill:#171b20}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<section id="boot">
+ <div class="bootbox">
+  <div class="agent"><div class="orb"></div><div><b>ÓRION</b><small>Agente de IA da estação orbital · modo de segurança</small></div></div>
+  <h1>Ajudem-me a recuperar a minha lógica.</h1>
+  <p class="sub">O controlo térmico falhou e 5 dos meus módulos de raciocínio ficaram bloqueados. Reativem-nos por ordem, com algoritmos, antes que a estação sobreaqueça.</p>
+  <div class="radar" id="radar" aria-hidden="true"></div>
+  <div class="row">
+   <input type="text" id="team" maxlength="40" placeholder="Nome da equipa" aria-label="Nome da equipa">
+   <button class="btn" id="go">Iniciar missão</button>
+  </div>
+  <div class="row" id="contRow" hidden><button class="btn ghost" id="cont">Continuar progresso guardado</button></div>
+  <div class="row">
+   <input type="text" id="rcode" maxlength="20" placeholder="Código de acesso (para retomar)" aria-label="Código de acesso">
+   <button class="btn ghost" id="resume">Retomar</button>
+   <button class="btn ghost" id="profBtn">Formador</button>
+  </div>
+  <p class="err" id="bootErr"></p>
+  <div id="prof" hidden>
+   <div class="row"><label for="dur">Duração de cada missão (minutos)</label><input type="number" id="dur" min="5" max="120" style="width:90px"></div>
+   <div class="row"><button class="btn red" id="reset">Repor progresso deste PC</button><small id="resetMsg"></small></div>
+  </div>
+ </div>
+</section>
+
+<div id="app" hidden>
+ <header>
+  <div class="brand"><div class="orb sm"></div><div><b>ÓRION · Recuperação</b><small id="hTeam"></small></div></div>
+  <div class="stats"><span>Penalizações <b id="hPen">0 s</b></span><span>Pistas <b id="hHint">0</b></span></div>
+  <div class="clock" id="clock" aria-live="off">25:00</div>
+  <div class="row" style="margin:0"><button class="btn ghost" id="snd">Som: ligado</button><button class="btn ghost" id="exit">Sair</button></div>
+ </header>
+ <nav id="mods" aria-label="Módulos"></nav>
+ <main id="main"></main>
+ <aside id="agent"><div class="ah"><div class="orb sm"></div><div><b>ÓRION</b><small id="aState">online</small></div></div><div id="log" aria-live="polite"></div></aside>
+</div>
+<div id="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const num=n=>String(Math.round(n*100)/100).replace('.',',');
+const CODES=['SENSOR-31','ROTINA-72','MEDIA-305','FLUXO-648','ORION-245'];
+const MODS=[
+ {n:1,t:'Analisador de Logs',o:'Definir o problema'},
+ {n:2,t:'Sequenciador',o:'Planear etapas'},
+ {n:3,t:'Editor de Pseudocódigo',o:'Pseudocódigo'},
+ {n:4,t:'Construtor de Fluxogramas',o:'Fluxograma'},
+ {n:5,t:'Teste de Mesa',o:'Testar e depurar'}];
+const HINTS={
+ 1:'Uma entrada é algo que o sistema recebe de fora; uma saída é algo que o utilizador vê ou ouve. O que não muda o resultado é irrelevante.',
+ 2:'Não se calcula com dados que ainda não foram lidos, e não se compara uma média que ainda não foi calculada.',
+ 3:'Um acumulador começa sempre no elemento neutro da soma. E atenção ao caso-limite: 30 °C exatos é temperatura normal.',
+ 4:'O losango tem sempre duas saídas: Sim e Não. Ler e Escrever usam o paralelogramo; Início e Fim o terminal.',
+ 5:'Conta quantas vezes a linha 4 (Ler x) é executada. Devia ser 4 vezes.'};
+const KEY='orion7-ufcd245-v1';
+const fresh=()=>({team:'',unlocked:1,done:[],cur:1,dur:25,sound:true,t:{}});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const loadLS=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.t)return d}catch(e){}return null};
+const T=m=>S.t[m]||(S.t[m]={el:0,pen:0,hints:0,err:0});
+
+/* ---------- som ---------- */
+let AC=null;
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+function tone(f,d,type,v,w){if(!S.sound)return;const a=ac();if(!a)return;const t=a.currentTime+(w||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const sfx={
+ click:()=>tone(900,.05,'square',.02),
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.06,i*.09)),
+ err:()=>{tone(150,.3,'sawtooth',.06);tone(110,.35,'sawtooth',.06,.12)},
+ unlock:()=>[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.06,i*.08)),
+ tick:()=>tone(1250,.05,'sine',.04),
+ step:()=>tone(620,.04,'sine',.03),
+ alarm:()=>{tone(680,.2,'square',.05);tone(450,.2,'square',.05,.22)}};
+const flash=()=>{document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash')};
+
+/* ---------- consola ---------- */
+function log(msg,k){const L=$('#log');const p=document.createElement('p');p.className=k||'';const d=new Date();p.textContent=msg;const t=document.createElement('time');t.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');p.appendChild(t);L.appendChild(p);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight;const a=$('#aState');a&&(a.textContent={ok:'módulo estável',bad:'anomalia detetada',warn:'a aguardar',info:'a processar'}[k]||'online')}
+function modal(html,btns){$('#mbox').innerHTML=html+`<div class="bar">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;$('#modal').hidden=false;$('#mbox').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{$('#modal').hidden=true;sfx.click();btns[+x.dataset.i].f&&btns[+x.dataset.i].f()});const f=$('#mbox').querySelector('button');f&&f.focus()}
+
+/* ---------- relógio ---------- */
+const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
+const remain=m=>S.dur*60-T(m).el-T(m).pen;
+function drawClock(){let p=0,h=0;for(const k in S.t){p+=S.t[k].pen;h+=S.t[k].hints}$('#hPen').textContent=p+' s';$('#hHint').textContent=h;if(typeof S.cur!=='number'){$('#clock').textContent='CONCLUÍDO';$('#clock').className='clock';return}const r=remain(S.cur),c=$('#clock');c.textContent=S.done.includes(S.cur)?'CONCLUÍDO':fmt(r);c.className='clock'+(S.done.includes(S.cur)?'':r<0?' crit':r<=120?' warn':'');}
+setInterval(()=>{if($('#app').hidden||!$('#modal').hidden&&false)return;const m=S.cur;if(typeof m!=='number'||S.done.includes(m))return;T(m).el++;const r=remain(m);if(r<=60&&r>0&&r%10===0)sfx.tick();if(r===0){sfx.alarm();log('TEMPO ESGOTADO: sistema em modo crítico. Podem continuar; o tempo extra conta.','bad')}if(r<0&&r%30===0)sfx.alarm();drawClock();if(T(m).el%5===0)save()},1000);
+function pen(sec,why){const x=T(S.cur);x.pen+=sec;x.err++;log(`Validação falhada: ${why} (+${sec} s)`,'bad');sfx.err();flash();drawClock();save()}
+function hint(){const m=S.cur;modal(`<h3>Pista do módulo ${m}</h3><p>Pedir a pista acrescenta 60 s ao tempo da equipa.</p>`,[{t:'Ver pista (+60 s)',f:()=>{T(m).pen+=60;T(m).hints++;drawClock();save();log('Pista: '+HINTS[m],'warn');modal(`<h3>Pista</h3><p>${esc(HINTS[m])}</p>`,[{t:'Fechar'}])}},{t:'Cancelar',c:'ghost'}])}
+function complete(m){const first=!S.done.includes(m);if(first)S.done.push(m);S.unlocked=Math.max(S.unlocked,m+1);save();nav();drawClock();sfx.unlock();log(`MÓDULO ${m} REATIVADO. Código de acesso: ${CODES[m-1]}`,'ok');
+ const nx=m<5?{t:`Abrir módulo ${m+1}`,f:()=>open(m+1)}:{t:'Ver certificado',f:()=>open('cert')};
+ modal(`<h3>Módulo ${m} reativado</h3><p>${esc(MODS[m-1].t)} está de novo operacional. Registem o código na folha de missão: serve para retomar noutro computador.</p><div class="code-big">${CODES[m-1]}</div><p><small>Tempo neste módulo: ${fmt(T(m).el+T(m).pen)} (inclui ${T(m).pen} s de penalizações)</small></p>`,[nx,{t:'Ficar aqui',c:'ghost'}])}
+
+/* ---------- navegação ---------- */
+function nav(){$('#mods').innerHTML=MODS.map(m=>{const st=S.done.includes(m.n)?'done':m.n<=S.unlocked?'open':'lock';return`<button class="mod ${st} ${S.cur===m.n?'cur':''}" data-m="${m.n}" ${st==='lock'?'disabled aria-disabled="true"':''}><b>M${m.n}</b><span>${m.t}<small>${m.o}</small></span><i>${st==='done'?'OK':st==='lock'?'BLOQ.':'ATIVO'}</i></button>`}).join('')+(S.done.length===5?`<button class="mod done ${S.cur==='cert'?'cur':''}" data-m="cert"><b>★</b><span>Certificado<small>Estação estabilizada</small></span><i>FIM</i></button>`:'');
+ $('#mods').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx.click();open(b.dataset.m==='cert'?'cert':+b.dataset.m)})}
+function open(m){if(typeof m==='number'&&m>S.unlocked)return;S.cur=m;save();nav();drawClock();$('#main').scrollTop=0;R[m]()}
+function head(m,brief){const M=MODS[m-1];return`${S.done.includes(m)?`<div class="donebar">Módulo concluído. Código: <b>${CODES[m-1]}</b>. Podem voltar a treinar aqui sem afetar o tempo.</div>`:''}<div class="mh"><div><small>Módulo ${m} · ${M.o}</small><h2>${M.t}</h2></div><button class="btn ghost" id="hint">Pedir pista (+60 s)</button></div><div class="brief">${brief}</div>`}
+const bindHint=()=>{const h=$('#hint');h&&(h.onclick=()=>{sfx.click();hint()})};
+const R={};
+
+/* ---------- MÓDULO 1 ---------- */
+const L1=[['SENSOR_A','leitura de temperatura recebida: 28,4 °C','E'],['SENSOR_B','leitura de temperatura recebida: 31,0 °C','E'],['SENSOR_C','leitura de temperatura recebida: 35,2 °C','E'],['CPU','somar as três leituras','P'],['CPU','dividir a soma por 3 para obter a média','P'],['CPU','comparar a média com o limite de 30 °C','P'],['ECRÃ','mostrar a temperatura média calculada','S'],['SIRENE','emitir alerta sonoro de sobreaquecimento','S'],['ARQUIVO','o painel de controlo foi pintado de azul em 2019','X'],['TURNO','o técnico de serviço chama-se Rui','X']];
+const BINS=[['E','Entrada','dados que o sistema recebe'],['P','Processo','cálculos e decisões'],['S','Saída','o que o utilizador vê ou ouve'],['X','Irrelevante','não afeta o resultado']];
+let m1=null;
+R[1]=()=>{if(!m1)m1={order:shuffle(L1.map((_,i)=>i)),place:{},sel:null,mark:{}};
+ $('#main').innerHTML=head(1,'<b>Problema:</b> a estação tem 3 sensores de temperatura. O sistema tem de calcular a temperatura média e, se ela for superior a 30 °C, emitir um alerta. O registo de eventos ficou misturado. Classifiquem cada registo como <b>Entrada</b>, <b>Processo</b>, <b>Saída</b> ou <b>Irrelevante</b>. Arrastem os registos, ou cliquem num registo e depois na caixa de destino.')+`<div class="pool" data-b="">${'<h3>Registos por classificar</h3>'}<div id="poolI"></div></div><div class="bins">${BINS.map(b=>`<div class="bin" data-b="${b[0]}"><h3>${b[1]} <small>· ${b[2]}</small></h3><div></div></div>`).join('')}</div><div class="bar"><button class="btn" id="v1">Validar classificação</button><button class="btn ghost" id="r1">Baralhar de novo</button></div>`;
+ bindHint();draw1();
+ document.querySelectorAll('[data-b]').forEach(z=>{z.onclick=e=>{if(e.target.closest('.chip'))return;if(m1.sel!=null){move1(m1.sel,z.dataset.b)}};z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');const i=e.dataTransfer.getData('text');if(i!=='')move1(+i,z.dataset.b)}});
+ $('#v1').onclick=val1;$('#r1').onclick=()=>{m1=null;sfx.click();R[1]()}};
+function move1(i,b){if(b)m1.place[i]=b;else delete m1.place[i];m1.sel=null;delete m1.mark[i];sfx.click();draw1()}
+function draw1(){const chip=i=>`<button class="chip ${m1.sel===i?'sel':''} ${m1.mark[i]||''}" draggable="true" data-i="${i}"><b>${L1[i][0]}</b> ${L1[i][1]}</button>`;
+ $('#poolI').innerHTML=m1.order.filter(i=>!m1.place[i]).map(chip).join('')||'<small>Todos os registos foram classificados.</small>';
+ document.querySelectorAll('.bin').forEach(b=>b.lastElementChild.innerHTML=m1.order.filter(i=>m1.place[i]===b.dataset.b).map(chip).join(''));
+ document.querySelectorAll('.chip').forEach(c=>{c.onclick=()=>{const i=+c.dataset.i;m1.sel=m1.sel===i?null:i;sfx.click();draw1()};c.ondragstart=e=>{e.dataTransfer.setData('text',c.dataset.i)}})}
+function val1(){const left=L1.filter((_,i)=>!m1.place[i]).length;if(left){log(`Ainda há ${left} registos por classificar.`,'warn');sfx.err();return}
+ let bad=0;L1.forEach((l,i)=>{const ok=m1.place[i]===l[2];m1.mark[i]=ok?'good':'bad';if(!ok)bad++});draw1();
+ if(bad){if(!S.done.includes(1))pen(30,`${bad} registo(s) mal classificado(s)`);else{sfx.err();log(`${bad} registo(s) mal classificado(s).`,'bad')}}else{sfx.ok();log('Classificação correta: Entradas, Processos e Saídas identificados.','ok');complete(1)}}
+
+/* ---------- MÓDULO 2 ---------- */
+const L2=[['Verificar que os 3 sensores estão ligados',1],['Ler a temperatura do sensor A',2],['Ler a temperatura do sensor B',2],['Ler a temperatura do sensor C',2],['Somar as três leituras',3],['Dividir a soma por 3 para obter a média',4],['Comparar a média com o limite de 30 °C',5],['Mostrar a média e, se passar o limite, ativar o alerta',6]];
+let m2=null;
+R[2]=()=>{if(!m2){let o;do{o=shuffle(L2.map((_,i)=>i))}while(o.every((v,i)=>L2[v][1]===L2[i][1]));m2={order:o,mark:{}}}
+ $('#main').innerHTML=head(2,'<b>Rotina de reinício do controlo térmico.</b> Os 8 passos da rotina foram baralhados. Ordenem-nos do primeiro ao último, arrastando-os ou usando as setas. Pensem nas dependências: que passo precisa do resultado de outro?')+`<ol class="seq" id="seq"></ol><div class="bar"><button class="btn" id="v2">Executar rotina</button><button class="btn ghost" id="r2">Baralhar de novo</button></div>`;
+ bindHint();draw2();$('#v2').onclick=val2;$('#r2').onclick=()=>{m2=null;sfx.click();R[2]()}};
+function draw2(){$('#seq').innerHTML=m2.order.map((v,p)=>`<li draggable="true" data-p="${p}" class="${m2.mark[v]||''}"><span>${L2[v][0]}</span><span class="arr"><button data-u="${p}" aria-label="Subir">▲</button><button data-d="${p}" aria-label="Descer">▼</button></span></li>`).join('');
+ let from=null;
+ document.querySelectorAll('#seq li').forEach(li=>{li.ondragstart=e=>{from=+li.dataset.p;li.classList.add('drag');e.dataTransfer.setData('text',li.dataset.p)};li.ondragend=()=>li.classList.remove('drag');li.ondragover=e=>{e.preventDefault();li.classList.add('over')};li.ondragleave=()=>li.classList.remove('over');li.ondrop=e=>{e.preventDefault();const f=from!=null?from:+e.dataTransfer.getData('text'),t=+li.dataset.p;if(f===t)return;const[x]=m2.order.splice(f,1);m2.order.splice(t,0,x);m2.mark={};sfx.click();draw2()}});
+ document.querySelectorAll('[data-u],[data-d]').forEach(b=>b.onclick=()=>{const p=+(b.dataset.u??b.dataset.d),q=b.dataset.u!=null?p-1:p+1;if(q<0||q>=m2.order.length)return;[m2.order[p],m2.order[q]]=[m2.order[q],m2.order[p]];m2.mark={};sfx.click();draw2();const nb=document.querySelector(`[data-${b.dataset.u!=null?'u':'d'}="${q}"]`);nb&&nb.focus()})}
+async function val2(){const exp=L2.map(l=>l[1]).sort((a,b)=>a-b);let bad=0;m2.mark={};draw2();
+ for(let p=0;p<m2.order.length;p++){const v=m2.order[p],ok=L2[v][1]===exp[p];m2.mark[v]=ok?'good':'bad';if(!ok)bad++;draw2();tone(400+p*60,.06,'sine',.04);log(`Passo ${p+1}: ${L2[v][0]} ... ${ok?'OK':'FALHA'}`,ok?'info':'bad');await sleep(220)}
+ if(bad){if(!S.done.includes(2))pen(30,`${bad} passo(s) fora de ordem`);else sfx.err()}else{sfx.ok();complete(2)}}
+
+/* ---------- MÓDULO 3 ---------- */
+const B3={b1:['0','1','leitura'],b2:['soma + leitura','leitura','soma + 1'],b3:['3','i','2'],b4:['>','<','≥']};
+const sel3=k=>`<select data-k="${k}" aria-label="Lacuna"><option value="">▾ escolher</option>${B3[k].map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select>`;
+const P3=['<span class="kw">Algoritmo</span> MonitorTemperatura','<span class="kw">Variáveis</span> i, leitura, soma, media : real','<span class="kw">Início</span>','  soma ← '+sel3('b1'),'  <span class="kw">Para</span> i ← 1 <span class="kw">Até</span> 3 <span class="kw">Fazer</span>','    <span class="kw">Ler</span> leitura','    soma ← '+sel3('b2'),'  <span class="kw">FimPara</span>','  media ← soma / '+sel3('b3'),'  <span class="kw">Se</span> media '+sel3('b4')+' 30 <span class="kw">Então</span>','    <span class="kw">Escrever</span> <span class="st">"ALERTA: sobreaquecimento"</span>','  <span class="kw">Senão</span>','    <span class="kw">Escrever</span> <span class="st">"Temperatura normal"</span>','  <span class="kw">FimSe</span>','  <span class="kw">Escrever</span> <span class="st">"Média = "</span>, media','<span class="kw">Fim</span>'];
+const CASES3=[[28,31,35],[20,22,24],[30,30,30]];
+function trace3(inp,ch){const st=[],out=[],v={i:'',leitura:'',soma:'',media:''};const push=(l,n,c)=>st.push({l,n,c:c||'',v:{...v},out:out.slice()});
+ push(3,'Início do algoritmo.');
+ if(ch.b1===2){push(4,'ERRO DE EXECUÇÃO: a variável leitura ainda não tem valor.');return{st,out,err:true}}
+ v.soma=ch.b1===0?0:1;push(4,`soma ← ${num(v.soma)}`,'soma');
+ let i;for(i=1;i<=3;i++){v.i=i;push(5,`i = ${i}: ${i} ≤ 3, entra no ciclo.`,'i');v.leitura=inp[i-1];push(6,`Ler leitura → ${num(v.leitura)}`,'leitura');v.soma=ch.b2===0?v.soma+v.leitura:ch.b2===1?v.leitura:v.soma+1;push(7,`soma ← ${num(v.soma)}`,'soma')}
+ v.i=i;push(5,`i = ${i}: ${i} > 3, sai do ciclo.`,'i');
+ const d=ch.b3===0?3:ch.b3===1?v.i:2;v.media=v.soma/d;push(9,`media ← ${num(v.soma)} / ${d} = ${num(v.media)}`,'media');
+ const c=ch.b4===0?v.media>30:ch.b4===1?v.media<30:v.media>=30;push(10,`${num(v.media)} ${B3.b4[ch.b4]} 30 ? ${c?'Verdadeiro':'Falso'}`);
+ if(c){out.push('ALERTA: sobreaquecimento');push(11,'Escreve o alerta.')}else{out.push('Temperatura normal');push(13,'Escreve "Temperatura normal".')}
+ out.push('Média = '+num(v.media));push(15,'Escreve a média.');push(16,'Fim do algoritmo.');return{st,out}}
+const REF3=CASES3.map(c=>trace3(c,{b1:0,b2:0,b3:0,b4:0}).out.join('|'));
+let m3=null;
+R[3]=()=>{if(!m3)m3={ch:{b1:null,b2:null,b3:null,b4:null},inp:[28,31,35],run:null,pos:-1,timer:null,pass:[null,null,null]};
+ $('#main').innerHTML=head(3,'<b>O programa de monitorização foi danificado.</b> Há 4 lacunas no pseudocódigo. Escolham a opção certa em cada uma, executem o programa passo a passo e observem as variáveis. O módulo só reativa quando o programa passa os <b>3 casos de teste</b>, incluindo o caso-limite de 30 °C exatos (deve dar temperatura normal).')+`<div class="m3"><div><div class="code" id="code">${P3.map((l,i)=>`<div class="ln" data-l="${i+1}"><span class="no">${i+1}</span><code>${l}</code></div>`).join('')}</div><p class="note" id="note"></p></div>
+ <div class="side"><div class="box"><h3>Casos de teste</h3><div class="tc">${CASES3.map((c,i)=>`<button data-c="${i}">Caso ${i+1}: ${c.join(' · ')}</button>`).join('')}</div></div>
+ <div class="box"><h3>Entradas (valores lidos pelo Ler)</h3><div class="ins">${[0,1,2].map(i=>`<input type="number" id="in${i}" step="0.1" aria-label="Leitura ${i+1}">`).join('')}</div></div>
+ <div class="box"><h3>Variáveis</h3><table><thead><tr><th>i</th><th>leitura</th><th>soma</th><th>media</th></tr></thead><tbody><tr id="vars"><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+ <div class="box"><h3>Saída</h3><div class="out" id="out"></div></div>
+ <div class="bar" style="margin:0"><button class="btn" id="run">▶ Executar</button><button class="btn ghost" id="step">Passo a passo</button><button class="btn ghost" id="rst">Reiniciar</button></div></div></div>`;
+ bindHint();
+ document.querySelectorAll('#code select').forEach(s=>{const k=s.dataset.k;s.value=m3.ch[k]==null?'':m3.ch[k];s.onchange=()=>{m3.ch[k]=s.value===''?null:+s.value;s.classList.remove('miss');m3.pass=[null,null,null];stop3(true);sfx.click();drawTC()}});
+ [0,1,2].forEach(i=>{const x=$('#in'+i);x.value=m3.inp[i];x.oninput=()=>{m3.inp[i]=parseFloat(x.value.replace(',','.'));stop3(true)}});
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=CASES3[+b.dataset.c];m3.inp=c.slice();[0,1,2].forEach(i=>$('#in'+i).value=c[i]);stop3(true);sfx.click()});
+ $('#run').onclick=()=>{if(m3.timer){stop3();return}if(!prep3())return;$('#run').textContent='❚❚ Pausa';m3.timer=setInterval(()=>{if(!adv3())stop3()},450)};
+ $('#step').onclick=()=>{if(m3.timer)stop3();if(!prep3())return;adv3()};
+ $('#rst').onclick=()=>{stop3(true);sfx.click()};
+ drawTC();show3()};
+function drawTC(){document.querySelectorAll('[data-c]').forEach((b,i)=>b.className=m3.pass[i]===true?'pass':m3.pass[i]===false?'fail':'')}
+function stop3(reset){clearInterval(m3.timer);m3.timer=null;const r=$('#run');r&&(r.textContent='▶ Executar');if(reset){m3.run=null;m3.pos=-1;show3()}}
+function prep3(){if(m3.run&&m3.pos<m3.run.st.length-1)return true;const miss=Object.keys(m3.ch).filter(k=>m3.ch[k]==null);if(miss.length){miss.forEach(k=>document.querySelector(`#code select[data-k="${k}"]`).classList.add('miss'));log(`Erro de compilação: ${miss.length} lacuna(s) por preencher.`,'bad');sfx.err();return false}
+ if(m3.inp.some(x=>!isFinite(x))){log('Erro: todas as entradas têm de ser números.','bad');sfx.err();return false}
+ m3.run=trace3(m3.inp,m3.ch);m3.pos=-1;log(`Execução iniciada com entradas ${m3.inp.map(num).join(', ')}.`,'info');return true}
+function adv3(){if(!m3.run)return false;if(m3.pos>=m3.run.st.length-1)return false;m3.pos++;sfx.step();show3();if(m3.pos===m3.run.st.length-1){fin3();return false}return true}
+function show3(){document.querySelectorAll('#code .ln').forEach(l=>l.classList.remove('hl'));const tr=$('#vars');if(!tr)return;const s=m3.run&&m3.run.st[m3.pos];
+ if(!s){tr.innerHTML='<td></td><td></td><td></td><td></td>';$('#out').textContent='';$('#note').textContent='Pronto a executar.';return}
+ document.querySelector(`#code .ln[data-l="${s.l}"]`).classList.add('hl');
+ tr.innerHTML=['i','leitura','soma','media'].map(k=>`<td class="${s.c===k?'ch':''}">${s.v[k]===''?'':num(s.v[k])}</td>`).join('');
+ $('#out').innerHTML=s.out.map(o=>esc(o)).join('<br>');$('#note').textContent=`Linha ${s.l}: ${s.n}`}
+function fin3(){const r=m3.run,k=CASES3.findIndex(c=>c.every((v,i)=>v===m3.inp[i]));
+ if(r.err){log('O programa terminou com erro de execução.','bad');if(k>=0){m3.pass[k]=false;drawTC()}if(!S.done.includes(3))pen(30,'erro de execução');else sfx.err();return}
+ if(k<0){log(`Execução livre concluída. Saída: ${r.out.join(' / ')}`,'info');return}
+ const ok=r.out.join('|')===REF3[k];m3.pass[k]=ok;drawTC();
+ if(ok){sfx.ok();log(`Caso de teste ${k+1} PASSOU: ${r.out.join(' / ')}`,'ok')}else{log(`Caso de teste ${k+1} FALHOU. Obtido: ${r.out.join(' / ')}`,'bad');if(!S.done.includes(3))pen(30,`caso de teste ${k+1} falhou`);else sfx.err()}
+ if(m3.pass.every(p=>p===true))setTimeout(()=>complete(3),500);else if(ok){const n=m3.pass.findIndex(p=>p!==true);log(`Falta passar o caso de teste ${n+1}.`,'info')}}
+
+/* ---------- MÓDULO 4 ---------- */
+const SH={term:'Terminal',io:'Entrada / Saída',proc:'Processo',dec:'Decisão'};
+const INS=[['Início','term'],['Fim','term'],['Ler T','io'],['T > 30 ?','dec'],['Ligar ventilação','proc'],['Escrever "Arrefecimento ativo"','io'],['Escrever "Temperatura OK"','io']];
+const W4=230,H4=48,HD=72,VW=760,VH=700;
+let m4=null;
+const shp=(s,w,h)=>s==='term'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:s==='io'?`<polygon points="${-w/2+16},${-h/2} ${w/2},${-h/2} ${w/2-16},${h/2} ${-w/2},${h/2}"/>`:s==='proc'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`:`<polygon points="0,${-h/2} ${w/2},0 0,${h/2} ${-w/2},0"/>`;
+R[4]=()=>{if(!m4)m4={nodes:[],edges:[],sel:null,selE:null,link:false,src:null,id:1,busy:false};
+ $('#main').innerHTML=head(4,'<b>Reconstruam o fluxograma do arrefecimento.</b> O algoritmo é: ler a temperatura T; se T for maior que 30, ligar a ventilação e escrever "Arrefecimento ativo"; senão, escrever "Temperatura OK"; terminar. Escolham o <b>símbolo certo</b> para cada instrução, atribuam a instrução no painel lateral e liguem os símbolos com o modo Ligar. O teste envia T = 35, 25 e 30 pelo fluxograma.')+`<div class="m4"><div class="canvas"><svg id="svg" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Área do fluxograma"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g id="lay"></g></svg></div>
+ <div class="side"><div class="box"><h3>Símbolos</h3><div class="pal">${Object.keys(SH).map(s=>`<button data-s="${s}"><svg viewBox="-34 -16 68 32">${shp(s,s==='dec'?60:60,s==='dec'?30:24)}</svg>${SH[s]}</button>`).join('')}</div></div>
+ <div class="box" id="insp"></div>
+ <div class="bar" style="margin:0"><button class="btn ghost" id="lnk">Modo Ligar</button><button class="btn" id="t4">Testar fluxograma</button><button class="btn ghost" id="clr4">Limpar tudo</button></div></div></div>`;
+ bindHint();
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const n=m4.nodes.length;m4.nodes.push({id:m4.id++,s:b.dataset.s,ins:null,x:380+(Math.floor(n/7)%2?-200:0)+(n>=14?260:0),y:45+(n%7)*96});m4.sel=m4.nodes[m4.nodes.length-1].id;m4.selE=null;sfx.click();draw4()});
+ $('#lnk').onclick=()=>{m4.link=!m4.link;m4.src=null;sfx.click();draw4()};
+ $('#t4').onclick=test4;
+ let clr=0;$('#clr4').onclick=()=>{if(!clr){clr=1;$('#clr4').textContent='Confirmar limpeza';setTimeout(()=>{clr=0;const c=$('#clr4');c&&(c.textContent='Limpar tudo')},3000);return}m4.nodes=[];m4.edges=[];m4.sel=m4.selE=m4.src=null;clr=0;$('#clr4').textContent='Limpar tudo';draw4()};
+ const svg=$('#svg');let drag=null;
+ const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+ svg.onpointerdown=e=>{if(m4.busy)return;const g=e.target.closest('.nd'),ed=e.target.closest('.ed');
+  if(g){const n=m4.nodes.find(n=>n.id===+g.dataset.id);if(m4.link){link4(n);return}m4.sel=n.id;m4.selE=null;const p=pt(e);drag={n,dx:p.x-n.x,dy:p.y-n.y};svg.setPointerCapture(e.pointerId);draw4();return}
+  if(ed){m4.selE=+ed.dataset.e;m4.sel=null;sfx.click();draw4();return}
+  m4.sel=m4.selE=null;m4.src=null;draw4()};
+ svg.onpointermove=e=>{if(!drag)return;const p=pt(e);drag.n.x=Math.max(W4/2,Math.min(VW-W4/2,p.x-drag.dx));drag.n.y=Math.max(HD/2,Math.min(VH-HD/2,p.y-drag.dy));draw4(true)};
+ svg.onpointerup=()=>{drag=null};
+ draw4()};
+function link4(n){if(!m4.src){m4.src=n.id;sfx.click();log(`Origem: ${n.ins||SH[n.s]}. Cliquem agora no símbolo de destino.`,'info');draw4();return}
+ const a=m4.nodes.find(x=>x.id===m4.src);m4.src=null;if(a.id===n.id){draw4();return}
+ const outs=m4.edges.filter(e=>e.a===a.id);
+ if(a.s==='dec'){if(outs.length>=2){log('O losango já tem duas saídas (Sim e Não). Apaguem uma primeiro.','warn');sfx.err();draw4();return}const lab=outs.some(e=>e.lab==='Sim')?'Não':'Sim';m4.edges.push({a:a.id,b:n.id,lab});log(`Ligação "${lab}" criada. Podem trocar Sim/Não clicando na seta.`,'info')}
+ else{m4.edges=m4.edges.filter(e=>e.a!==a.id);m4.edges.push({a:a.id,b:n.id,lab:''})}
+ sfx.click();draw4()}
+const hh=n=>n.s==='dec'?HD:H4;
+function epath(e){const a=m4.nodes.find(n=>n.id===e.a),b=m4.nodes.find(n=>n.id===e.b);if(!a||!b)return null;const ty=b.y-hh(b)/2;let sx=a.x,sy=a.y+hh(a)/2;
+ if(a.s==='dec'){sx=a.x+(e.lab==='Não'?-W4/2:W4/2);sy=a.y;const dir=e.lab==='Não'?-1:1;if(ty>sy+10){if((b.x-sx)*dir>8)return{d:`M${sx},${sy}H${b.x}V${ty}`,lx:sx+(e.lab==='Não'?-30:6),ly:sy-8};const ox=sx+dir*22;return{d:`M${sx},${sy}H${ox}V${ty-18}H${b.x}V${ty}`,lx:sx+(e.lab==='Não'?-30:6),ly:sy-8}}if(false)return{d:'',lx:sx+(e.lab==='Não'?-30:6),ly:sy-8};const ox=e.lab==='Não'?Math.min(sx,b.x-W4/2)-24:Math.max(sx,b.x+W4/2)+24;return{d:`M${sx},${sy}H${ox}V${ty-18}H${b.x}V${ty}`,lx:sx+(e.lab==='Não'?-30:6),ly:sy-8}}
+ if(ty>sy+10){const my=(sy+ty)/2;return{d:`M${sx},${sy}V${my}H${b.x}V${ty}`}}
+ if(Math.abs(b.x-a.x)>W4){const r=b.x>a.x,x1=a.x+(r?W4/2:-W4/2),x2=b.x+(r?-W4/2:W4/2),mx=(x1+x2)/2;return{d:`M${x1},${a.y}H${mx}V${b.y}H${x2}`}}
+ const ox=Math.max(a.x,b.x)+W4/2+24;return{d:`M${sx},${sy}V${sy+18}H${ox}V${ty-18}H${b.x}V${ty}`}}
+function draw4(fast){const lay=$('#lay');if(!lay)return;
+ lay.innerHTML=m4.edges.map((e,i)=>{const p=epath(e);if(!p)return'';return`<g class="ed ${m4.selE===i?'sel':''}" data-e="${i}"><path class="v" d="${p.d}" marker-end="url(#ar)"/><path class="h" d="${p.d}"/>${e.lab?`<text x="${p.lx}" y="${p.ly}">${e.lab}</text>`:''}</g>`}).join('')+
+ m4.nodes.map(n=>{const t=n.ins||'(escolher instrução)';return`<g class="nd ${m4.sel===n.id?'sel':''} ${m4.src===n.id?'src':''} ${n.k||''}" data-id="${n.id}" transform="translate(${n.x},${n.y})">${shp(n.s,W4,hh(n))}<text class="${n.ins?'':'empty'}">${esc(t.length>30?t.slice(0,29)+'…':t)}</text></g>`}).join('');
+ if(fast)return;
+ $('#lnk').className='btn '+(m4.link?'on':'ghost');$('#lnk').textContent=m4.link?(m4.src?'Ligar: escolham destino':'Ligar: escolham origem'):'Modo Ligar';
+ const I=$('#insp');const n=m4.nodes.find(n=>n.id===m4.sel);
+ if(n){I.innerHTML=`<h3>Símbolo selecionado: ${SH[n.s]}</h3><select id="insSel" aria-label="Instrução" style="width:100%"><option value="">Escolher instrução…</option>${INS.map(x=>`<option ${n.ins===x[0]?'selected':''}>${esc(x[0])}</option>`).join('')}</select><div class="bar"><button class="btn red" id="delN">Apagar símbolo</button></div>`;
+  $('#insSel').onchange=e=>{n.ins=e.target.value||null;n.k='';sfx.click();draw4()};$('#delN').onclick=()=>{m4.nodes=m4.nodes.filter(x=>x!==n);m4.edges=m4.edges.filter(e=>e.a!==n.id&&e.b!==n.id);m4.sel=null;sfx.click();draw4()}}
+ else if(m4.selE!=null&&m4.edges[m4.selE]){const e=m4.edges[m4.selE];I.innerHTML=`<h3>Ligação selecionada</h3>${e.lab?`<div class="row"><button class="btn ghost" id="swp">Trocar Sim / Não</button></div>`:''}<button class="btn red" id="delE">Apagar ligação</button>`;
+  e.lab&&($('#swp').onclick=()=>{m4.edges.filter(x=>x.a===e.a).forEach(x=>x.lab=x.lab==='Sim'?'Não':'Sim');sfx.click();draw4()});$('#delE').onclick=()=>{m4.edges.splice(m4.selE,1);m4.selE=null;sfx.click();draw4()}}
+ else I.innerHTML='<h3>Como construir</h3><small>1. Cliquem num símbolo da paleta para o colocar.<br>2. Selecionem-no e escolham a instrução.<br>3. Arrastem para organizar.<br>4. Ativem o Modo Ligar e cliquem na origem e depois no destino. No losango, a primeira ligação é Sim e a segunda é Não.</small>'}
+async function test4(){if(m4.busy)return;m4.nodes.forEach(n=>n.k='');m4.sel=m4.selE=null;m4.link=false;m4.src=null;draw4();const errs=[];
+ m4.nodes.forEach(n=>{if(!n.ins){n.k='bad';errs.push(`Há um símbolo ${SH[n.s]} sem instrução.`)}else{const want=INS.find(x=>x[0]===n.ins)[1];if(want!==n.s){n.k='bad';errs.push(`"${n.ins}" não usa o símbolo ${SH[n.s]}.`)}}});
+ const st=m4.nodes.filter(n=>n.ins==='Início');if(st.length!==1)errs.push(st.length?'Só pode haver um Início.':'Falta o símbolo Início.');
+ if(!m4.nodes.some(n=>n.ins==='Fim'))errs.push('Falta o símbolo Fim.');
+ draw4();if(errs.length){errs.forEach(x=>log(x,'bad'));if(!S.done.includes(4))pen(30,'símbolos incorretos');else sfx.err();return}
+ m4.busy=true;$('#t4').disabled=true;const seen=new Set();let allOk=true;
+ for(const v of[35,25,30]){const exp=v>30?['Arrefecimento ativo','VENTILAÇÃO LIGADA']:['Temperatura OK'];let cur=st[0],t=null,out=[],fail=null,steps=0;log(`Teste com T = ${v}...`,'info');
+  while(true){seen.add(cur.id);cur.k='hot';draw4(true);sfx.step();await sleep(320);cur.k='';
+   if(steps++>30){fail='o sinal entrou num ciclo infinito';break}
+   const i=cur.ins;if(i==='Fim')break;if(i==='Início'&&steps>1){fail='o caminho voltou ao Início';break}
+   if(i==='Ler T')t=v;else if(i==='Ligar ventilação')out.push('VENTILAÇÃO LIGADA');else if(i.startsWith('Escrever'))out.push(i.slice(10,-1));
+   let e;if(cur.s==='dec'){if(t===null){fail='T foi usado antes de ser lido';break}const lab=t>30?'Sim':'Não';e=m4.edges.find(x=>x.a===cur.id&&x.lab===lab);if(!e){fail=`o losango não tem saída "${lab}"`;break}}else{e=m4.edges.find(x=>x.a===cur.id);if(!e){fail=`"${i}" não tem ligação de saída`;break}}
+   cur=m4.nodes.find(n=>n.id===e.b)}
+  if(fail){cur.k='bad';draw4(true)}
+  const got=out.slice().sort().join('|'),ok=!fail&&got===exp.slice().sort().join('|');if(!ok)allOk=false;
+  log(`T = ${v}: ${fail?'FALHA, '+fail:ok?'OK, saída: '+out.join(' + '):'FALHA, saída obtida: '+(out.join(' + ')||'nenhuma')}`,ok?'ok':'bad');if(fail)break}
+ const orphan=m4.nodes.filter(n=>!seen.has(n.id));if(allOk&&orphan.length){allOk=false;orphan.forEach(n=>n.k='bad');log(`Há ${orphan.length} símbolo(s) solto(s) que o sinal nunca percorre.`,'bad')}
+ m4.busy=false;$('#t4').disabled=false;draw4();
+ if(allOk){sfx.ok();complete(4)}else if(!S.done.includes(4))pen(30,'o fluxograma não passou nos testes');else sfx.err()}
+
+/* ---------- MÓDULO 5 ---------- */
+const P5=['soma ← 0','i ← 1','<span class="kw">Enquanto</span> i &lt; 4 <span class="kw">Fazer</span>','  <span class="kw">Ler</span> x','  soma ← soma + x','  i ← i + 1','<span class="kw">FimEnquanto</span>','media ← soma / 4','<span class="kw">Escrever</span> media'];
+const COLS5=['i','x','soma','condição','media','saída'];
+const ROWS5=[[1,'soma','0'],[2,'i','1'],[3,'condição','V'],[4,'x','10'],[5,'soma','10'],[6,'i','2'],[3,'condição','V'],[4,'x','20'],[5,'soma','30'],[6,'i','3'],[3,'condição','V'],[4,'x','30'],[5,'soma','60'],[6,'i','4'],[3,'condição','F'],[8,'media','15'],[9,'saída','15']];
+const FIX5=['Enquanto i ≤ 4 Fazer','media ← soma / 3','soma ← soma + 1','Enquanto i > 4 Fazer'];
+let m5=null;
+const norm5=s=>{s=s.trim().toUpperCase().replace(',','.');if(/^(V|VERDADEIRO|TRUE|SIM)$/.test(s))return'V';if(/^(F|FALSO|FALSE|NÃO|NAO)$/.test(s))return'F';const n=parseFloat(s);return isFinite(n)&&/^-?\d+(\.\d+)?$/.test(s)?String(n):s};
+R[5]=()=>{if(!m5)m5={v:{},ok:{},line:null,fix:null};
+ $('#main').innerHTML=head(5,'<b>Último módulo: o algoritmo de média tem um erro.</b> Devia calcular a média de 4 sensores com as leituras <b>10, 20, 30 e 40</b> (média esperada: 25), mas escreve 15. Preencham o teste de mesa linha a linha: em cada linha escrevam só o valor que muda (na condição, V ou F). Cada célula é validada de imediato. Depois indiquem a linha com o erro e a correção.')+`<div class="m5"><div><div class="code">${P5.map((l,i)=>`<div class="ln"><span class="no">${i+1}</span><code>${l}</code></div>`).join('')}</div><p><small>Entradas pela ordem de leitura: 10, 20, 30, 40</small></p></div>
+ <div><div class="box scroll"><h3>Teste de mesa</h3><table class="tt"><thead><tr><th>Linha</th>${COLS5.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${ROWS5.map((r,k)=>`<tr><td class="l">${r[0]}</td>${COLS5.map(c=>`<td>${c===r[1]?`<input id="c${k}" data-k="${k}" aria-label="Linha ${r[0]}, ${c}" autocomplete="off">`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="box q" id="qz"><h3>Diagnóstico</h3><p>Em que linha está o erro?</p><div>${P5.map((_,i)=>`<label><input type="radio" name="ql" value="${i+1}" ${m5.line===i+1?'checked':''}> ${i+1}</label>`).join('')}</div><p>Qual é a correção?</p><div>${FIX5.map((f,i)=>`<label><input type="radio" name="qf" value="${i}" ${m5.fix===i?'checked':''}> ${esc(f)}</label>`).join('')}</div><div class="bar"><button class="btn" id="v5">Aplicar correção</button></div></div></div></div>`;
+ bindHint();
+ ROWS5.forEach((r,k)=>{const x=$('#c'+k);x.value=m5.v[k]||'';if(m5.ok[k]!=null)x.className=m5.ok[k]?'good':'bad';const chk=()=>{const val=x.value;m5.v[k]=val;if(!val.trim()){x.className='';delete m5.ok[k];return}const ok=norm5(val)===r[2];if(ok!==m5.ok[k]){ok?sfx.step():sfx.err()}m5.ok[k]=ok;x.className=ok?'good':'bad';if(ok){const nx=$('#c'+(k+1));nx&&!m5.ok[k+1]&&nx.focus();if(ROWS5.every((_,j)=>m5.ok[j]))log('Teste de mesa completo: o ciclo só leu 3 valores e a média saiu 15.','ok')}else log(`Linha ${r[0]}, ${r[1]}: valor incorreto. Revejam a execução.`,'bad')};x.onchange=chk;x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chk()}}});
+ document.querySelectorAll('[name=ql]').forEach(r=>r.onchange=()=>{m5.line=+r.value;sfx.click()});document.querySelectorAll('[name=qf]').forEach(r=>r.onchange=()=>{m5.fix=+r.value;sfx.click()});
+ $('#v5').onclick=()=>{const left=ROWS5.filter((_,j)=>!m5.ok[j]).length;if(left){log(`Completem primeiro o teste de mesa: faltam ${left} célula(s) corretas.`,'warn');sfx.err();return}if(m5.line==null||m5.fix==null){log('Escolham a linha e a correção.','warn');sfx.err();return}
+  if(m5.line===3&&m5.fix===0){log('Correção aplicada: Enquanto i ≤ 4. Nova execução: 4 leituras, soma 100, média 25.','ok');sfx.ok();complete(5)}
+  else if(!S.done.includes(5))pen(30,m5.line!==3?'a linha indicada não tem o erro':'essa correção não resolve o problema');else sfx.err()}};
+
+/* ---------- certificado ---------- */
+R.cert=()=>{let tot=0,pn=0,hi=0;const rows=MODS.map(m=>{const x=T(m.n);tot+=x.el+x.pen;pn+=x.pen;hi+=x.hints;return`<tr><td>M${m.n} ${m.t}</td><td>${fmt(x.el+x.pen)}</td><td>${x.hints}</td></tr>`}).join('');
+ const d=new Date(),ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+ $('#main').innerHTML=`<div class="cert"><div class="orb"></div><small>ESTAÇÃO ORBITAL ÓRION-7 · UC 00245 Desenvolver algoritmos</small><h2>Certificado de estabilização</h2><p>A equipa <b id="cTeam"></b> reativou os 5 módulos do Terminal de Recuperação em ${ds}.</p><div class="code-big">${CODES[4]}</div><div class="scroll"><table><thead><tr><th>Módulo</th><th>Tempo</th><th>Pistas</th></tr></thead><tbody>${rows}<tr><th>Total</th><th>${fmt(tot)}</th><th>${hi}</th></tr></tbody></table></div><p><small>O tempo total inclui ${pn} s de penalizações.</small></p><div class="bar" style="justify-content:center"><button class="btn" id="cp">Copiar resultado</button></div></div>`;
+ $('#cTeam').textContent=S.team||'sem nome';
+ $('#cp').onclick=async()=>{const txt=`ÓRION-7 · ${S.team} · ${ds} · Tempo total ${fmt(tot)} · Pistas ${hi} · Penalizações ${pn} s · Código ${CODES[4]}`;try{await navigator.clipboard.writeText(txt);log('Resultado copiado.','ok')}catch(e){log(txt,'info')}}};
+
+/* ---------- arranque ---------- */
+function enter(){$('#boot').hidden=true;$('#app').hidden=false;$('#hTeam').textContent='Equipa: '+(S.team||'sem nome');$('#snd').textContent='Som: '+(S.sound?'ligado':'desligado');$('#log').innerHTML='';
+ [`Olá, ${S.team||'equipa'}. Sou o ÓRION, o agente da estação.`,'Vou acompanhar-vos aqui: cada validação, erro e pista aparece nesta conversa.',`Módulos de lógica ativos: ${S.done.length} de 5.`].forEach((m,i)=>setTimeout(()=>log(m,'info'),i*250));
+ open(S.cur==='cert'&&S.done.length===5?'cert':Math.min(typeof S.cur==='number'?S.cur:S.unlocked,S.unlocked,5))}
+function boot(d){const ls=loadLS();if(d&&d.t)S=Object.assign(fresh(),d);else if(ls)S=Object.assign(fresh(),ls);
+ $('#radar').innerHTML=Array.from({length:40},(_,i)=>`<span style="left:${i*2.5}%;animation-delay:${(i*37%16)/10}s"></span>`).join('');
+ $('#team').value=S.team||'';$('#dur').value=S.dur;$('#contRow').hidden=!(S.done.length||Object.keys(S.t).length);
+ window.claude?.hot?.snapshot?.(()=>S);
+ if(d&&d.t&&!d._boot)enter()}
+$('#go').onclick=()=>{ac();const dur=S.dur,snd=S.sound;S=fresh();S.dur=dur;S.sound=snd;S.team=$('#team').value.trim()||'Equipa sem nome';m1=m2=m3=m4=m5=null;save();sfx.unlock();enter()};
+$('#cont').onclick=()=>{ac();if($('#team').value.trim())S.team=$('#team').value.trim();sfx.click();enter()};
+$('#resume').onclick=()=>{ac();const c=$('#rcode').value.trim().toUpperCase(),k=CODES.indexOf(c);if(k<0){$('#bootErr').textContent='Código inválido. Confirmem na folha de missão.';sfx.err();return}
+ $('#bootErr').textContent='';if($('#team').value.trim())S.team=$('#team').value.trim();if(!S.team)S.team='Equipa sem nome';for(let i=1;i<=k+1;i++)if(!S.done.includes(i))S.done.push(i);S.unlocked=Math.max(S.unlocked,k+2);S.cur=k===4?'cert':k+2;save();sfx.unlock();enter()};
+$('#profBtn').onclick=()=>{$('#prof').hidden=!$('#prof').hidden;sfx.click()};
+$('#dur').onchange=()=>{const v=Math.max(5,Math.min(120,parseInt($('#dur').value)||25));S.dur=v;$('#dur').value=v;save()};
+let rc=0;$('#reset').onclick=()=>{if(!rc){rc=1;$('#resetMsg').textContent='Cliquem outra vez para confirmar.';setTimeout(()=>{rc=0;$('#resetMsg').textContent=''},4000);return}const dur=S.dur;S=fresh();S.dur=dur;m1=m2=m3=m4=m5=null;save();rc=0;$('#resetMsg').textContent='Progresso reposto.';$('#contRow').hidden=true;$('#team').value=''};
+$('#snd').onclick=()=>{S.sound=!S.sound;$('#snd').textContent='Som: '+(S.sound?'ligado':'desligado');save();sfx.click()};
+$('#exit').onclick=()=>{save();$('#app').hidden=true;$('#boot').hidden=false;$('#contRow').hidden=false;$('#team').value=S.team};
+$('#team').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#rcode').onkeydown=e=>{if(e.key==='Enter')$('#resume').click()};
+const h=window.claude?.hot;h&&h.ready?h.ready(boot):boot(null);
+}
+</script>
+<script>
+{
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES=['Ler sensor A','Ler sensor B','Somar leituras','Calcular média','Comparar T > 30','Ordenar etapas','Validar fluxograma','Teste de mesa','Registar evento','Classificar log','Depurar ciclo','Emitir alerta','Atualizar estado','Verificar ventilação'];
+const TEAL='#2fe0c0',AMB='#ffc46b',COR='#ff7a6b',GRN='#7cf29a';
+let W=0,H=0,R={x:0,y:0,w:0,h:0},layers=[],edges=[],tasks=[],last=0,spawn=0,id=1040,done=1040,key='';
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function area(){const a=document.getElementById('app'),m=document.getElementById('main');if(a&&!a.hidden&&m){const r=m.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:Math.min(r.height,innerHeight-r.top)}}return{x:0,y:0,w:innerWidth,h:innerHeight}}
+function layout(){const dpr=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);R=area();
+ const mx=R.x+R.w*.5,my=R.y+R.h*.55,sw=Math.min(R.w*.42,460),sh=Math.min(R.h*.55,400),cnt=[4,6,6,4];
+ layers=cnt.map((c,i)=>Array.from({length:c},(_,j)=>({x:mx-sw/2+sw*i/(cnt.length-1),y:my-sh/2+sh*(j+.5)/c,g:0})));
+ edges=[];for(let i=0;i<layers.length-1;i++)for(const a of layers[i])for(const b of layers[i+1])edges.push([a,b]);tasks=[];for(let i=0;i<5;i++){add();const t=tasks[i];t.st=i%3;t.seg=i%3===1?i%3:0;t.p=Math.random()*.8}}
+function check(){const a=area(),k=[a.x,a.y,a.w,a.h,innerWidth,innerHeight].map(Math.round).join();if(k!==key){key=k;layout();if(RM){for(let i=0;i<6;i++){add();tasks[tasks.length-1].p=Math.random()}draw()}}}
+function add(){const path=layers.map(l=>l[Math.floor(Math.random()*l.length)]);const n=NAMES[Math.floor(Math.random()*NAMES.length)];tasks.push({n:`#${++id} ${n}`,path,st:0,seg:0,p:0,y0:path[0].y+(Math.random()-.5)*20,y1:path[3].y+(Math.random()-.5)*20,c:[TEAL,AMB,COR][id%3]})}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function pill(x,y,t,c,a){cx.font='600 12px "Space Grotesk",Segoe UI,sans-serif';const w=cx.measureText(t).width+24;cx.globalAlpha=a*.55;rr(x-w/2,y-12,w,24,12);cx.fillStyle='rgba(18,22,26,.9)';cx.fill();cx.strokeStyle=c;cx.lineWidth=1;cx.stroke();cx.fillStyle=c;cx.beginPath();cx.arc(x-w/2+11,y,3,0,7);cx.fill();cx.fillStyle='#e8ecea';cx.fillText(t,x-w/2+18,y+4);cx.globalAlpha=1}
+function step(dt){spawn-=dt;if(spawn<=0&&tasks.length<9){add();spawn=1.1+Math.random()*.8}
+ for(const t of tasks){if(t.st===0){t.p+=dt/2.4;if(t.p>=1){t.st=1;t.p=0;t.path[0].g=1}}else if(t.st===1){t.p+=dt/.45;if(t.p>=1){t.seg++;t.p=0;t.path[t.seg].g=1;if(t.seg>=3){t.st=2;done++}}}else t.p+=dt/2.6}
+ tasks=tasks.filter(t=>!(t.st===2&&t.p>=1));for(const l of layers)for(const n of l)n.g=Math.max(0,n.g-dt*1.6)}
+function draw(){cx.clearRect(0,0,W,H);cx.save();cx.beginPath();cx.rect(R.x,R.y,R.w,R.h);cx.clip();
+ cx.lineWidth=1;cx.strokeStyle='rgba(47,224,192,.16)';cx.beginPath();for(const[a,b]of edges){cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y)}cx.stroke();
+ const L=layers[0][0],Rt=layers[3][0];
+ for(const t of tasks)if(t.st===1){const a=t.path[t.seg],b=t.path[t.seg+1],p=ease(t.p);cx.strokeStyle=t.c;cx.globalAlpha=.55;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p);cx.stroke();cx.globalAlpha=1;cx.fillStyle=t.c;cx.beginPath();cx.arc(a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p,3.5,0,7);cx.fill()}
+ for(const l of layers)for(const n of l){if(n.g>0){cx.fillStyle=`rgba(47,224,192,${n.g*.25})`;cx.beginPath();cx.arc(n.x,n.y,6+n.g*12,0,7);cx.fill()}cx.fillStyle=`rgba(47,224,192,${.3+n.g*.7})`;cx.beginPath();cx.arc(n.x,n.y,5,0,7);cx.fill()}
+ for(const t of tasks){if(t.st===0){const p=ease(t.p),x0=R.x+40,x1=t.path[0].x-10;const x=x0+(x1-x0)*p,y=t.y0+(t.path[0].y-t.y0)*p;pill(x-60*(1-p)+0,y,t.n,t.c,Math.min(1,t.p*4)*(1-Math.max(0,p-.85)*6))}
+  else if(t.st===2){const p=ease(t.p),a=t.path[3],x=a.x+20+(R.x+R.w-a.x-20)*p*.9;pill(x+40*p,a.y+(t.y1-a.y)*p,'✓ '+t.n,GRN,Math.min(1,t.p*5)*(1-Math.max(0,t.p-.7)/.3))}}
+ cx.font='600 11px "Space Grotesk",Segoe UI,sans-serif';cx.fillStyle='rgba(200,215,210,.55)';cx.textAlign='right';
+ const q=tasks.filter(t=>t.st===0).length,pr=tasks.filter(t=>t.st===1).length;cx.fillText(`ÓRION · fila ${q} · em processamento ${pr} · concluídas ${done}`,R.x+R.w-20,R.y+20);cx.textAlign='left';cx.restore()}
+function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const dt=(now-last)/1000;if(dt<.033)return;last=now;step(Math.min(dt,.1));draw()}
+check();setInterval(check,400);addEventListener('resize',check);
+if(!RM){last=performance.now();requestAnimationFrame(frame)}
+}
+</script>
+</body>
+</html>
