@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-16T16:50:37+00:00",
+  "gerado": "2026-12-17T12:56:53+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -426,6 +426,16 @@
       "principal": "Training Station/Estação de Treino Cobot2.html",
       "paginas": [
         "Training Station/Estação de Treino Cobot2.html"
+      ]
+    },
+    {
+      "pasta": "uc00245",
+      "ficheiros": [
+        {
+          "nome": "info",
+          "caminho": "uc00245/info",
+          "tamanho": 1
+        }
       ]
     }
   ]
