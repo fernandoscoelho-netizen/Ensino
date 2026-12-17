@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-17T13:07:28+00:00",
+  "gerado": "2026-12-17T18:32:21+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -457,7 +457,7 @@
         {
           "nome": "agencia/simulador/index.html",
           "caminho": "uc00245/agencia/simulador/index.html",
-          "tamanho": 147843
+          "tamanho": 241004
         }
       ],
       "principal": "uc00245/index.html",
