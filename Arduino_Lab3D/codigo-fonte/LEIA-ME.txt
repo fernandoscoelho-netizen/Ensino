@@ -1,0 +1,5 @@
+Laboratório Arduino 3D - ficheiros de origem
+Editar data.js (placas e pinos), exp.js (experiências e textos de programação),
+scene.js (modelos 3D), app.js (interface) ou style.css e depois correr:
+  node build.js
+O resultado é um único ../index.html que funciona offline (inclui o three.js r160).
