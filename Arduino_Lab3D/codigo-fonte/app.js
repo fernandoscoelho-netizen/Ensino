@@ -69,10 +69,10 @@ function draw2D(B, E) {
   });
   if (E) {
     s.appendChild(svg('rect', { x: SLAB.x - SLAB.w / 2, y: SLAB.z - SLAB.d / 2, width: SLAB.w, height: SLAB.d, rx: 1.5, fill: '#e6e3d8' }));
-    var end = function (ref) { var q = ref.split(':'); if (q[0] === 'p') return [PINS2D[q[1]].x, PINS2D[q[1]].z]; var m = q[1].split('.'), d = E.parts.filter(function (x) { return x.id === m[0]; })[0], t = TERM[d.t][m[1]]; return [d.x + t[0], d.z + t[2]]; };
+    var end = function (ref) { var q = ref.split(':'); if (q[0] === 'p') return [PINS2D[q[1]].x, PINS2D[q[1]].z]; var m = q[1].split('.'), d = E.parts.filter(function (x) { return x.id === m[0]; })[0], t = partTerm(d, m[1]); return [t[0], t[2]]; };
     E.parts.forEach(function (d) {
-      var f = FOOT[d.t]; if (!f[0]) return;
-      var r = svg('rect', { x: d.x - f[0] / 2, y: d.z - f[1] / 2, width: f[0], height: f[1], rx: 1, fill: d.t === 'led' ? (d.color || '#f33') : { res: '#d8c39a', btn: '#1c1f25', pot: '#2563eb', ldr: '#b45309', dht: '#1d9bf0', sonar: '#1e3a8a', servo: '#2563eb' }[d.t], stroke: '#111', 'stroke-width': 0.25, id: 'p2-' + d.id });
+      var f = FOOT[d.t]; if (!f[0]) return; if (d.rot) f = [f[1], f[0]];
+      var r = svg('rect', { x: d.x - f[0] / 2, y: d.z - f[1] / 2, width: f[0], height: f[1], rx: 1, fill: d.t === 'led' ? (d.color || '#f33') : { rgb: '#d8dde6', buzzer: '#17181c', pir: '#15803d', lm35: '#17181c', lcd: '#166534', res: '#d8c39a', btn: '#1c1f25', pot: '#2563eb', ldr: '#b45309', dht: '#1d9bf0', sonar: '#1e3a8a', servo: '#2563eb' }[d.t], stroke: '#111', 'stroke-width': 0.25, id: 'p2-' + d.id });
       s.appendChild(r);
       if (d.label) s.appendChild(svg('text', { x: d.x, y: d.z + f[1] / 2 + 3.2, 'font-size': 2.6, 'text-anchor': 'middle', fill: '#1b2333', 'font-weight': 700 }, d.label));
     });
@@ -183,6 +183,42 @@ function tourGo(i) {
 }
 function endTour() { S.tour = -1; $('#tour').hidden = true; }
 
+/* ---------- Controlos partilhados (experiências e demonstrações) ---------- */
+function ctrls(cw, list, st, cb) {
+  cw.innerHTML = '';
+  list.forEach(function (c) {
+    if (c.show && !c.show(st)) return;
+    var w = el('div', 'ctrl');
+    if (c.type === 'range') {
+      var fmt = c.fmt || function (v) { return String(v).replace('.', ',') + (c.unit || ''); };
+      w.innerHTML = '<label><span>' + c.label + '</span><b>' + fmt(st[c.id], st) + '</b></label><input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + st[c.id] + '">';
+      $('input', w).oninput = function () { st[c.id] = +this.value; $('b', w).textContent = fmt(st[c.id], st); cb(); };
+    } else if (c.type === 'select') {
+      w.innerHTML = '<label><span>' + c.label + '</span></label><div class="seg">' + c.opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (st[c.id] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      $$('button', w).forEach(function (b) { b.onclick = function () { st[c.id] = b.dataset.v; ctrls(cw, list, st, cb); cb(); }; });
+    } else if (c.type === 'text') {
+      w.innerHTML = '<label><span>' + c.label + '</span></label><input type="text" class="txt" maxlength="' + c.max + '">';
+      var inp = $('input', w); inp.value = st[c.id]; inp.oninput = function () { st[c.id] = this.value.replace(/[^\x20-\x7e]/g, ''); cb(); };
+    } else {
+      w.innerHTML = '<button type="button" class="btn wide hold">' + c.label + ' <small>(manter premido)</small></button>';
+      var b = $('button', w), set = function (v) { return function (e) { if (e.type.indexOf('key') === 0 && e.key !== ' ' && e.key !== 'Enter') return; st[c.id] = v; b.classList.toggle('down', v); cb(); }; };
+      b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointerleave', set(false)); b.addEventListener('keydown', set(true)); b.addEventListener('keyup', set(false));
+    }
+    cw.appendChild(w);
+  });
+}
+/* Som do buzzer (Web Audio) */
+var AU = { ctx: null, osc: null, f: 0 };
+function toneSet(f) {
+  if (f === AU.f) return; AU.f = f;
+  try {
+    if (AU.osc) { AU.osc.stop(); AU.osc = null; }
+    if (!f) return;
+    if (!AU.ctx) AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(AU.ctx.destination); o.start(); AU.osc = o;
+  } catch (e) { }
+}
+
 /* ---------- Experiências ---------- */
 var serialBuf = [], lastSerial = 0;
 function initExp() { var E = EXPS[S.exp]; S.es = {}; E.controls.forEach(function (c) { S.es[c.id] = c.val; }); serialBuf = []; lastSerial = 0; }
@@ -190,27 +226,7 @@ function renderExp(R) {
   var E = EXPS[S.exp];
   R.appendChild(el('div', 'kicker', 'Experiência')); R.appendChild(el('h2', '', E.icon + ' ' + E.title));
   var cw = el('div', 'ctrls'); R.appendChild(cw);
-  var drawC = function () {
-    cw.innerHTML = '';
-    E.controls.forEach(function (c) {
-      if (c.show && !c.show(S.es)) return;
-      var w = el('div', 'ctrl');
-      if (c.type === 'range') {
-        var fmt = c.fmt || function (v) { return v + (c.unit || ''); };
-        w.innerHTML = '<label><span>' + c.label + '</span><b>' + fmt(S.es[c.id]) + '</b></label><input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + S.es[c.id] + '">';
-        $('input', w).oninput = function () { S.es[c.id] = +this.value; $('b', w).textContent = fmt(S.es[c.id]); tick(true); };
-      } else if (c.type === 'select') {
-        w.innerHTML = '<label><span>' + c.label + '</span></label><div class="seg">' + c.opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (S.es[c.id] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
-        $$('button', w).forEach(function (b) { b.onclick = function () { S.es[c.id] = b.dataset.v; drawC(); tick(true); }; });
-      } else {
-        w.innerHTML = '<button type="button" class="btn wide hold">' + c.label + ' <small>(manter premido)</small></button>';
-        var b = $('button', w), set = function (v) { return function (e) { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; S.es[c.id] = v; b.classList.toggle('down', v); tick(true); }; };
-        b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointerleave', set(false)); b.addEventListener('keydown', set(true)); b.addEventListener('keyup', set(false));
-      }
-      cw.appendChild(w);
-    });
-  };
-  drawC();
+  ctrls(cw, E.controls, S.es, function () { tick(true); });
   R.appendChild(el('div', 'ttl', 'Medições'));
   R.appendChild(el('div', 'meters', '')).id = 'meters';
   R.appendChild(el('div', 'ttl', 'Serial Monitor'));
@@ -227,6 +243,7 @@ function tick(force) {
   var E = EXPS[S.exp], t = (Date.now() - S.t0) / 1000, r = E.run(S.es, t), m = $('#meters'); if (!m) return;
   m.innerHTML = r.read.map(function (x) { return '<div class="meter"><span>' + x[0] + '</span><b>' + x[1] + '<small>' + x[2] + '</small></b></div>'; }).join('');
   if (S.use3D) V.fx(r.fx); else fx2D(r.fx);
+  toneSet(r.fx.tone || 0);
   if (r.serial && (t - lastSerial >= 1 || (force && t - lastSerial > 0.25))) { lastSerial = t; serialBuf.push(r.serial); if (serialBuf.length > 7) serialBuf.shift(); $('#serial').textContent = serialBuf.join('\n'); }
   var code = E.code(S.es); if (code !== lastCode) { lastCode = code; var h = $('#expcode'); h.innerHTML = ''; h.appendChild(codeBox(code)); }
 }
@@ -335,6 +352,7 @@ function progRender() {
     $('#breset').onclick = function () { blinkStop(); PG.step = -1; PG.loops = 0; blinkShow(); };
     $('#bspd').onchange = function () { PG.speed = +this.value; };
   }
+  if (P.des) { var dg = el('div', 'fcards'); DESAFIOS.forEach(function (d, i) { dg.appendChild(el('div', 'fcard', '<code>' + (i + 1) + '. ' + d[1] + '</code><em class="lvl">' + d[0] + '</em><span>' + d[2] + '</span>')); }); M.appendChild(dg); }
   if (P.cards) { var g = el('div', 'fcards'); P.cards.forEach(function (c) { g.appendChild(el('div', 'fcard', '<code>' + esc(c[0]) + '</code><span>' + c[1] + '</span>')); }); M.appendChild(g); }
   if (P.code) M.appendChild(codeBox(P.code));
   if (P.extra) M.appendChild(el('div', 'prose', P.extra));
@@ -345,11 +363,39 @@ function progRender() {
   M.appendChild(nav);
 }
 
+/* ---------- Demonstrações ---------- */
+var DM = { i: 0, st: {}, raf: 0 };
+function demoRender() {
+  var N = $('#demonav'); N.innerHTML = '<div class="ttl">Demonstrações</div>';
+  DEMOS.forEach(function (d, i) { var b = el('button', 'card' + (i === DM.i ? ' on' : ''), '<b>' + d.t + '</b>'); b.type = 'button'; b.onclick = function () { DM.i = i; demoRender(); }; N.appendChild(b); });
+  var D = DEMOS[DM.i]; if (!DM.st[D.id]) { DM.st[D.id] = {}; D.controls.forEach(function (c) { DM.st[D.id][c.id] = c.val; }); }
+  var st = DM.st[D.id], M = $('#demomain'); M.innerHTML = '';
+  M.appendChild(el('div', 'kicker', 'Demonstração ' + (DM.i + 1) + ' de ' + DEMOS.length)); M.appendChild(el('h2', '', D.t)); M.appendChild(el('p', '', D.intro));
+  M.appendChild(el('div', 'pu-card demo-c', '<canvas id="democv" width="860" height="280"></canvas>'));
+  var row = el('div', 'demo-row'), cw = el('div', 'ctrls'), mt = el('div', 'meters'); mt.id = 'demom'; row.appendChild(cw); row.appendChild(mt); M.appendChild(row);
+  var upd = function () { if (st.ch === '') return; mt.innerHTML = D.out(st).map(function (x) { return '<div class="meter"><span>' + x[0] + '</span><b>' + x[1] + '<small>' + x[2] + '</small></b></div>'; }).join(''); };
+  ctrls(cw, D.controls, st, upd); upd();
+  cancelAnimationFrame(DM.raf);
+  var frame = function (ts) {
+    if (S.tab !== 'demo') return; DM.raf = requestAnimationFrame(frame);
+    var c = $('#democv'); if (!c) return; var g = c.getContext('2d'), cs = getComputedStyle(document.documentElement), C = {};
+    ['tx', 'mut', 'acc', 'acc2', 'line', 'pan'].forEach(function (k) { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    g.clearRect(0, 0, c.width, c.height); g.textBaseline = 'alphabetic'; D.draw(g, c.width, c.height, st, ts / 1000, C);
+  };
+  DM.raf = requestAnimationFrame(frame);
+}
+
 /* ---------- Comparar ---------- */
 function compRender() {
-  var h = '<div class="kicker">Qual escolher?</div><h2>Comparação das placas</h2><div class="tbw"><table class="tb cmp">';
+  var h = '<div class="kicker">Guia técnico</div><h2>Comparação das placas</h2><div class="tbw"><table class="tb cmp">';
   COMPARE.forEach(function (r, i) { h += '<tr>' + r.map(function (c, j) { return (i === 0 || j === 0 ? '<th>' : '<td>') + c + (i === 0 || j === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; });
   h += '</table></div><div class="fcards">' + Object.keys(BOARDS).map(function (id) { var b = BOARDS[id]; return '<div class="fcard"><code>' + b.name + '</code><span>' + b.about + '</span><button class="mini" type="button" data-b="' + id + '">Ver em 3D →</button></div>'; }).join('') + '</div>';
+  h += '<div class="docs"><a class="btn" href="Guia_Aluno.pdf" target="_blank" rel="noopener">Guia do aluno (PDF)</a><a class="btn" href="Guia_Professor.pdf" target="_blank" rel="noopener">Guia do professor (PDF)</a><span>Os guias têm de estar na mesma pasta que este ficheiro.</span></div>';
+  GUIA.forEach(function (s) {
+    h += '<h3>' + s.t + '</h3><div class="tbw"><table class="tb">' + (s.head ? '<tr>' + s.head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' : '');
+    s.rows.forEach(function (r) { h += '<tr>' + r.map(function (c, j) { return (j === 0 && !s.head ? '<th>' : '<td>') + esc(c) + (j === 0 && !s.head ? '</th>' : '</td>'); }).join('') + '</tr>'; });
+    h += '</table></div>';
+  });
   h += '<div class="tipbox">⚠️ Regra de segurança: UNO e Mega trabalham a 5 V; ESP32 e ESP8266 trabalham a 3,3 V. Um sensor que devolve 5 V (como o Echo do HC-SR04) não pode ser ligado diretamente a um ESP.</div><p class="fine">Modelos 3D estilizados, criados para fins didáticos. As dimensões e a disposição dos pinos seguem as placas reais, mas a posição dos componentes é aproximada. Dados técnicos baseados na documentação oficial (docs.arduino.cc) e nas fichas técnicas da Espressif. Arduino, ESP32 e ESP8266 são marcas dos respetivos titulares.</p>';
   $('#compmain').innerHTML = h;
   $$('#compmain [data-b]').forEach(function (b) { b.onclick = function () { S.board = b.dataset.b; S.sel = null; S.filter = null; setTab('placas'); }; });
@@ -360,10 +406,10 @@ function setTab(t) {
   S.tab = t; endTour(); blinkStop();
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   var lab = t === 'placas' || t === 'exp';
-  $('#lab').hidden = !lab; $('#pull').hidden = t !== 'pull'; $('#prog').hidden = t !== 'prog'; $('#comp').hidden = t !== 'comp';
+  $('#lab').hidden = !lab; $('#pull').hidden = t !== 'pull'; $('#prog').hidden = t !== 'prog'; $('#comp').hidden = t !== 'comp'; $('#demo').hidden = t !== 'demo'; toneSet(0);
   if (V) V.active = lab && S.use3D;
   if (lab) { if (t === 'exp') initExp(); renderLeft(); showScene(); renderInfo(); $('#hint').textContent = S.use3D ? 'Arrastar: rodar · Roda do rato: zoom · Botão direito: mover' + (t === 'placas' ? ' · Clique: explorar' : '') : 'Vista 2D leve' + (t === 'placas' ? ' · Clica num pino ou componente' : ''); }
-  if (t === 'pull') puRender(); if (t === 'prog') progRender(); if (t === 'comp') compRender();
+  if (t === 'pull') puRender(); if (t === 'prog') progRender(); if (t === 'comp') compRender(); if (t === 'demo') demoRender();
 }
 function init() {
   S.use3D = hasWebGL();

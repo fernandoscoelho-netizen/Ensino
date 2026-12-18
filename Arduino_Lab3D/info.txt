@@ -1,3 +1,3 @@
 Laboratório Arduino 3D — Placas e Sensores
-Explora em 3D as placas Arduino UNO, Mega, ESP32 e ESP8266: cada pino explica o tipo, a tensão e a corrente. Inclui sete experiências com sensores e medições ao vivo, um laboratório de pull-up e pull-down com osciloscópio e uma introdução à programação em C/C++ (setup, loop, void, bibliotecas e Wi-Fi).
+Explora em 3D as placas Arduino UNO, Mega, ESP32 e ESP8266: cada pino explica o tipo, a tensão e a corrente. Inclui 13 experiências com sensores e medições ao vivo, pull-up e pull-down com osciloscópio, demonstrações animadas (PWM, ADC, porta série, lei de Ohm), programação em C/C++ com desafios e guias em PDF para aluno e professor.
 Abrir: index.html

@@ -193,6 +193,18 @@ h2{font-weight:700}
 .kicker{color:var(--acc)}
 .cmp tr:first-child th{color:var(--acc)}
 .side{background:var(--pan)}
+
+.txt{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--tx)}
+.txt:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.demo-c{width:100%;max-width:none;padding:10px;margin:14px 0}
+#democv{width:100%;height:auto;display:block}
+.demo-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.lvl{font-style:normal;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc2)}
+h3{margin:26px 0 8px;font-size:17px;color:var(--acc)}
+.docs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 4px}
+.docs a{text-decoration:none}
+.docs span{font-size:12.5px;color:var(--mut)}
+@media (max-width:860px){.demo-row{display:block}}
 </style>
 </head>
 <body>
@@ -203,10 +215,11 @@ h2{font-weight:700}
   </div>
   <nav id="tabs">
     <button type="button" data-tab="placas">Placas 3D</button>
-    <button type="button" data-tab="exp">Sensores e ligações</button>
+    <button type="button" data-tab="exp">Sensores</button>
     <button type="button" data-tab="pull">Pull-up / Pull-down</button>
+    <button type="button" data-tab="demo">Demonstrações</button>
     <button type="button" data-tab="prog">Programar</button>
-    <button type="button" data-tab="comp">Comparar</button>
+    <button type="button" data-tab="comp">Guia técnico</button>
   </nav>
   <div class="tools"><button class="mini" id="b3d" type="button">Vista 2D leve</button><button class="mini" id="bth" type="button" title="Tema claro / escuro">◐ Tema</button></div>
 </header>
@@ -238,6 +251,7 @@ h2{font-weight:700}
     </div>
     <aside class="side r" id="putext"></aside>
   </section>
+  <section id="demo" class="g2" hidden><aside class="side" id="demonav"></aside><div class="doc" id="demomain"></div></section>
   <section id="prog" class="g2" hidden><aside class="side" id="prognav"></aside><div class="doc" id="progmain"></div></section>
   <section id="comp" hidden><div class="doc" id="compmain" style="height:100%"></div></section>
 </main>
@@ -786,9 +800,20 @@ var TERM = {
   led: { a: [-1.27, 0.6, 0], k: [1.27, 0.6, 0] }, res: { a: [-7, 1.6, 0], b: [7, 1.6, 0] }, btn: { a: [-3.8, 0.8, 0], b: [3.8, 0.8, 0] },
   pot: { a: [-2.54, 0.6, 5.6], w: [0, 0.6, 5.6], b: [2.54, 0.6, 5.6] }, ldr: { a: [-1.27, 0.6, 0], b: [1.27, 0.6, 0] },
   dht: { v: [-2.54, 0.6, 0], d: [0, 0.6, 0], g: [2.54, 0.6, 0] }, sonar: { v: [-3.81, 0.6, -1.4], t: [-1.27, 0.6, -1.4], e: [1.27, 0.6, -1.4], g: [3.81, 0.6, -1.4] },
-  servo: { s: [-2.54, 0.6, 9], v: [0, 0.6, 9], g: [2.54, 0.6, 9] }
+  servo: { s: [-2.54, 0.6, 9], v: [0, 0.6, 9], g: [2.54, 0.6, 9] },
+  rgb: { r: [-1.9, 0.6, 0], k: [-0.64, 0.6, 0], g: [0.64, 0.6, 0], b: [1.9, 0.6, 0] }, buzzer: { p: [-3.8, 0.6, 0], n: [3.8, 0.6, 0] },
+  pir: { v: [-2.54, 0.6, -10.5], o: [0, 0.6, -10.5], g: [2.54, 0.6, -10.5] }, lm35: { v: [-2.54, 0.6, 0], o: [0, 0.6, 0], g: [2.54, 0.6, 0] },
+  lcd: { g: [-31, 0.6, -1.8], v: [-28.46, 0.6, -1.8], a: [-25.92, 0.6, -1.8], c: [-23.38, 0.6, -1.8] }
 };
-var FOOT = { led: [6, 6], res: [14, 4], btn: [7, 7], pot: [10, 10], ldr: [6, 6], dht: [12, 6], sonar: [45, 6], servo: [23, 13], sun: [0, 0] };
+/* Posição de um terminal de uma peça (com rotação de 90 graus opcional) */
+function partTerm(d, name) { var t = TERM[d.t][name]; return d.rot ? [d.x - t[2], t[1], d.z + t[0]] : [d.x + t[0], t[1], d.z + t[2]]; }
+function lcdDraw(q, l1, l2) {
+  q.fillStyle = '#1b3fd6'; q.fillRect(0, 0, 464, 128); q.fillStyle = 'rgba(255,255,255,.07)';
+  for (var i = 0; i < 16; i++) for (var j = 0; j < 2; j++) q.fillRect(10 + i * 28, 10 + j * 56, 24, 50);
+  q.fillStyle = '#f2f6ff'; q.font = '700 40px Consolas, "Courier New", monospace'; q.textBaseline = 'middle'; q.textAlign = 'center';
+  [l1, l2].forEach(function (l, j) { for (var i = 0; i < Math.min(16, l.length); i++) q.fillText(l[i], 22 + i * 28, 37 + j * 56); });
+}
+var FOOT = { rgb: [7, 6], buzzer: [12, 12], pir: [24, 24], lm35: [7, 5], lcd: [72, 5], led: [6, 6], res: [14, 4], btn: [7, 7], pot: [10, 10], ldr: [6, 6], dht: [12, 6], sonar: [45, 6], servo: [23, 13], sun: [0, 0] };
 var BANDS = { '220': ['#d22', '#d22', '#7a4a1e', '#c9a227'], '10k': ['#7a4a1e', '#111', '#f07f13', '#c9a227'] };
 var wireM = mat('#b9bec7', { metal: 1 });
 function legs(g, xs, h) { xs.forEach(function (x) { g.add(at(cyl(0.28, h, wireM, 6), x, h / 2, 0)); }); }
@@ -844,6 +869,37 @@ var PART3D = {
     g.userData.horn = h; g.userData.top = 27; return g;
   }
 };
+PART3D.rgb = function () {
+  var g = new THREE.Group(), m = mat('#d8dde6', { em: '#000000', ei: 1, rough: 0.25, op: 0.92 });
+  legs(g, [-1.9, -0.64, 0.64, 1.9], 6); g.add(at(cyl(2.9, 0.9, m), 0, 6.2, 0)); g.add(at(cyl(2.5, 4, m), 0, 8.2, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(2.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), m), 0, 10.2, 0));
+  g.userData.rgb = m; g.userData.top = 15; return g;
+};
+PART3D.buzzer = function () {
+  var g = new THREE.Group(); legs(g, [-3.8, 3.8], 2); g.add(at(cyl(6, 8.5, mat('#17181c')), 0, 5.6, 0)); g.add(at(cyl(1.1, 0.2, mat('#000')), 0, 9.9, 0));
+  var tp = textPlane('+', 3, 3, '#fff'); g.add(at(tp, -3.6, 9.9, 0)); g.userData.top = 14; return g;
+};
+PART3D.pir = function () {
+  var g = new THREE.Group(); g.add(at(box(24, 1.6, 24, mat('#15803d')), 0, 3, 0)); legs(g, [-2.54, 0, 2.54].map(function (x) { return x; }), 3);
+  g.children.slice(-3).forEach(function (l) { l.position.z = -10.5; });
+  var dm = mat('#f8fafc', { em: '#ff3b3b', ei: 0, rough: 0.35, op: 0.95 });
+  g.add(at(box(14, 3, 14, mat('#f1f5f9')), 0, 5.3, 0)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(10.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dm), 0, 6.6, 0));
+  g.userData.dome = dm; g.userData.top = 21; return g;
+};
+PART3D.lm35 = function () {
+  var g = new THREE.Group(); legs(g, [-2.54, 0, 2.54], 6);
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 5, 16, 1, false, -Math.PI / 2, Math.PI), mat('#17181c')), 0, 8.4, 0.6));
+  g.add(at(box(5.2, 5, 0.2, mat('#22252b')), 0, 8.4, 0.55)); g.userData.top = 15; return g;
+};
+PART3D.lcd = function () {
+  var g = new THREE.Group(); g.add(at(box(72, 30, 1.6, mat('#166534')), 0, 17, 0)); g.add(at(box(64, 22, 3.4, mat('#111827')), 0, 17, 2.3)); legs(g, [-31, -28.46, -25.92, -23.38], 3);
+  g.children.slice(-4).forEach(function (l) { l.position.z = -1.8; });
+  g.add(at(box(16, 9, 2.4, mat('#0f172a')), -22, 15, -2));
+  var c = document.createElement('canvas'); c.width = 464; c.height = 128; var q = c.getContext('2d'); lcdDraw(q, '', '');
+  var tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(58, 16), new THREE.MeshBasicMaterial({ map: tx })), 0, 17, 4.05));
+  g.userData.lcd = { q: q, tx: tx, k: '' }; g.userData.top = 34; return g;
+};
 var SLAB = { x: 0, z: 53, w: 78, d: 30, y: 3 };
 
 Viewer.prototype.setExperiment = function (E) {
@@ -853,8 +909,8 @@ Viewer.prototype.setExperiment = function (E) {
   var slab = box(SLAB.w, SLAB.y, SLAB.d, [0, 1, 2, 3, 4, 5].map(function (i) { return i === 2 ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }) : mat('#dcd9ce'); }));
   this.root.add(at(slab, SLAB.x, SLAB.y / 2, SLAB.z));
   E.parts.forEach(function (d) {
-    var g = PART3D[d.t](d); g.position.set(d.x, SLAB.y, d.z); self.root.add(g); self.parts[d.id] = g;
-    if (d.label) { var s = labelSprite(d.label, d.lc); s.position.set(0, g.userData.top + 3, 0); g.add(s); }
+    var g = PART3D[d.t](d); g.position.set(d.x, SLAB.y, d.z); if (d.rot) g.rotation.y = -Math.PI / 2; self.root.add(g); self.parts[d.id] = g;
+    if (d.label) { var s = labelSprite(d.label, d.lc); s.position.set(0, g.userData.top + 3 + (d.lh || 0), 0); g.add(s); }
   });
   E.wires.forEach(function (w, i) {
     var a = self.end(E, w.a), b = self.end(E, w.b), d = a.distanceTo(b), pts;
@@ -868,8 +924,8 @@ Viewer.prototype.setExperiment = function (E) {
 Viewer.prototype.end = function (E, ref) {
   var s = ref.split(':');
   if (s[0] === 'p') return this.pins[s[1]].top.clone().setY(this.pins[s[1]].top.y + 0.6);
-  var q = s[1].split('.'), d = E.parts.filter(function (x) { return x.id === q[0]; })[0], t = TERM[d.t][q[1]];
-  return new THREE.Vector3(d.x + t[0], SLAB.y + t[1] + 0.9, d.z + t[2]);
+  var q = s[1].split('.'), d = E.parts.filter(function (x) { return x.id === q[0]; })[0], t = partTerm(d, q[1]);
+  return new THREE.Vector3(t[0], SLAB.y + t[1] + 0.9, t[2]);
 };
 Viewer.prototype.fx = function (f) {
   var P = this.parts || {}, k;
@@ -879,6 +935,9 @@ Viewer.prototype.fx = function (f) {
   for (k in f.horn || {}) if (P[k]) P[k].userData.horn.rotation.y = f.horn[k];
   for (k in f.sun || {}) if (P[k]) { var s = P[k].userData.sun; s.scale.setScalar(0.35 + f.sun[k] * 1.3); s.material.opacity = 0.25 + f.sun[k] * 0.75; }
   for (k in f.obst || {}) if (P[k]) { var z = 16 + f.obst[k] * 60, u = P[k].userData; u.ob.position.z = z; u.beam.scale.z = z - 13; u.beam.position.z = 13 + (z - 13) / 2; }
+  for (k in f.rgb || {}) if (P[k]) { var c = f.rgb[k], m = P[k].userData.rgb, mx = Math.max(c[0], c[1], c[2]); m.emissive.setRGB(c[0], c[1], c[2]); m.emissiveIntensity = mx ? 1.6 : 0; }
+  for (k in f.dome || {}) if (P[k]) P[k].userData.dome.emissiveIntensity = f.dome[k] ? 0.5 : 0;
+  for (k in f.lcd || {}) if (P[k]) { var L = P[k].userData.lcd, key = f.lcd[k].join('|'); if (key !== L.k) { L.k = key; lcdDraw(L.q, f.lcd[k][0], f.lcd[k][1]); L.tx.needsUpdate = true; } }
   if (f.boardLed !== undefined) this.led('ledL', f.boardLed);
   this.dirty = true;
 };
@@ -1040,6 +1099,307 @@ var COMPARE = [
   ['Ideal para', 'Aprender, primeiros projetos', 'Muitos sensores e motores', 'Internet das Coisas, projetos exigentes', 'Wi-Fi simples e barato']
 ];
 
+/* Mais experiências, perguntas de exploração, temas de programação e guia técnico. */
+EXPS.push(
+  {
+    id: 'sem', icon: '🚦', title: 'Semáforo com 3 LEDs', sub: 'Várias saídas e sequências',
+    pins: ['12', '11', '10', 'GND#2'],
+    parts: [
+      { t: 'res', id: 'r1', x: -14, z: 46, rot: 1, val: '220' }, { t: 'res', id: 'r2', x: 0, z: 46, rot: 1, val: '220', label: '3 × 220 Ω', lh: 2 }, { t: 'res', id: 'r3', x: 14, z: 46, rot: 1, val: '220' },
+      { t: 'led', id: 'lr', x: -12.7, z: 59, color: '#ff3b3b' }, { t: 'led', id: 'ly', x: 1.3, z: 59, color: '#ffd21f' }, { t: 'led', id: 'lg', x: 15.3, z: 59, color: '#22e06b' }
+    ],
+    wires: [{ a: 'p:12', b: 'x:r1.a', c: '#ef4444' }, { a: 'p:11', b: 'x:r2.a', c: '#eab308' }, { a: 'p:10', b: 'x:r3.a', c: '#22c55e' }, { a: 'x:r1.b', b: 'x:lr.a', c: '#ef4444' }, { a: 'x:r2.b', b: 'x:ly.a', c: '#eab308' }, { a: 'x:r3.b', b: 'x:lg.a', c: '#22c55e' }, { a: 'x:lr.k', b: 'x:ly.k', c: '#111827' }, { a: 'x:ly.k', b: 'x:lg.k', c: '#111827' }, { a: 'x:lg.k', b: 'p:GND#2', c: '#111827' }],
+    controls: [{ id: 'modo', type: 'select', label: 'Programa', opts: [['normal', 'Ciclo normal'], ['pisca', 'Amarelo intermitente']], val: 'normal' }],
+    run: function (s, t) {
+      var r = 0, y = 0, g = 0, st;
+      if (s.modo === 'pisca') { y = Math.floor(t * 2) % 2 ? 0 : 1; st = 'AMARELO INTERMITENTE'; }
+      else { var c = t % 9.5; if (c < 4) { g = 1; st = 'VERDE'; } else if (c < 5.5) { y = 1; st = 'AMARELO'; } else { r = 1; st = 'VERMELHO'; } }
+      return { read: [['Pino 12 (vermelho)', r ? 'HIGH' : 'LOW', ''], ['Pino 11 (amarelo)', y ? 'HIGH' : 'LOW', ''], ['Pino 10 (verde)', g ? 'HIGH' : 'LOW', '']], fx: { led: { lr: r, ly: y, lg: g } }, serial: 'Estado: ' + st };
+    },
+    explain: ['Cada LED tem o seu pino e a sua resistência de 220 Ω. Os três cátodos partilham o mesmo GND.', 'Um semáforo é uma sequência de estados: em cada estado alguns pinos ficam em HIGH e os outros em LOW, durante um certo tempo.', 'Regra de corrente: 3 LEDs a ~14 mA são 42 mA no total, muito abaixo dos 200 mA que o chip aguenta no conjunto dos pinos.'],
+    ask: [['Que alteração fazes no código para o verde durar 8 segundos?', 'Mudar o delay(4000) a seguir ao verde para delay(8000).'], ['Porque é que cada LED precisa da sua própria resistência?', 'Cada LED tem de ter a sua corrente limitada. Com uma só resistência comum a corrente dividia-se e o brilho mudava conforme o número de LEDs acesos.']],
+    code: function (s) {
+      return s.modo === 'pisca' ?
+        'const int AMARELO = 11;\n\nvoid setup() {\n  pinMode(AMARELO, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(AMARELO, HIGH);\n  delay(500);\n  digitalWrite(AMARELO, LOW);\n  delay(500);\n  Serial.println("Estado: AMARELO INTERMITENTE");\n}' :
+        'const int VERMELHO = 12;\nconst int AMARELO  = 11;\nconst int VERDE    = 10;\n\nvoid setup() {\n  pinMode(VERMELHO, OUTPUT);\n  pinMode(AMARELO, OUTPUT);\n  pinMode(VERDE, OUTPUT);\n  Serial.begin(9600);\n}\n\n// Acende uma só luz de cada vez\nvoid luzes(bool r, bool a, bool v) {\n  digitalWrite(VERMELHO, r);\n  digitalWrite(AMARELO, a);\n  digitalWrite(VERDE, v);\n}\n\nvoid loop() {\n  luzes(LOW, LOW, HIGH);\n  Serial.println("Estado: VERDE");\n  delay(4000);\n\n  luzes(LOW, HIGH, LOW);\n  Serial.println("Estado: AMARELO");\n  delay(1500);\n\n  luzes(HIGH, LOW, LOW);\n  Serial.println("Estado: VERMELHO");\n  delay(4000);\n}';
+    }
+  },
+  {
+    id: 'rgb', icon: '🌈', title: 'LED RGB', sub: 'Misturar cores com 3 saídas PWM',
+    pins: ['9', '10', '11', 'GND#2'],
+    parts: [{ t: 'res', id: 'r1', x: -16, z: 44, val: '220' }, { t: 'res', id: 'r2', x: -16, z: 52, val: '220', label: '3 × 220 Ω', lh: 2 }, { t: 'res', id: 'r3', x: -16, z: 60, val: '220' }, { t: 'rgb', id: 'rgb', x: 12, z: 52, label: 'LED RGB' }],
+    wires: [{ a: 'p:9', b: 'x:r1.a', c: '#ef4444' }, { a: 'p:10', b: 'x:r2.a', c: '#22c55e' }, { a: 'p:11', b: 'x:r3.a', c: '#3b82f6' }, { a: 'x:r1.b', b: 'x:rgb.r', c: '#ef4444' }, { a: 'x:r2.b', b: 'x:rgb.g', c: '#22c55e' }, { a: 'x:r3.b', b: 'x:rgb.b', c: '#3b82f6' }, { a: 'x:rgb.k', b: 'p:GND#2', c: '#111827' }],
+    controls: [{ id: 'r', type: 'range', label: 'Vermelho (pino 9)', min: 0, max: 255, step: 1, val: 255 }, { id: 'g', type: 'range', label: 'Verde (pino 10)', min: 0, max: 255, step: 1, val: 120 }, { id: 'b', type: 'range', label: 'Azul (pino 11)', min: 0, max: 255, step: 1, val: 0 }],
+    run: function (s) {
+      var hx = function (v) { return ('0' + v.toString(16)).slice(-2).toUpperCase(); };
+      return { read: [['Tensão média R / G / B', f1(s.r / 51) + ' / ' + f1(s.g / 51) + ' / ' + f1(s.b / 51), 'V'], ['Cor (como na Web)', '#' + hx(s.r) + hx(s.g) + hx(s.b), ''], ['Combinações possíveis', '16,7', 'milhões']], fx: { rgb: { rgb: [s.r / 255, s.g / 255, s.b / 255] } }, serial: 'R=' + s.r + ' G=' + s.g + ' B=' + s.b };
+    },
+    explain: ['Um LED RGB são três LEDs (vermelho, verde e azul) dentro da mesma cápsula. Este modelo é de cátodo comum: a perna mais comprida liga ao GND.', 'Cada cor liga a um pino PWM através de uma resistência. Variando o brilho de cada uma com analogWrite() obtém-se qualquer cor: vermelho + verde dá amarelo, as três no máximo dão branco.', 'Se o teu LED for de ânodo comum, a perna comprida liga a 5 V e a lógica inverte-se: 0 é o brilho máximo e 255 é apagado.'],
+    ask: [['Que valores dás a R, G e B para obter ciano? E magenta?', 'Ciano: R=0, G=255, B=255. Magenta: R=255, G=0, B=255.'], ['Porque têm de ser pinos com o símbolo ~?', 'Porque só esses pinos geram PWM com analogWrite(); nos outros o LED só ficaria ligado ou desligado.']],
+    code: function (s) { return 'const int PINO_R = 9;     // os três têm de ser PWM (~)\nconst int PINO_G = 10;\nconst int PINO_B = 11;\n\nvoid cor(int r, int g, int b) {\n  analogWrite(PINO_R, r);\n  analogWrite(PINO_G, g);\n  analogWrite(PINO_B, b);\n}\n\nvoid setup() {\n  pinMode(PINO_R, OUTPUT);\n  pinMode(PINO_G, OUTPUT);\n  pinMode(PINO_B, OUTPUT);\n}\n\nvoid loop() {\n  cor(' + s.r + ', ' + s.g + ', ' + s.b + ');\n}'; }
+  },
+  {
+    id: 'lm35', icon: '🌡', title: 'LM35: temperatura analógica', sub: 'Converter tensão em graus',
+    pins: ['5V', 'A0', 'GND#2'],
+    parts: [{ t: 'lm35', id: 'lm', x: 0, z: 52, label: 'LM35' }],
+    wires: [{ a: 'p:5V', b: 'x:lm.v', c: '#ef4444' }, { a: 'x:lm.o', b: 'p:A0', c: '#22c55e' }, { a: 'x:lm.g', b: 'p:GND#2', c: '#111827' }],
+    controls: [{ id: 'temp', type: 'range', label: 'Temperatura real', min: 2, max: 100, step: 0.1, val: 24.3, unit: ' °C' }],
+    run: function (s) {
+      var v = s.temp * 0.01, adc = Math.round(v / 5 * 1023), calc = adc * 5 / 1023 * 100;
+      return { read: [['Tensão em A0', Math.round(v * 1000), 'mV'], ['analogRead(A0)', adc, ''], ['Temperatura calculada', f1(calc), '°C']], fx: {}, serial: 'Temperatura: ' + calc.toFixed(1) + ' °C' };
+    },
+    explain: ['O LM35 é um sensor analógico: a tensão de saída sobe 10 mV por cada grau Celsius. A 25 °C dá 250 mV.', 'O programa faz o caminho inverso: lê o ADC, converte para volts e multiplica por 100.', 'Repara que a temperatura calculada salta de 0,5 em 0,5 °C: cada degrau do ADC vale 4,9 mV, ou seja, cerca de 0,49 °C. É o limite de resolução de um ADC de 10 bits com referência de 5 V.'],
+    ask: [['Move a temperatura devagar. Porque é que o valor calculado não acompanha todas as décimas?', 'O ADC de 10 bits só distingue degraus de 4,9 mV, que correspondem a cerca de 0,49 °C.'], ['Que tensão esperas medir em A0 a 37 °C?', '370 mV (37 × 10 mV).']],
+    code: function () { return 'const int SENSOR = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int leitura = analogRead(SENSOR);          // 0 a 1023\n  float tensao = leitura * 5.0 / 1023.0;     // em volts\n  float temperatura = tensao * 100.0;        // 10 mV por grau\n\n  Serial.print("Temperatura: ");\n  Serial.print(temperatura, 1);              // 1 casa decimal\n  Serial.println(" °C");\n  delay(1000);\n}'; }
+  },
+  {
+    id: 'pir', icon: '🚶', title: 'PIR: sensor de movimento', sub: 'Entrada digital vinda de um módulo',
+    pins: ['5V', '2', 'GND#2', '13'],
+    parts: [{ t: 'pir', id: 'pir', x: 0, z: 54, label: 'PIR HC-SR501' }],
+    wires: [{ a: 'p:5V', b: 'x:pir.v', c: '#ef4444' }, { a: 'p:2', b: 'x:pir.o', c: '#3b82f6' }, { a: 'x:pir.g', b: 'p:GND#2', c: '#111827' }],
+    controls: [{ id: 'mov', type: 'hold', label: 'Passar em frente ao sensor', val: false }],
+    run: function (s, t) {
+      if (s.mov) s._l = t; var hi = s._l !== undefined && t - s._l < 3;
+      return { read: [['Saída do sensor (pino 2)', hi ? 'HIGH' : 'LOW', ''], ['Tensão na saída', hi ? '3,3' : '0,0', 'V'], ['LED "L" da placa', hi ? 'ACESO' : 'apagado', '']], fx: { dome: { pir: hi }, boardLed: hi ? 1 : 0 }, serial: hi ? 'Movimento detetado!' : 'Sem movimento' };
+    },
+    explain: ['O PIR deteta a radiação infravermelha (calor) de pessoas e animais em movimento. A cúpula branca é uma lente que divide a zona de deteção em faixas.', 'O módulo já faz todo o trabalho: a saída fica em HIGH quando há movimento e mantém-se assim alguns segundos depois (tempo ajustável num dos potenciómetros do módulo).', 'A saída é de 3,3 V, que o UNO lê como HIGH (acima de 3 V) e que também é segura para um ESP32. Como o módulo impõe sempre HIGH ou LOW, não é preciso resistência de pull-up nem pull-down.'],
+    ask: [['Depois de largares o botão, quanto tempo a saída fica em HIGH? Porquê?', 'Cerca de 3 segundos no simulador. O módulo mantém a saída ativa durante um tempo de retenção, ajustável no módulo real.'], ['Porque é que aqui não é necessária uma resistência de pull-up?', 'Porque a saída do módulo nunca fica "no ar": é sempre forçada a HIGH ou a LOW pelo próprio módulo.']],
+    code: function () { return 'const int PIR = 2;\n\nvoid setup() {\n  pinMode(PIR, INPUT);             // o módulo já define HIGH/LOW\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (digitalRead(PIR) == HIGH) {\n    digitalWrite(LED_BUILTIN, HIGH);\n    Serial.println("Movimento detetado!");\n  } else {\n    digitalWrite(LED_BUILTIN, LOW);\n    Serial.println("Sem movimento");\n  }\n  delay(500);\n}'; }
+  },
+  {
+    id: 'buz', icon: '🔊', title: 'Buzzer: gerar sons', sub: 'A função tone() e as frequências',
+    pins: ['8', 'GND#2'],
+    parts: [{ t: 'buzzer', id: 'bz', x: 0, z: 52, label: 'Buzzer' }],
+    wires: [{ a: 'p:8', b: 'x:bz.p', c: '#f59e0b' }, { a: 'x:bz.n', b: 'p:GND#2', c: '#111827' }],
+    controls: [{ id: 'f', type: 'range', label: 'Frequência', min: 100, max: 2000, step: 10, val: 440, unit: ' Hz' }, { id: 'on', type: 'hold', label: 'Tocar o som', val: false }],
+    run: function (s) {
+      var n = ['Lá', 'Lá#', 'Si', 'Dó', 'Dó#', 'Ré', 'Ré#', 'Mi', 'Fá', 'Fá#', 'Sol', 'Sol#'][((Math.round(12 * Math.log(s.f / 440) / Math.LN2) % 12) + 12) % 12];
+      return { read: [['Frequência', s.f, 'Hz'], ['Período da onda', f2(1000 / s.f), 'ms'], ['Nota mais próxima', n, '']], fx: { tone: s.on ? s.f : 0 }, serial: s.on ? 'tone(8, ' + s.f + ')' : 'noTone(8)' };
+    },
+    explain: ['Um buzzer passivo é um pequeno altifalante: faz som quando o pino alterna rapidamente entre HIGH e LOW. O número de alternâncias por segundo é a frequência, em hertz (Hz).', 'A função tone(pino, frequência) gera essa onda quadrada. Frequência mais alta dá som mais agudo. O Lá central são 440 Hz.', 'Um buzzer ativo (com oscilador interno) só precisa de digitalWrite(HIGH), mas toca sempre a mesma nota. Mantém premido o botão para ouvires o som no computador.'],
+    ask: [['Qual é a relação entre a frequência e o período da onda?', 'São inversos: período = 1 ÷ frequência. A 500 Hz o período é 2 ms.'], ['O que acontece ao som quando duplicas a frequência?', 'Fica uma oitava mais agudo (a mesma nota, uma oitava acima).']],
+    code: function (s) { return 'const int BUZZER = 8;\n\nvoid setup() {\n  pinMode(BUZZER, OUTPUT);\n}\n\nvoid loop() {\n  tone(BUZZER, ' + s.f + ');     // onda quadrada de ' + s.f + ' Hz\n  delay(500);\n  noTone(BUZZER);        // silêncio\n  delay(500);\n}'; }
+  },
+  {
+    id: 'lcd', icon: '📟', title: 'Ecrã LCD por I2C', sub: 'Dois fios de dados: SDA e SCL',
+    pins: ['5V', 'A4', 'A5', 'GND#2'],
+    parts: [{ t: 'lcd', id: 'lcd', x: 0, z: 54, label: 'LCD 16×2 I2C' }],
+    wires: [{ a: 'x:lcd.g', b: 'p:GND#2', c: '#111827' }, { a: 'p:5V', b: 'x:lcd.v', c: '#ef4444' }, { a: 'p:A4', b: 'x:lcd.a', c: '#8b5cf6' }, { a: 'p:A5', b: 'x:lcd.c', c: '#eab308' }],
+    controls: [{ id: 'msg', type: 'text', label: 'Texto da 1.ª linha (até 16 letras)', val: 'Ola turma!', max: 16 }],
+    run: function (s, t) {
+      var l2 = 'Tempo: ' + Math.floor(t % 1000) + ' s';
+      return { read: [['Endereço I2C do ecrã', '0x27', ''], ['Fios de dados', 'SDA + SCL', ''], ['Caracteres por linha', '16', '']], fx: { lcd: { lcd: [s.msg, l2] } }, serial: 'LCD: ' + s.msg + ' | ' + l2 };
+    },
+    explain: ['Um LCD de 16×2 ligado diretamente ocupa pelo menos 6 pinos. Com o adaptador I2C (a plaquinha preta atrás) bastam 4 fios: GND, 5 V, SDA (A4) e SCL (A5).', 'No I2C cada dispositivo tem um endereço. Os adaptadores de LCD costumam ter o endereço 0x27 ou 0x3F. Vários dispositivos podem partilhar os mesmos dois fios.', 'Estes ecrãs não mostram letras acentuadas: escreve "Ola" em vez de "Olá". Se o ecrã acender mas não mostrar texto, roda o potenciómetro de contraste do adaptador.'],
+    ask: [['Que função do programa escolhe a coluna e a linha onde se escreve?', 'lcd.setCursor(coluna, linha), a contar do zero.'], ['Porque é que A4 e A5 deixam de poder ser usados como entradas analógicas nesta montagem?', 'Porque no UNO são os pinos SDA e SCL do barramento I2C, que está a ser usado pelo ecrã.']],
+    code: function (s) { return '#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n\nLiquidCrystal_I2C lcd(0x27, 16, 2);   // endereço, colunas, linhas\n\nvoid setup() {\n  lcd.init();\n  lcd.backlight();\n  lcd.setCursor(0, 0);               // coluna 0, linha 0\n  lcd.print("' + s.msg.replace(/[\\\\"]/g, '') + '");\n}\n\nvoid loop() {\n  lcd.setCursor(0, 1);               // segunda linha\n  lcd.print("Tempo: ");\n  lcd.print(millis() / 1000);\n  lcd.print(" s ");\n  delay(500);\n}'; }
+  }
+);
+
+/* Perguntas de exploração das experiências iniciais: [pergunta, resposta] */
+var ASK = {
+  led: [['Com PWM a 128, que tensão média esperas no pino? Confirma no simulador.', 'Cerca de 2,5 V (128 ÷ 255 × 5 V ≈ 2,51 V).'], ['Calcula a resistência para um LED azul (3,2 V) a 10 mA com 5 V.', 'R = (5 − 3,2) ÷ 0,010 = 180 Ω. Usa-se o valor normalizado igual ou acima: 180 Ω ou 220 Ω.']],
+  btn: [['Porque é que o programa testa se a leitura é LOW e não HIGH?', 'Com INPUT_PULLUP o pino está a 5 V em repouso. Premir o botão liga-o ao GND, por isso premido = LOW.'], ['O que aconteceria se usasses pinMode(BOTAO, INPUT) sem resistência externa?', 'O pino ficava flutuante com o botão solto e a leitura variava ao acaso.']],
+  pot: [['Que valor devolve analogRead() com o cursor a meio? E a tensão?', 'Cerca de 512 e 2,5 V.'], ['Como convertes a leitura (0 a 1023) num valor de PWM (0 a 255)?', 'Com map(leitura, 0, 1023, 0, 255) ou dividindo por 4.']],
+  ldr: [['Quando a luz aumenta, a tensão em A0 sobe ou desce? Porquê?', 'Sobe. A resistência do LDR diminui, por isso fica menos tensão no LDR e mais na resistência de 10 kΩ, que é onde A0 mede.'], ['Se trocasses o LDR e a resistência de posição, o que mudava?', 'A lógica invertia-se: mais luz passava a dar menos tensão em A0.']],
+  dht: [['Porque é preciso uma biblioteca para este sensor e não para o LDR?', 'O DHT11 envia os dados em código digital com tempos muito precisos; a biblioteca descodifica-os. O LDR dá apenas uma tensão, que se lê com analogRead().'], ['Para que serve o teste isnan() no código?', 'Deteta leituras falhadas (o resultado "não é um número") para não mostrar valores errados.']],
+  sonar: [['Qual é a duração do eco para um obstáculo a 1 metro?', 'Cerca de 5831 µs (100 cm × 2 ÷ 0,0343).'], ['Porque se divide por 2 no cálculo da distância?', 'Porque o som percorre o caminho duas vezes: ida até ao obstáculo e volta.']],
+  servo: [['Que largura de impulso corresponde a 90°?', 'Cerca de 1,47 ms com a biblioteca Servo (a meio entre 0,54 ms e 2,4 ms).'], ['Porque é que um servo grande não deve ser alimentado pelo pino de 5 V da placa?', 'Porque pode pedir mais corrente do que a placa fornece, causando quebras de tensão e reinícios. Usa-se uma fonte própria com o GND em comum.']]
+};
+EXPS.forEach(function (e) { if (!e.ask) e.ask = ASK[e.id]; });
+(function () { var ord = ['led', 'sem', 'rgb', 'btn', 'pot', 'ldr', 'lm35', 'dht', 'sonar', 'pir', 'buz', 'servo', 'lcd']; EXPS.sort(function (a, b) { return ord.indexOf(a.id) - ord.indexOf(b.id); }); })();
+
+/* Nomes dos terminais para as tabelas de ligações dos guias */
+var TNAME = {
+  led: { n: 'LED', a: 'ânodo (perna comprida)', k: 'cátodo (perna curta)' }, res: { n: 'Resistência', a: 'um lado', b: 'outro lado' }, btn: { n: 'Botão', a: 'um terminal', b: 'outro terminal' },
+  pot: { n: 'Potenciómetro', a: 'pino de uma ponta', w: 'pino do meio', b: 'pino da outra ponta' }, ldr: { n: 'LDR', a: 'um terminal', b: 'outro terminal' }, dht: { n: 'DHT11', v: 'VCC (+)', d: 'DATA', g: 'GND (−)' },
+  sonar: { n: 'HC-SR04', v: 'VCC', t: 'Trig', e: 'Echo', g: 'GND' }, servo: { n: 'Servo', s: 'sinal (laranja)', v: '5 V (vermelho)', g: 'GND (castanho)' }, rgb: { n: 'LED RGB', r: 'vermelho', k: 'cátodo comum (perna comprida)', g: 'verde', b: 'azul' },
+  buzzer: { n: 'Buzzer', p: 'positivo (+)', n2: '', n: 'Buzzer' }, pir: { n: 'PIR', v: 'VCC', o: 'OUT', g: 'GND' }, lm35: { n: 'LM35', v: '+Vs (esquerda, face plana para ti)', o: 'Vout (meio)', g: 'GND (direita)' }, lcd: { n: 'LCD I2C', g: 'GND', v: 'VCC', a: 'SDA', c: 'SCL' }
+};
+function endName(E, ref) {
+  var q = ref.split(':'); if (q[0] === 'p') return 'Pino ' + q[1].split('#')[0] + ' do Arduino';
+  var m = q[1].split('.'), d = E.parts.filter(function (x) { return x.id === m[0]; })[0], T = TNAME[d.t], nm = T.n + (d.t === 'res' ? ' ' + (d.val === '10k' ? '10 kΩ' : '220 Ω') : '');
+  if (d.t === 'led' && d.color) nm += { '#ff3b3b': ' vermelho', '#ffd21f': ' amarelo', '#22e06b': ' verde' }[d.color] || '';
+  var tn = d.t === 'buzzer' ? (m[1] === 'p' ? 'positivo (+)' : 'negativo (−)') : T[m[1]];
+  return nm + ': ' + tn;
+}
+
+/* ---------- Mais temas de programação ---------- */
+PROG.splice(4, 0,
+  {
+    id: 'serial', t: 'Falar com o computador: Serial', h: '<p>A <b>porta série</b> é a conversa entre a placa e o computador pelo cabo USB. No Arduino IDE abre-se o <b>Serial Monitor</b> (ícone da lupa) e escolhe-se a mesma velocidade do <code>Serial.begin()</code>.</p><ul><li><code>Serial.print()</code> envia texto ou valores; <code>Serial.println()</code> muda de linha no fim.</li><li><code>Serial.available()</code> diz quantos caracteres chegaram do computador.</li><li><code>Serial.read()</code> lê um carácter; <code>Serial.parseInt()</code> lê um número inteiro.</li></ul><p>É a principal ferramenta para <b>encontrar erros</b>: imprime o valor das variáveis e vê o que o programa está realmente a fazer.</p>',
+    code: '// Comandar o LED a partir do teclado do computador\nvoid setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.begin(9600);\n  Serial.println("Escreve L para ligar ou D para desligar");\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {      // chegou alguma coisa?\n    char tecla = Serial.read();      // lê um carácter\n\n    if (tecla == \'L\' || tecla == \'l\') {\n      digitalWrite(LED_BUILTIN, HIGH);\n      Serial.println("LED ligado");\n    } else if (tecla == \'D\' || tecla == \'d\') {\n      digitalWrite(LED_BUILTIN, LOW);\n      Serial.println("LED desligado");\n    }\n  }\n}',
+    extra: '<p><b>Se aparecerem símbolos estranhos</b> no Serial Monitor, a velocidade escolhida na janela não é igual à do <code>Serial.begin()</code>.</p>'
+  },
+  {
+    id: 'deb', t: 'Botões a sério: detetar cliques e debounce', h: '<p>Ler se um botão <i>está</i> premido é fácil. Contar <b>quantas vezes</b> foi premido exige detetar a <b>mudança</b> de estado: compara-se a leitura atual com a anterior.</p><p>Há um problema físico: os contactos metálicos do botão <b>ressaltam</b> durante alguns milissegundos (em inglês, <i>bounce</i>). O Arduino é tão rápido que conta vários cliques num só. A solução chama-se <b>debounce</b>: ignorar mudanças durante um pequeno intervalo.</p>',
+    code: 'const int BOTAO = 2;\nint anterior = HIGH;             // com INPUT_PULLUP, solto = HIGH\nint cliques = 0;\n\nvoid setup() {\n  pinMode(BOTAO, INPUT_PULLUP);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int atual = digitalRead(BOTAO);\n\n  // Mudou de HIGH para LOW: o botão acabou de ser premido\n  if (anterior == HIGH && atual == LOW) {\n    cliques++;\n    Serial.print("Cliques: ");\n    Serial.println(cliques);\n    delay(50);                   // debounce: espera o ressalto passar\n  }\n  anterior = atual;              // guarda para a próxima volta\n}'
+  },
+  {
+    id: 'arr', t: 'Arrays e ciclos: sequências de LEDs', h: '<p>Um <b>array</b> (vetor) guarda vários valores do mesmo tipo com um só nome. Cada valor tem uma posição, que começa em <b>0</b>. Junto com um ciclo <code>for</code>, evita repetir o mesmo código para cada pino.</p>',
+    code: 'const int LEDS[] = {8, 9, 10, 11, 12};    // 5 pinos\nconst int TOTAL = 5;\n\nvoid setup() {\n  for (int i = 0; i < TOTAL; i++) {\n    pinMode(LEDS[i], OUTPUT);              // configura os 5 de uma vez\n  }\n}\n\nvoid loop() {\n  // Luz a correr da esquerda para a direita\n  for (int i = 0; i < TOTAL; i++) {\n    digitalWrite(LEDS[i], HIGH);\n    delay(150);\n    digitalWrite(LEDS[i], LOW);\n  }\n  // ... e de volta\n  for (int i = TOTAL - 2; i > 0; i--) {\n    digitalWrite(LEDS[i], HIGH);\n    delay(150);\n    digitalWrite(LEDS[i], LOW);\n  }\n}',
+    extra: '<p>Erro clássico: usar uma posição que não existe (<code>LEDS[5]</code> num array de 5). O C/C++ não avisa e o programa comporta-se de forma imprevisível.</p>'
+  },
+  {
+    id: 'fsm', t: 'Máquina de estados: semáforo sem delay()', h: '<p>O <code>delay()</code> pára tudo: enquanto espera, o programa não lê botões nem sensores. Em projetos reais usa-se <code>millis()</code> e uma <b>máquina de estados</b>: uma variável diz em que estado estamos e quando é altura de mudar.</p><p>Este semáforo muda sozinho, mas reage logo quando um peão carrega no botão.</p>',
+    code: 'const int VERMELHO = 12, AMARELO = 11, VERDE = 10, BOTAO = 2;\n\nint estado = 0;                    // 0 = verde, 1 = amarelo, 2 = vermelho\nunsigned long inicio = 0;          // quando começou o estado atual\nconst unsigned long TEMPO[] = {6000, 1500, 4000};\n\nvoid mostrar() {\n  digitalWrite(VERDE, estado == 0);\n  digitalWrite(AMARELO, estado == 1);\n  digitalWrite(VERMELHO, estado == 2);\n}\n\nvoid setup() {\n  pinMode(VERMELHO, OUTPUT);\n  pinMode(AMARELO, OUTPUT);\n  pinMode(VERDE, OUTPUT);\n  pinMode(BOTAO, INPUT_PULLUP);\n  mostrar();\n}\n\nvoid loop() {\n  unsigned long agora = millis();\n\n  // Peão carregou no botão durante o verde: passa já a amarelo\n  if (estado == 0 && digitalRead(BOTAO) == LOW) {\n    estado = 1;\n    inicio = agora;\n    mostrar();\n  }\n\n  // Terminou o tempo do estado atual: avança para o seguinte\n  if (agora - inicio >= TEMPO[estado]) {\n    estado = (estado + 1) % 3;     // 0, 1, 2, 0, 1, 2...\n    inicio = agora;\n    mostrar();\n  }\n}'
+  }
+);
+var DESAFIOS = [
+  ['Iniciação', 'SOS em Morse', 'Faz o LED do pino 13 piscar SOS: três sinais curtos, três longos, três curtos, e uma pausa.', 'void ponto() { digitalWrite(13, HIGH); delay(200); digitalWrite(13, LOW); delay(200); }\nvoid traco() { digitalWrite(13, HIGH); delay(600); digitalWrite(13, LOW); delay(200); }\n\nvoid setup() { pinMode(13, OUTPUT); }\n\nvoid loop() {\n  for (int i = 0; i < 3; i++) ponto();\n  for (int i = 0; i < 3; i++) traco();\n  for (int i = 0; i < 3; i++) ponto();\n  delay(2000);\n}'],
+  ['Iniciação', 'Respiração', 'Faz um LED no pino 9 aumentar e diminuir de brilho suavemente, sem parar.', 'void setup() { pinMode(9, OUTPUT); }\n\nvoid loop() {\n  for (int b = 0; b <= 255; b++) { analogWrite(9, b); delay(5); }\n  for (int b = 255; b >= 0; b--) { analogWrite(9, b); delay(5); }\n}'],
+  ['Iniciação', 'Interruptor', 'Cada clique no botão (pino 2) troca o estado do LED: liga, desliga, liga...', 'int anterior = HIGH;\nbool ligado = false;\n\nvoid setup() { pinMode(2, INPUT_PULLUP); pinMode(13, OUTPUT); }\n\nvoid loop() {\n  int atual = digitalRead(2);\n  if (anterior == HIGH && atual == LOW) {\n    ligado = !ligado;\n    digitalWrite(13, ligado);\n    delay(50);\n  }\n  anterior = atual;\n}'],
+  ['Intermédio', 'Regulador de luz', 'Usa o potenciómetro (A0) para controlar o brilho de um LED no pino 9.', 'void setup() { pinMode(9, OUTPUT); }\n\nvoid loop() {\n  int leitura = analogRead(A0);\n  int brilho = map(leitura, 0, 1023, 0, 255);\n  analogWrite(9, brilho);\n}'],
+  ['Intermédio', 'Luz de presença', 'Acende o LED apenas quando está escuro (LDR em A0) E há movimento (PIR no pino 2).', 'void setup() { pinMode(2, INPUT); pinMode(13, OUTPUT); }\n\nvoid loop() {\n  bool escuro = analogRead(A0) < 300;\n  bool movimento = digitalRead(2) == HIGH;\n  digitalWrite(13, escuro && movimento);\n  delay(100);\n}'],
+  ['Intermédio', 'Sensor de estacionamento', 'Com o HC-SR04 e o buzzer: quanto mais perto o obstáculo, mais rápidos os apitos. Abaixo de 10 cm, som contínuo.', 'const int TRIG = 9, ECHO = 10, BUZZER = 8;\n\nfloat medir() {\n  digitalWrite(TRIG, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  return pulseIn(ECHO, HIGH) * 0.0343 / 2;\n}\n\nvoid setup() { pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT); pinMode(BUZZER, OUTPUT); }\n\nvoid loop() {\n  float d = medir();\n  if (d < 10) { tone(BUZZER, 1000); }\n  else if (d < 100) {\n    tone(BUZZER, 1000); delay(50); noTone(BUZZER);\n    delay(d * 5);                 // pausa proporcional à distância\n  } else { noTone(BUZZER); delay(100); }\n}'],
+  ['Intermédio', 'Termómetro com alarme', 'Mostra a temperatura do LM35 no Serial Monitor e acende o LED vermelho acima de 30 °C.', 'void setup() { pinMode(12, OUTPUT); Serial.begin(9600); }\n\nvoid loop() {\n  float t = analogRead(A0) * 5.0 / 1023.0 * 100.0;\n  Serial.println(t, 1);\n  digitalWrite(12, t > 30.0);\n  delay(1000);\n}'],
+  ['Avançado', 'Estação meteorológica', 'Mostra a temperatura e a humidade do DHT11 no LCD I2C, atualizando de 2 em 2 segundos.', '#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n#include <DHT.h>\n\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nDHT dht(2, DHT11);\n\nvoid setup() { lcd.init(); lcd.backlight(); dht.begin(); }\n\nvoid loop() {\n  float t = dht.readTemperature(), h = dht.readHumidity();\n  lcd.setCursor(0, 0); lcd.print("Temp: "); lcd.print(t, 1); lcd.print(" C  ");\n  lcd.setCursor(0, 1); lcd.print("Hum:  "); lcd.print(h, 0); lcd.print(" %  ");\n  delay(2000);\n}'],
+  ['Avançado', 'Cancela automática', 'Quando o HC-SR04 deteta um carro a menos de 20 cm, o servo abre a cancela (90°) durante 3 segundos e volta a fechar (0°).', '#include <Servo.h>\nconst int TRIG = 7, ECHO = 6;\nServo cancela;\n\nfloat medir() {\n  digitalWrite(TRIG, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  return pulseIn(ECHO, HIGH) * 0.0343 / 2;\n}\n\nvoid setup() { pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT); cancela.attach(9); cancela.write(0); }\n\nvoid loop() {\n  if (medir() < 20) { cancela.write(90); delay(3000); cancela.write(0); delay(500); }\n  delay(100);\n}'],
+  ['Avançado', 'Semáforo com peões', 'Adapta a máquina de estados do tema 8: acrescenta LEDs de peões (verde/vermelho) e um aviso sonoro enquanto os peões têm verde.', 'Ponto de partida: o código do tema "Máquina de estados". Acrescentar dois pinos para os LEDs dos peões, atualizados em mostrar() (peões verde apenas quando estado == 2), e tone()/noTone() no mesmo sítio. Avaliar sobretudo a ausência de delay() no loop().']
+];
+PROG.push({ id: 'des', t: 'Desafios para praticar', h: '<p>Dez desafios por ordem de dificuldade. Usa o separador <b>Sensores</b> para confirmar as ligações e escreve o código no Arduino IDE. As soluções estão no guia do professor.</p>', des: true });
+
+/* ---------- Guia técnico ---------- */
+var GUIA = [
+  { t: 'Regras de ouro da eletricidade', rows: [['Corrente por pino', 'UNO/Mega: 20 mA recomendados (40 mA máx. absoluto). ESP32: ~20 mA. ESP8266: 12 mA.'], ['Corrente total do chip', 'UNO: 200 mA somando todos os pinos. Para motores, relés e fitas de LED usa-se um transístor ou módulo próprio e alimentação externa.'], ['Tensão nos pinos', 'Nunca acima da tensão da placa: 5 V no UNO/Mega, 3,3 V nos ESP. Nunca tensões negativas.'], ['LED', 'Sempre com resistência em série (220 Ω a 1 kΩ).'], ['GND comum', 'O GND de todas as fontes, sensores e placas tem de estar ligado entre si.'], ['Curto-circuito', 'Nunca ligar um pino de saída em HIGH diretamente ao GND, nem 5 V ao GND.'], ['Montar com a placa desligada', 'Retirar o cabo USB antes de alterar ligações.']] },
+  { t: 'Alimentar a placa', rows: [['Cabo USB', '5 V, até ~500 mA. Suficiente para a placa e alguns sensores.'], ['Jack ou VIN (UNO/Mega)', '7 a 12 V. O regulador baixa para 5 V e aquece com tensões altas.'], ['Pino 5 V como entrada', 'Só com uma fonte de 5 V bem regulada: este pino não passa pelo regulador nem tem proteção.'], ['Pilha de 9 V', 'Funciona, mas dura pouco. Preferir 6 pilhas AA ou um powerbank USB.'], ['ESP32 / ESP8266', '5 V por USB ou no pino VIN. O Wi-Fi tem picos de consumo: cabos USB fracos causam reinícios.'], ['Servos e motores', 'Fonte separada (por exemplo 4 pilhas AA) com o GND ligado ao GND da placa.']] },
+  { t: 'Sensores e módulos mais usados', head: ['Componente', 'Tipo de sinal', 'Alimentação', 'Biblioteca'], rows: [['Botão', 'Digital', 'n/a (com pull-up)', 'Não'], ['Potenciómetro 10 kΩ', 'Analógico', '5 V ou 3,3 V', 'Não'], ['LDR + 10 kΩ', 'Analógico', '5 V ou 3,3 V', 'Não'], ['LM35', 'Analógico (10 mV/°C)', '4 a 30 V', 'Não'], ['DHT11 / DHT22', 'Digital, 1 fio', '3,3 a 5 V', 'DHT sensor library'], ['HC-SR04', 'Digital (Trig + Echo de 5 V)', '5 V', 'Não (pulseIn)'], ['PIR HC-SR501', 'Digital (saída de 3,3 V)', '5 a 20 V', 'Não'], ['Servo SG90', 'Impulsos (50 Hz)', '5 V', 'Servo'], ['Buzzer passivo', 'Onda quadrada', 'pino', 'Não (tone)'], ['LCD 16×2 com I2C', 'I2C (0x27 ou 0x3F)', '5 V', 'LiquidCrystal_I2C'], ['Relé (módulo)', 'Digital', '5 V', 'Não'], ['Leitor RFID RC522', 'SPI', '3,3 V (não 5 V!)', 'MFRC522']] },
+  { t: 'Erros frequentes e soluções', head: ['Sintoma', 'Causa provável', 'Solução'], rows: [['A porta COM não aparece no IDE', 'Cabo USB só de carga, ou falta o controlador (driver) CH340/CP2102', 'Trocar de cabo; instalar o controlador do conversor USB'], ['"avrdude: stk500_recv(): programmer is not responding"', 'Placa ou porta errada, ou algo ligado aos pinos 0 e 1', 'Escolher a placa e a porta em Ferramentas; desligar os fios dos pinos 0 e 1 durante o carregamento'], ['ESP32 fica em "Connecting....."', 'A placa não entrou em modo de programação', 'Manter premido o botão BOOT até começar a carregar'], ['"expected \';\' before..."', 'Falta um ponto e vírgula na linha anterior', 'Ver a linha acima da indicada no erro'], ['"\'x\' was not declared in this scope"', 'Variável não declarada, erro de escrita ou maiúsculas trocadas', 'Declarar a variável; o C/C++ distingue maiúsculas de minúsculas'], ['Serial Monitor com símbolos estranhos', 'Velocidade diferente do Serial.begin()', 'Escolher a mesma velocidade (por exemplo 9600)'], ['Botão com leituras ao acaso', 'Entrada flutuante', 'Usar INPUT_PULLUP ou uma resistência de 10 kΩ'], ['LED não acende', 'LED invertido, falta de GND ou pino errado', 'Rodar o LED; confirmar o GND e o número do pino'], ['Sensor devolve sempre 0 ou 1023', 'Fio solto ou pino analógico errado', 'Rever as ligações do divisor de tensão'], ['A placa reinicia quando o motor arranca', 'Quebra de tensão por excesso de corrente', 'Alimentar o motor com fonte própria e GND comum'], ['DHT devolve "nan"', 'Pino errado, falta de pull-up ou leituras demasiado rápidas', 'Confirmar o pino; esperar 2 s entre leituras'], ['LCD aceso mas sem texto', 'Contraste mal ajustado ou endereço I2C errado', 'Rodar o potenciómetro do adaptador; experimentar 0x3F']] },
+  { t: 'Glossário', rows: [['ADC', 'Conversor analógico-digital: transforma uma tensão num número.'], ['Baud', 'Velocidade da comunicação série, em bits por segundo.'], ['Biblioteca', 'Código pronto a usar que se junta ao programa com #include.'], ['Bootloader', 'Pequeno programa gravado na placa que recebe o teu sketch pelo USB.'], ['Compilar', 'Traduzir o código C/C++ para a linguagem do microcontrolador.'], ['Duty cycle', 'Percentagem do tempo em que um sinal PWM está em HIGH.'], ['GPIO', 'Pino de entrada/saída de uso geral.'], ['I2C / SPI / UART', 'Três formas de comunicação entre a placa e outros dispositivos.'], ['Microcontrolador', 'Computador completo num só chip: processador, memória e pinos.'], ['Pull-up / Pull-down', 'Resistência que garante um nível definido (HIGH ou LOW) numa entrada.'], ['PWM', 'Modulação por largura de impulso: simular valores intermédios ligando e desligando depressa.'], ['Shield', 'Placa que encaixa por cima do Arduino para lhe dar novas funções.'], ['Sketch', 'Nome dado a um programa Arduino (ficheiro .ino).'], ['Upload', 'Carregar o programa compilado para a placa.']] }
+];
+
+/* Demonstrações animadas de conceitos (canvas 2D). */
+var E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82], RVALS = [];
+(function () { for (var m = 10; m <= 10000; m *= 10) E12.forEach(function (v) { RVALS.push(v * m); }); RVALS.push(1000000); })();
+function fmtR(r) { return r >= 1e6 ? f1(r / 1e6).replace(',0', '') + ' MΩ' : r >= 1000 ? f1(r / 1000).replace(',0', '') + ' kΩ' : Math.round(r) + ' Ω'; }
+var BANDC = ['#111111', '#7a4a1e', '#dd2222', '#f07f13', '#f2d21b', '#2e9e3f', '#2563eb', '#8b3fc9', '#8a8f98', '#ffffff'];
+function bands(r) { var e = Math.floor(Math.log(r) / Math.LN10 + 1e-9) - 1, two = Math.round(r / Math.pow(10, e)); return [BANDC[Math.floor(two / 10)], BANDC[two % 10], BANDC[e], '#c9a227']; }
+function drawRes(g, x, y, w, r, C) {
+  g.strokeStyle = C.tx; g.lineWidth = 3; g.beginPath(); g.moveTo(x - w / 2 - 22, y); g.lineTo(x + w / 2 + 22, y); g.stroke();
+  g.fillStyle = '#d8c39a'; g.strokeStyle = '#9c865a'; g.lineWidth = 1.5; rr(g, x - w / 2, y - 13, w, 26, 9); g.fill(); g.stroke();
+  bands(r).forEach(function (c, i) { g.fillStyle = c; g.fillRect(x - w / 2 + 12 + i * (w - 34) / 3.6 + (i === 3 ? 8 : 0), y - 13, 7, 26); });
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function txt(g, s, x, y, c, f, a) { g.fillStyle = c; g.font = f || '14px "Segoe UI", Arial'; g.textAlign = a || 'left'; g.fillText(s, x, y); }
+function ledGlow(g, x, y, r, k, col) {
+  var gr = g.createRadialGradient(x, y, 2, x, y, r * 2.2); gr.addColorStop(0, 'rgba(' + col + ',' + (0.75 * k) + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.2, 0, 7); g.fill();
+  g.fillStyle = 'rgba(' + col + ',' + (0.18 + 0.82 * k) + ')'; g.strokeStyle = 'rgba(' + col + ',.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+}
+
+var DEMOS = [
+  {
+    id: 'pwm', t: 'PWM: brilho com liga e desliga', intro: 'Um pino digital só sabe dar 0 V ou 5 V. O PWM alterna entre os dois cerca de 490 vezes por segundo. O que muda é a fração do tempo em HIGH (duty cycle). O LED e o motor "sentem" a média.',
+    controls: [{ id: 'v', type: 'range', label: 'analogWrite(9, valor)', min: 0, max: 255, step: 1, val: 96 }],
+    out: function (s) { var d = s.v / 255; return [['Duty cycle', Math.round(d * 100), '%'], ['Tensão média', f2(5 * d), 'V'], ['Tempo em HIGH por ciclo', f2(2.04 * d), 'ms']]; },
+    draw: function (g, W, H, s, t, C) {
+      var d = s.v / 255, P = 150, y1 = 60, y0 = 230, x0 = 60, x1 = W - 170, off = (t * 70) % P;
+      txt(g, '5 V', 14, y1 + 5, C.mut); txt(g, '0 V', 14, y0 + 5, C.mut);
+      g.save(); g.beginPath(); g.rect(x0, 20, x1 - x0, H - 40); g.clip();
+      g.fillStyle = 'rgba(0,129,132,.12)'; g.strokeStyle = C.acc; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - P, y0);
+      for (var x = x0 - P - off; x < x1 + P; x += P) { g.lineTo(x, y0); if (d > 0) { g.lineTo(x, y1); g.lineTo(x + P * d, y1); g.lineTo(x + P * d, y0); } g.lineTo(x + P, y0); }
+      g.stroke(); g.lineTo(x1 + P, y0); g.fill(); g.restore();
+      var ya = y0 - d * (y0 - y1); g.setLineDash([8, 6]); g.strokeStyle = C.acc2; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, ya); g.lineTo(x1, ya); g.stroke(); g.setLineDash([]);
+      txt(g, 'média = ' + f2(5 * d) + ' V', x0 + 8, ya - 8, C.acc2, '600 14px "Segoe UI", Arial');
+      ledGlow(g, W - 85, 130, 30, d, '255,70,50'); txt(g, 'LED', W - 85, 215, C.mut, null, 'center');
+      txt(g, 'um ciclo ≈ 2 ms (490 Hz)', x0, H - 12, C.mut, '13px "Segoe UI", Arial');
+    }
+  },
+  {
+    id: 'adc', t: 'ADC: de volts para números', intro: 'O conversor analógico-digital divide a gama de tensões em degraus e devolve o número do degrau. Mais bits significam mais degraus, mais pequenos. Experimenta com 3 bits para veres a "escada" a olho nu.',
+    controls: [{ id: 'bits', type: 'select', label: 'Resolução', opts: [['3', '3 bits (didático)'], ['10', '10 bits · UNO (5 V)'], ['12', '12 bits · ESP32 (3,3 V)']], val: '3' }, { id: 'p', type: 'range', label: 'Tensão de entrada', min: 0, max: 1000, step: 1, val: 430, fmt: function (v, s) { return f2(v / 1000 * (s.bits === '12' ? 3.3 : 5)) + ' V'; } }],
+    out: function (s) { var b = +s.bits, vr = b === 12 ? 3.3 : 5, n = Math.pow(2, b), code = Math.min(n - 1, Math.floor(s.p / 1000 * n)); return [['Leitura (analogRead)', code, ''], ['Em binário', ('000000000000' + code.toString(2)).slice(-b), ''], ['Tamanho de um degrau', f1(vr / n * 1000), 'mV']]; },
+    draw: function (g, W, H, s, t, C) {
+      var b = +s.bits, vr = b === 12 ? 3.3 : 5, n = Math.pow(2, b), fr = s.p / 1000, code = Math.min(n - 1, Math.floor(fr * n));
+      var x0 = 70, x1 = W - 30, y0 = H - 40, y1 = 30, show = b === 3 ? 8 : 9, first = b === 3 ? 0 : Math.max(0, Math.min(n - show, code - 4));
+      var X = function (c) { return x0 + (c - first) / show * (x1 - x0); }, Y = function (c) { return y0 - (c - first + 0.5) / show * (y0 - y1); };
+      g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
+      for (var c = first; c < first + show; c++) {
+        g.fillStyle = c === code ? 'rgba(0,129,132,.25)' : 'rgba(0,129,132,.07)'; g.fillRect(X(c), Y(c), X(c + 1) - X(c), y0 - Y(c));
+        g.strokeStyle = C.acc; g.lineWidth = 3; g.beginPath(); g.moveTo(X(c), Y(c)); g.lineTo(X(c + 1), Y(c)); if (c < first + show - 1) g.lineTo(X(c + 1), Y(c + 1)); g.stroke();
+        txt(g, c, x0 - 8, Y(c) + 5, c === code ? C.acc : C.mut, (c === code ? '700 ' : '') + '13px Consolas, monospace', 'right');
+        txt(g, f2(c * vr / n) + ' V', X(c) + 2, y0 + 18, C.mut, '11px "Segoe UI", Arial');
+      }
+      var xv = X(fr * n); g.strokeStyle = C.acc2; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(xv, y0); g.lineTo(xv, Y(code)); g.lineTo(x0, Y(code)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = C.acc2; g.beginPath(); g.arc(xv, Y(code), 6, 0, 7); g.fill();
+      txt(g, b === 3 ? 'Toda a gama: 8 degraus' : 'Lupa: 9 dos ' + n + ' degraus, à volta da tensão escolhida', x0 + 10, y1 + 4, C.mut, '13px "Segoe UI", Arial');
+      txt(g, 'número devolvido', 16, 18, C.mut, '12px "Segoe UI", Arial'); txt(g, 'tensão de entrada', x1, H - 6, C.mut, '12px "Segoe UI", Arial', 'right');
+    }
+  },
+  {
+    id: 'uart', t: 'Porta série: enviar uma letra', intro: 'Serial.print() envia cada carácter bit a bit pelo pino TX. A linha repousa em HIGH; um bit de início (LOW) avisa que vem aí um byte; seguem-se os 8 bits de dados, do menos significativo para o mais significativo, e um bit de fim (HIGH).',
+    controls: [{ id: 'ch', type: 'text', label: 'Carácter a enviar', val: 'A', max: 1 }, { id: 'baud', type: 'select', label: 'Velocidade (baud)', opts: [['9600', '9600'], ['115200', '115200']], val: '9600' }],
+    out: function (s) { var c = (s.ch || 'A').charCodeAt(0) & 255, bd = +s.baud; return [['Código ASCII', c, ''], ['Em binário', ('0000000' + c.toString(2)).slice(-8), ''], ['Duração de cada bit', f1(1e6 / bd), 'µs']]; },
+    draw: function (g, W, H, s, t, C) {
+      var c = (s.ch || 'A').charCodeAt(0) & 255, bits = [1, 0], i; for (i = 0; i < 8; i++) bits.push((c >> i) & 1); bits.push(1, 1);
+      var lab = ['repouso', 'início'], x0 = 40, x1 = W - 40, sw = (x1 - x0) / bits.length, yh = 80, yl = 190, cur = (t * 3.2) % (bits.length + 1.5);
+      for (i = 0; i < 8; i++) lab.push('bit ' + i); lab.push('fim', 'repouso');
+      txt(g, 'HIGH', 4, yh + 5, C.mut, '12px "Segoe UI", Arial'); txt(g, 'LOW', 4, yl + 5, C.mut, '12px "Segoe UI", Arial');
+      for (i = 0; i < bits.length; i++) {
+        var x = x0 + i * sw, on = cur >= i && cur < i + 1, data = i >= 2 && i <= 9;
+        g.fillStyle = on ? 'rgba(228,113,40,.22)' : data ? 'rgba(0,129,132,.08)' : 'rgba(127,140,141,.08)'; g.fillRect(x + 1, 50, sw - 2, 175);
+        txt(g, lab[i], x + sw / 2, 245, on ? C.acc2 : C.mut, '12px "Segoe UI", Arial', 'center');
+        if (i >= 1 && i <= 10) txt(g, bits[i], x + sw / 2, 42, data ? C.acc : C.mut, '700 20px Consolas, monospace', 'center');
+      }
+      g.strokeStyle = C.acc; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x0, yh);
+      for (i = 0; i < bits.length; i++) { var y = bits[i] ? yh : yl; g.lineTo(x0 + i * sw, y); g.lineTo(x0 + (i + 1) * sw, y); }
+      g.stroke();
+      var xc = x0 + Math.min(cur, bits.length) * sw; g.strokeStyle = C.acc2; g.lineWidth = 2; g.beginPath(); g.moveTo(xc, 50); g.lineTo(xc, 225); g.stroke();
+      txt(g, 'Serial.print(\'' + (s.ch || 'A') + '\')  →  10 bits no fio  →  ' + f2(1e4 / +s.baud) + ' ms', x0, H - 12, C.tx, '600 14px Consolas, monospace');
+    }
+  },
+  {
+    id: 'ohm', t: 'Lei de Ohm: a resistência do LED', intro: 'A resistência limita a corrente do LED. Parte da tensão da fonte "fica" no LED (depende da cor); a resistência tem de absorver o resto: R = (V fonte − V LED) ÷ corrente. Escolhe-se o valor comercial igual ou logo acima.',
+    controls: [{ id: 'vs', type: 'select', label: 'Tensão do pino', opts: [['5', '5 V (UNO, Mega)'], ['3.3', '3,3 V (ESP)']], val: '5' }, { id: 'led', type: 'select', label: 'Cor do LED', opts: [['2.0', 'Vermelho'], ['2.1', 'Amarelo'], ['2.2', 'Verde'], ['3.2', 'Azul']], val: '2.0' }, { id: 'i', type: 'range', label: 'Corrente desejada', min: 1, max: 30, step: 1, val: 15, unit: ' mA' }],
+    calc: function (s) { var vs = +s.vs, vf = +s.led, ok = vs - vf > 0.05, r = ok ? (vs - vf) / (s.i / 1000) : 0, rn = ok ? RVALS.filter(function (x) { return x >= r - 0.001; })[0] : 0, ir = ok ? (vs - vf) / rn * 1000 : 0; return { vs: vs, vf: vf, ok: ok, r: r, rn: rn, ir: ir, p: ok ? (vs - vf) * ir : 0 }; },
+    out: function (s) { var k = this.calc(s); return k.ok ? [['Resistência calculada', Math.round(k.r), 'Ω'], ['Valor comercial a usar', fmtR(k.rn), ''], ['Corrente real', f1(k.ir), 'mA']] : [['Tensão insuficiente', '—', ''], ['O LED precisa de', f1(k.vf), 'V'], ['A fonte só tem', f1(k.vs), 'V']]; },
+    draw: function (g, W, H, s, t, C) {
+      var k = this.calc(s), col = { '2.0': '255,60,50', '2.1': '250,200,20', '2.2': '40,210,90', '3.2': '60,120,255' }[s.led], yT = 90, yB = 230, xL = 110, xR = W - 130;
+      g.strokeStyle = C.tx; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(xL, yT); g.lineTo(xR, yT); g.lineTo(xR, yB); g.lineTo(xL, yB); g.lineTo(xL, yT); g.stroke();
+      g.fillStyle = C.pan; g.fillRect(xL - 30, 130, 60, 60); rr(g, xL - 34, 126, 68, 68, 8); g.strokeStyle = C.acc; g.stroke(); txt(g, f1(k.vs) + ' V', xL, 157, C.acc, '700 17px "Segoe UI", Arial', 'center'); txt(g, 'pino', xL, 177, C.mut, '12px "Segoe UI", Arial', 'center');
+      g.fillStyle = C.pan; g.fillRect(W / 2 - 90, yT - 16, 130, 32); if (k.ok) drawRes(g, W / 2 - 25, yT, 100, k.rn, C);
+      txt(g, k.ok ? fmtR(k.rn) : '?', W / 2 - 25, yT - 26, C.tx, '700 16px "Segoe UI", Arial', 'center'); txt(g, k.ok ? 'fica com ' + f1(k.vs - k.vf) + ' V' : '', W / 2 - 25, yT + 36, C.mut, '13px "Segoe UI", Arial', 'center');
+      g.fillStyle = C.pan; g.fillRect(xR - 34, 126, 68, 68); ledGlow(g, xR, 160, 24, Math.min(1, k.ir / 20), col); txt(g, 'LED: ' + f1(k.vf) + ' V', xR + 40, 165, C.mut, '13px "Segoe UI", Arial');
+      txt(g, 'GND', W / 2, yB + 22, C.mut, '13px "Segoe UI", Arial', 'center');
+      if (k.ok) { var per = 2 * (xR - xL) + 2 * (yB - yT), nD = 14, sp = k.ir * 9; g.fillStyle = C.acc2; for (var i = 0; i < nD; i++) { var d = ((t * sp + i * per / nD) % per), x, y; if (d < xR - xL) { x = xL + d; y = yT; } else if (d < xR - xL + yB - yT) { x = xR; y = yT + d - (xR - xL); } else if (d < 2 * (xR - xL) + yB - yT) { x = xR - (d - (xR - xL) - (yB - yT)); y = yB; } else { x = xL; y = yB - (d - 2 * (xR - xL) - (yB - yT)); } if (Math.abs(x - (W / 2 - 25)) > 55 || y !== yT) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); } } }
+      var msg = !k.ok ? 'Esta fonte não chega para acender este LED.' : k.ir > 20 ? '⚠ Acima de 20 mA: ultrapassa o recomendado para um pino do Arduino.' : 'R = (' + f1(k.vs) + ' − ' + f1(k.vf) + ') ÷ ' + (s.i / 1000).toFixed(3).replace('.', ',') + ' = ' + Math.round(k.r) + ' Ω';
+      txt(g, msg, W / 2, 40, !k.ok || k.ir > 20 ? '#dc2626' : C.tx, '600 15px "Segoe UI", Arial', 'center');
+    }
+  },
+  {
+    id: 'div', t: 'Divisor de tensão', intro: 'Duas resistências em série repartem a tensão na proporção dos seus valores. É assim que se lê um LDR, e é assim que se baixa um sinal de 5 V para os 3,3 V de um ESP32. Fórmula: V saída = V entrada × R2 ÷ (R1 + R2).',
+    controls: [{ id: 'vin', type: 'select', label: 'Tensão de entrada', opts: [['5', '5 V'], ['3.3', '3,3 V']], val: '5' }, { id: 'r1', type: 'range', label: 'R1 (de cima)', min: 0, max: 48, step: 1, val: 24, fmt: function (v) { return fmtR(RVALS[v]); } }, { id: 'r2', type: 'range', label: 'R2 (de baixo)', min: 0, max: 48, step: 1, val: 28, fmt: function (v) { return fmtR(RVALS[v]); } }],
+    out: function (s) { var a = RVALS[s.r1], b = RVALS[s.r2], vo = +s.vin * b / (a + b); return [['Tensão de saída', f2(vo), 'V'], ['Corrente no divisor', f2(+s.vin / (a + b) * 1000), 'mA'], ['Seguro para um ESP (≤ 3,3 V)?', vo <= 3.3 ? 'SIM' : 'NÃO', '']]; },
+    draw: function (g, W, H, s, t, C) {
+      var a = RVALS[s.r1], b = RVALS[s.r2], vin = +s.vin, k = b / (a + b), vo = vin * k, x = 170, yT = 30, yB = H - 30, yN = yT + (1 - k) * (yB - yT) * 0.6 + (yB - yT) * 0.2;
+      g.strokeStyle = C.tx; g.lineWidth = 3; g.beginPath(); g.moveTo(x, yT); g.lineTo(x, yB); g.stroke();
+      [[yT, yN, a, 'R1'], [yN, yB, b, 'R2']].forEach(function (q) { var m = (q[0] + q[1]) / 2; g.save(); g.translate(x, m); g.rotate(Math.PI / 2); g.fillStyle = C.pan; g.fillRect(-36, -14, 72, 28); drawRes(g, 0, 0, 62, q[2], C); g.restore(); txt(g, q[3] + ' = ' + fmtR(q[2]), x - 26, m + 5, C.tx, '600 14px "Segoe UI", Arial', 'right'); });
+      txt(g, '+' + f1(vin) + ' V', x, yT - 8, '#dc2626', '700 15px "Segoe UI", Arial', 'center'); txt(g, 'GND', x, yB + 18, '#2563eb', '700 14px "Segoe UI", Arial', 'center');
+      g.strokeStyle = C.acc; g.lineWidth = 3; g.beginPath(); g.moveTo(x, yN); g.lineTo(x + 130, yN); g.stroke(); g.fillStyle = C.acc; g.beginPath(); g.arc(x, yN, 6, 0, 7); g.fill();
+      txt(g, 'saída = ' + f2(vo) + ' V', x + 140, yN + 6, C.acc, '700 19px Consolas, monospace');
+      var bx = W - 150, bh = yB - yT; g.strokeStyle = C.line; g.lineWidth = 2; g.strokeRect(bx, yT, 46, bh);
+      g.fillStyle = 'rgba(0,129,132,.3)'; g.fillRect(bx, yB - bh * (vo / 5), 46, bh * (vo / 5)); g.fillStyle = 'rgba(220,38,38,.15)'; g.fillRect(bx, yB - bh * (vin / 5), 46, 2);
+      var y33 = yB - bh * 3.3 / 5; g.setLineDash([5, 4]); g.strokeStyle = C.acc2; g.beginPath(); g.moveTo(bx - 8, y33); g.lineTo(bx + 54, y33); g.stroke(); g.setLineDash([]); txt(g, '3,3 V', bx + 58, y33 + 4, C.acc2, '12px "Segoe UI", Arial'); txt(g, '5 V', bx + 58, yT + 8, C.mut, '12px "Segoe UI", Arial'); txt(g, '0 V', bx + 58, yB, C.mut, '12px "Segoe UI", Arial');
+      txt(g, f1(vin) + ' × ' + fmtR(b) + ' ÷ (' + fmtR(a) + ' + ' + fmtR(b) + ')', x + 140, yN + 30, C.mut, '13px "Segoe UI", Arial');
+    }
+  },
+  {
+    id: 'eco', t: 'Ultrassons: medir pelo eco', intro: 'O HC-SR04 envia um "clique" de ultrassons e cronometra o tempo até o eco regressar. O som viaja a 343 m/s. Aqui o som está muito abrandado para se conseguir ver.',
+    controls: [{ id: 'd', type: 'range', label: 'Distância ao obstáculo', min: 10, max: 400, step: 5, val: 150, unit: ' cm' }],
+    out: function (s) { var us = s.d * 2 / 0.0343; return [['Tempo do eco', Math.round(us), 'µs'], ['Ou seja', f2(us / 1000), 'ms'], ['Distância calculada', f1(us * 0.0343 / 2), 'cm']]; },
+    draw: function (g, W, H, s, t, C) {
+      var xs = 90, xw = xs + 60 + (W - 200) * s.d / 400, y = 140, dur = 1.2 + s.d / 400 * 3, ph = (t % (dur + 0.9)) / dur, go = ph < 0.5, k = ph > 1 ? 1 : ph, xp = go ? xs + (xw - xs) * k * 2 : xw - (xw - xs) * (k - 0.5) * 2;
+      g.fillStyle = '#1e3a8a'; rr(g, xs - 46, y - 46, 40, 92, 5); g.fill(); g.fillStyle = '#c9ced6'; [-22, 22].forEach(function (dy) { g.beginPath(); g.arc(xs - 12, y + dy, 15, 0, 7); g.fill(); });
+      txt(g, 'T', xs - 12, y - 17, '#1e3a8a', '700 13px Arial', 'center'); txt(g, 'R', xs - 12, y + 27, '#1e3a8a', '700 13px Arial', 'center');
+      g.fillStyle = C.acc2; g.fillRect(xw, 40, 14, 200); txt(g, 'obstáculo', xw + 7, 258, C.mut, '13px "Segoe UI", Arial', 'center');
+      if (ph <= 1) { g.strokeStyle = go ? C.acc : '#7c3aed'; g.lineWidth = 3; for (var i = 0; i < 3; i++) { var x = xp + (go ? -1 : 1) * i * 12; if (x > xs && x < xw) { g.globalAlpha = 1 - i * 0.3; g.beginPath(); g.arc(x - (go ? 40 : -40), y, 40, go ? -0.6 : Math.PI - 0.6, go ? 0.6 : Math.PI + 0.6); g.stroke(); } } g.globalAlpha = 1; }
+      var us = s.d * 2 / 0.0343 * Math.min(1, ph); txt(g, 'Echo em HIGH: ' + Math.round(us) + ' µs', xs + 30, 34, C.tx, '700 17px Consolas, monospace');
+      txt(g, ph > 1 ? 'Eco recebido → distância = ' + Math.round(us) + ' × 0,0343 ÷ 2 = ' + f1(s.d) + ' cm' : go ? 'ida →' : '← volta', xs + 30, H - 14, ph > 1 ? C.acc : C.mut, '600 15px "Segoe UI", Arial');
+      g.strokeStyle = C.line; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(xs, 225); g.lineTo(xw, 225); g.stroke(); g.setLineDash([]); txt(g, s.d + ' cm', (xs + xw) / 2, 220, C.mut, '13px "Segoe UI", Arial', 'center');
+    }
+  }
+];
+
 /* Interface: separadores, painéis, vista 2D leve, pull-up/pull-down e programação. */
 var $ = function (q, r) { return (r || document).querySelector(q); };
 var $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
@@ -1111,10 +1471,10 @@ function draw2D(B, E) {
   });
   if (E) {
     s.appendChild(svg('rect', { x: SLAB.x - SLAB.w / 2, y: SLAB.z - SLAB.d / 2, width: SLAB.w, height: SLAB.d, rx: 1.5, fill: '#e6e3d8' }));
-    var end = function (ref) { var q = ref.split(':'); if (q[0] === 'p') return [PINS2D[q[1]].x, PINS2D[q[1]].z]; var m = q[1].split('.'), d = E.parts.filter(function (x) { return x.id === m[0]; })[0], t = TERM[d.t][m[1]]; return [d.x + t[0], d.z + t[2]]; };
+    var end = function (ref) { var q = ref.split(':'); if (q[0] === 'p') return [PINS2D[q[1]].x, PINS2D[q[1]].z]; var m = q[1].split('.'), d = E.parts.filter(function (x) { return x.id === m[0]; })[0], t = partTerm(d, m[1]); return [t[0], t[2]]; };
     E.parts.forEach(function (d) {
-      var f = FOOT[d.t]; if (!f[0]) return;
-      var r = svg('rect', { x: d.x - f[0] / 2, y: d.z - f[1] / 2, width: f[0], height: f[1], rx: 1, fill: d.t === 'led' ? (d.color || '#f33') : { res: '#d8c39a', btn: '#1c1f25', pot: '#2563eb', ldr: '#b45309', dht: '#1d9bf0', sonar: '#1e3a8a', servo: '#2563eb' }[d.t], stroke: '#111', 'stroke-width': 0.25, id: 'p2-' + d.id });
+      var f = FOOT[d.t]; if (!f[0]) return; if (d.rot) f = [f[1], f[0]];
+      var r = svg('rect', { x: d.x - f[0] / 2, y: d.z - f[1] / 2, width: f[0], height: f[1], rx: 1, fill: d.t === 'led' ? (d.color || '#f33') : { rgb: '#d8dde6', buzzer: '#17181c', pir: '#15803d', lm35: '#17181c', lcd: '#166534', res: '#d8c39a', btn: '#1c1f25', pot: '#2563eb', ldr: '#b45309', dht: '#1d9bf0', sonar: '#1e3a8a', servo: '#2563eb' }[d.t], stroke: '#111', 'stroke-width': 0.25, id: 'p2-' + d.id });
       s.appendChild(r);
       if (d.label) s.appendChild(svg('text', { x: d.x, y: d.z + f[1] / 2 + 3.2, 'font-size': 2.6, 'text-anchor': 'middle', fill: '#1b2333', 'font-weight': 700 }, d.label));
     });
@@ -1225,6 +1585,42 @@ function tourGo(i) {
 }
 function endTour() { S.tour = -1; $('#tour').hidden = true; }
 
+/* ---------- Controlos partilhados (experiências e demonstrações) ---------- */
+function ctrls(cw, list, st, cb) {
+  cw.innerHTML = '';
+  list.forEach(function (c) {
+    if (c.show && !c.show(st)) return;
+    var w = el('div', 'ctrl');
+    if (c.type === 'range') {
+      var fmt = c.fmt || function (v) { return String(v).replace('.', ',') + (c.unit || ''); };
+      w.innerHTML = '<label><span>' + c.label + '</span><b>' + fmt(st[c.id], st) + '</b></label><input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + st[c.id] + '">';
+      $('input', w).oninput = function () { st[c.id] = +this.value; $('b', w).textContent = fmt(st[c.id], st); cb(); };
+    } else if (c.type === 'select') {
+      w.innerHTML = '<label><span>' + c.label + '</span></label><div class="seg">' + c.opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (st[c.id] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      $$('button', w).forEach(function (b) { b.onclick = function () { st[c.id] = b.dataset.v; ctrls(cw, list, st, cb); cb(); }; });
+    } else if (c.type === 'text') {
+      w.innerHTML = '<label><span>' + c.label + '</span></label><input type="text" class="txt" maxlength="' + c.max + '">';
+      var inp = $('input', w); inp.value = st[c.id]; inp.oninput = function () { st[c.id] = this.value.replace(/[^\x20-\x7e]/g, ''); cb(); };
+    } else {
+      w.innerHTML = '<button type="button" class="btn wide hold">' + c.label + ' <small>(manter premido)</small></button>';
+      var b = $('button', w), set = function (v) { return function (e) { if (e.type.indexOf('key') === 0 && e.key !== ' ' && e.key !== 'Enter') return; st[c.id] = v; b.classList.toggle('down', v); cb(); }; };
+      b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointerleave', set(false)); b.addEventListener('keydown', set(true)); b.addEventListener('keyup', set(false));
+    }
+    cw.appendChild(w);
+  });
+}
+/* Som do buzzer (Web Audio) */
+var AU = { ctx: null, osc: null, f: 0 };
+function toneSet(f) {
+  if (f === AU.f) return; AU.f = f;
+  try {
+    if (AU.osc) { AU.osc.stop(); AU.osc = null; }
+    if (!f) return;
+    if (!AU.ctx) AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(AU.ctx.destination); o.start(); AU.osc = o;
+  } catch (e) { }
+}
+
 /* ---------- Experiências ---------- */
 var serialBuf = [], lastSerial = 0;
 function initExp() { var E = EXPS[S.exp]; S.es = {}; E.controls.forEach(function (c) { S.es[c.id] = c.val; }); serialBuf = []; lastSerial = 0; }
@@ -1232,27 +1628,7 @@ function renderExp(R) {
   var E = EXPS[S.exp];
   R.appendChild(el('div', 'kicker', 'Experiência')); R.appendChild(el('h2', '', E.icon + ' ' + E.title));
   var cw = el('div', 'ctrls'); R.appendChild(cw);
-  var drawC = function () {
-    cw.innerHTML = '';
-    E.controls.forEach(function (c) {
-      if (c.show && !c.show(S.es)) return;
-      var w = el('div', 'ctrl');
-      if (c.type === 'range') {
-        var fmt = c.fmt || function (v) { return v + (c.unit || ''); };
-        w.innerHTML = '<label><span>' + c.label + '</span><b>' + fmt(S.es[c.id]) + '</b></label><input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + S.es[c.id] + '">';
-        $('input', w).oninput = function () { S.es[c.id] = +this.value; $('b', w).textContent = fmt(S.es[c.id]); tick(true); };
-      } else if (c.type === 'select') {
-        w.innerHTML = '<label><span>' + c.label + '</span></label><div class="seg">' + c.opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (S.es[c.id] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
-        $$('button', w).forEach(function (b) { b.onclick = function () { S.es[c.id] = b.dataset.v; drawC(); tick(true); }; });
-      } else {
-        w.innerHTML = '<button type="button" class="btn wide hold">' + c.label + ' <small>(manter premido)</small></button>';
-        var b = $('button', w), set = function (v) { return function (e) { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; S.es[c.id] = v; b.classList.toggle('down', v); tick(true); }; };
-        b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointerleave', set(false)); b.addEventListener('keydown', set(true)); b.addEventListener('keyup', set(false));
-      }
-      cw.appendChild(w);
-    });
-  };
-  drawC();
+  ctrls(cw, E.controls, S.es, function () { tick(true); });
   R.appendChild(el('div', 'ttl', 'Medições'));
   R.appendChild(el('div', 'meters', '')).id = 'meters';
   R.appendChild(el('div', 'ttl', 'Serial Monitor'));
@@ -1269,6 +1645,7 @@ function tick(force) {
   var E = EXPS[S.exp], t = (Date.now() - S.t0) / 1000, r = E.run(S.es, t), m = $('#meters'); if (!m) return;
   m.innerHTML = r.read.map(function (x) { return '<div class="meter"><span>' + x[0] + '</span><b>' + x[1] + '<small>' + x[2] + '</small></b></div>'; }).join('');
   if (S.use3D) V.fx(r.fx); else fx2D(r.fx);
+  toneSet(r.fx.tone || 0);
   if (r.serial && (t - lastSerial >= 1 || (force && t - lastSerial > 0.25))) { lastSerial = t; serialBuf.push(r.serial); if (serialBuf.length > 7) serialBuf.shift(); $('#serial').textContent = serialBuf.join('\n'); }
   var code = E.code(S.es); if (code !== lastCode) { lastCode = code; var h = $('#expcode'); h.innerHTML = ''; h.appendChild(codeBox(code)); }
 }
@@ -1377,6 +1754,7 @@ function progRender() {
     $('#breset').onclick = function () { blinkStop(); PG.step = -1; PG.loops = 0; blinkShow(); };
     $('#bspd').onchange = function () { PG.speed = +this.value; };
   }
+  if (P.des) { var dg = el('div', 'fcards'); DESAFIOS.forEach(function (d, i) { dg.appendChild(el('div', 'fcard', '<code>' + (i + 1) + '. ' + d[1] + '</code><em class="lvl">' + d[0] + '</em><span>' + d[2] + '</span>')); }); M.appendChild(dg); }
   if (P.cards) { var g = el('div', 'fcards'); P.cards.forEach(function (c) { g.appendChild(el('div', 'fcard', '<code>' + esc(c[0]) + '</code><span>' + c[1] + '</span>')); }); M.appendChild(g); }
   if (P.code) M.appendChild(codeBox(P.code));
   if (P.extra) M.appendChild(el('div', 'prose', P.extra));
@@ -1387,11 +1765,39 @@ function progRender() {
   M.appendChild(nav);
 }
 
+/* ---------- Demonstrações ---------- */
+var DM = { i: 0, st: {}, raf: 0 };
+function demoRender() {
+  var N = $('#demonav'); N.innerHTML = '<div class="ttl">Demonstrações</div>';
+  DEMOS.forEach(function (d, i) { var b = el('button', 'card' + (i === DM.i ? ' on' : ''), '<b>' + d.t + '</b>'); b.type = 'button'; b.onclick = function () { DM.i = i; demoRender(); }; N.appendChild(b); });
+  var D = DEMOS[DM.i]; if (!DM.st[D.id]) { DM.st[D.id] = {}; D.controls.forEach(function (c) { DM.st[D.id][c.id] = c.val; }); }
+  var st = DM.st[D.id], M = $('#demomain'); M.innerHTML = '';
+  M.appendChild(el('div', 'kicker', 'Demonstração ' + (DM.i + 1) + ' de ' + DEMOS.length)); M.appendChild(el('h2', '', D.t)); M.appendChild(el('p', '', D.intro));
+  M.appendChild(el('div', 'pu-card demo-c', '<canvas id="democv" width="860" height="280"></canvas>'));
+  var row = el('div', 'demo-row'), cw = el('div', 'ctrls'), mt = el('div', 'meters'); mt.id = 'demom'; row.appendChild(cw); row.appendChild(mt); M.appendChild(row);
+  var upd = function () { if (st.ch === '') return; mt.innerHTML = D.out(st).map(function (x) { return '<div class="meter"><span>' + x[0] + '</span><b>' + x[1] + '<small>' + x[2] + '</small></b></div>'; }).join(''); };
+  ctrls(cw, D.controls, st, upd); upd();
+  cancelAnimationFrame(DM.raf);
+  var frame = function (ts) {
+    if (S.tab !== 'demo') return; DM.raf = requestAnimationFrame(frame);
+    var c = $('#democv'); if (!c) return; var g = c.getContext('2d'), cs = getComputedStyle(document.documentElement), C = {};
+    ['tx', 'mut', 'acc', 'acc2', 'line', 'pan'].forEach(function (k) { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    g.clearRect(0, 0, c.width, c.height); g.textBaseline = 'alphabetic'; D.draw(g, c.width, c.height, st, ts / 1000, C);
+  };
+  DM.raf = requestAnimationFrame(frame);
+}
+
 /* ---------- Comparar ---------- */
 function compRender() {
-  var h = '<div class="kicker">Qual escolher?</div><h2>Comparação das placas</h2><div class="tbw"><table class="tb cmp">';
+  var h = '<div class="kicker">Guia técnico</div><h2>Comparação das placas</h2><div class="tbw"><table class="tb cmp">';
   COMPARE.forEach(function (r, i) { h += '<tr>' + r.map(function (c, j) { return (i === 0 || j === 0 ? '<th>' : '<td>') + c + (i === 0 || j === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; });
   h += '</table></div><div class="fcards">' + Object.keys(BOARDS).map(function (id) { var b = BOARDS[id]; return '<div class="fcard"><code>' + b.name + '</code><span>' + b.about + '</span><button class="mini" type="button" data-b="' + id + '">Ver em 3D →</button></div>'; }).join('') + '</div>';
+  h += '<div class="docs"><a class="btn" href="Guia_Aluno.pdf" target="_blank" rel="noopener">Guia do aluno (PDF)</a><a class="btn" href="Guia_Professor.pdf" target="_blank" rel="noopener">Guia do professor (PDF)</a><span>Os guias têm de estar na mesma pasta que este ficheiro.</span></div>';
+  GUIA.forEach(function (s) {
+    h += '<h3>' + s.t + '</h3><div class="tbw"><table class="tb">' + (s.head ? '<tr>' + s.head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' : '');
+    s.rows.forEach(function (r) { h += '<tr>' + r.map(function (c, j) { return (j === 0 && !s.head ? '<th>' : '<td>') + esc(c) + (j === 0 && !s.head ? '</th>' : '</td>'); }).join('') + '</tr>'; });
+    h += '</table></div>';
+  });
   h += '<div class="tipbox">⚠️ Regra de segurança: UNO e Mega trabalham a 5 V; ESP32 e ESP8266 trabalham a 3,3 V. Um sensor que devolve 5 V (como o Echo do HC-SR04) não pode ser ligado diretamente a um ESP.</div><p class="fine">Modelos 3D estilizados, criados para fins didáticos. As dimensões e a disposição dos pinos seguem as placas reais, mas a posição dos componentes é aproximada. Dados técnicos baseados na documentação oficial (docs.arduino.cc) e nas fichas técnicas da Espressif. Arduino, ESP32 e ESP8266 são marcas dos respetivos titulares.</p>';
   $('#compmain').innerHTML = h;
   $$('#compmain [data-b]').forEach(function (b) { b.onclick = function () { S.board = b.dataset.b; S.sel = null; S.filter = null; setTab('placas'); }; });
@@ -1402,10 +1808,10 @@ function setTab(t) {
   S.tab = t; endTour(); blinkStop();
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   var lab = t === 'placas' || t === 'exp';
-  $('#lab').hidden = !lab; $('#pull').hidden = t !== 'pull'; $('#prog').hidden = t !== 'prog'; $('#comp').hidden = t !== 'comp';
+  $('#lab').hidden = !lab; $('#pull').hidden = t !== 'pull'; $('#prog').hidden = t !== 'prog'; $('#comp').hidden = t !== 'comp'; $('#demo').hidden = t !== 'demo'; toneSet(0);
   if (V) V.active = lab && S.use3D;
   if (lab) { if (t === 'exp') initExp(); renderLeft(); showScene(); renderInfo(); $('#hint').textContent = S.use3D ? 'Arrastar: rodar · Roda do rato: zoom · Botão direito: mover' + (t === 'placas' ? ' · Clique: explorar' : '') : 'Vista 2D leve' + (t === 'placas' ? ' · Clica num pino ou componente' : ''); }
-  if (t === 'pull') puRender(); if (t === 'prog') progRender(); if (t === 'comp') compRender();
+  if (t === 'pull') puRender(); if (t === 'prog') progRender(); if (t === 'comp') compRender(); if (t === 'demo') demoRender();
 }
 function init() {
   S.use3D = hasWebGL();

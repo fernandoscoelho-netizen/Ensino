@@ -14,10 +14,11 @@
   </div>
   <nav id="tabs">
     <button type="button" data-tab="placas">Placas 3D</button>
-    <button type="button" data-tab="exp">Sensores e ligações</button>
+    <button type="button" data-tab="exp">Sensores</button>
     <button type="button" data-tab="pull">Pull-up / Pull-down</button>
+    <button type="button" data-tab="demo">Demonstrações</button>
     <button type="button" data-tab="prog">Programar</button>
-    <button type="button" data-tab="comp">Comparar</button>
+    <button type="button" data-tab="comp">Guia técnico</button>
   </nav>
   <div class="tools"><button class="mini" id="b3d" type="button">Vista 2D leve</button><button class="mini" id="bth" type="button" title="Tema claro / escuro">◐ Tema</button></div>
 </header>
@@ -49,6 +50,7 @@
     </div>
     <aside class="side r" id="putext"></aside>
   </section>
+  <section id="demo" class="g2" hidden><aside class="side" id="demonav"></aside><div class="doc" id="demomain"></div></section>
   <section id="prog" class="g2" hidden><aside class="side" id="prognav"></aside><div class="doc" id="progmain"></div></section>
   <section id="comp" hidden><div class="doc" id="compmain" style="height:100%"></div></section>
 </main>

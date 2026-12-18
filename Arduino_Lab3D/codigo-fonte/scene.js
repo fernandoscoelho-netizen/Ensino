@@ -238,9 +238,20 @@ var TERM = {
   led: { a: [-1.27, 0.6, 0], k: [1.27, 0.6, 0] }, res: { a: [-7, 1.6, 0], b: [7, 1.6, 0] }, btn: { a: [-3.8, 0.8, 0], b: [3.8, 0.8, 0] },
   pot: { a: [-2.54, 0.6, 5.6], w: [0, 0.6, 5.6], b: [2.54, 0.6, 5.6] }, ldr: { a: [-1.27, 0.6, 0], b: [1.27, 0.6, 0] },
   dht: { v: [-2.54, 0.6, 0], d: [0, 0.6, 0], g: [2.54, 0.6, 0] }, sonar: { v: [-3.81, 0.6, -1.4], t: [-1.27, 0.6, -1.4], e: [1.27, 0.6, -1.4], g: [3.81, 0.6, -1.4] },
-  servo: { s: [-2.54, 0.6, 9], v: [0, 0.6, 9], g: [2.54, 0.6, 9] }
+  servo: { s: [-2.54, 0.6, 9], v: [0, 0.6, 9], g: [2.54, 0.6, 9] },
+  rgb: { r: [-1.9, 0.6, 0], k: [-0.64, 0.6, 0], g: [0.64, 0.6, 0], b: [1.9, 0.6, 0] }, buzzer: { p: [-3.8, 0.6, 0], n: [3.8, 0.6, 0] },
+  pir: { v: [-2.54, 0.6, -10.5], o: [0, 0.6, -10.5], g: [2.54, 0.6, -10.5] }, lm35: { v: [-2.54, 0.6, 0], o: [0, 0.6, 0], g: [2.54, 0.6, 0] },
+  lcd: { g: [-31, 0.6, -1.8], v: [-28.46, 0.6, -1.8], a: [-25.92, 0.6, -1.8], c: [-23.38, 0.6, -1.8] }
 };
-var FOOT = { led: [6, 6], res: [14, 4], btn: [7, 7], pot: [10, 10], ldr: [6, 6], dht: [12, 6], sonar: [45, 6], servo: [23, 13], sun: [0, 0] };
+/* Posição de um terminal de uma peça (com rotação de 90 graus opcional) */
+function partTerm(d, name) { var t = TERM[d.t][name]; return d.rot ? [d.x - t[2], t[1], d.z + t[0]] : [d.x + t[0], t[1], d.z + t[2]]; }
+function lcdDraw(q, l1, l2) {
+  q.fillStyle = '#1b3fd6'; q.fillRect(0, 0, 464, 128); q.fillStyle = 'rgba(255,255,255,.07)';
+  for (var i = 0; i < 16; i++) for (var j = 0; j < 2; j++) q.fillRect(10 + i * 28, 10 + j * 56, 24, 50);
+  q.fillStyle = '#f2f6ff'; q.font = '700 40px Consolas, "Courier New", monospace'; q.textBaseline = 'middle'; q.textAlign = 'center';
+  [l1, l2].forEach(function (l, j) { for (var i = 0; i < Math.min(16, l.length); i++) q.fillText(l[i], 22 + i * 28, 37 + j * 56); });
+}
+var FOOT = { rgb: [7, 6], buzzer: [12, 12], pir: [24, 24], lm35: [7, 5], lcd: [72, 5], led: [6, 6], res: [14, 4], btn: [7, 7], pot: [10, 10], ldr: [6, 6], dht: [12, 6], sonar: [45, 6], servo: [23, 13], sun: [0, 0] };
 var BANDS = { '220': ['#d22', '#d22', '#7a4a1e', '#c9a227'], '10k': ['#7a4a1e', '#111', '#f07f13', '#c9a227'] };
 var wireM = mat('#b9bec7', { metal: 1 });
 function legs(g, xs, h) { xs.forEach(function (x) { g.add(at(cyl(0.28, h, wireM, 6), x, h / 2, 0)); }); }
@@ -296,6 +307,37 @@ var PART3D = {
     g.userData.horn = h; g.userData.top = 27; return g;
   }
 };
+PART3D.rgb = function () {
+  var g = new THREE.Group(), m = mat('#d8dde6', { em: '#000000', ei: 1, rough: 0.25, op: 0.92 });
+  legs(g, [-1.9, -0.64, 0.64, 1.9], 6); g.add(at(cyl(2.9, 0.9, m), 0, 6.2, 0)); g.add(at(cyl(2.5, 4, m), 0, 8.2, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(2.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), m), 0, 10.2, 0));
+  g.userData.rgb = m; g.userData.top = 15; return g;
+};
+PART3D.buzzer = function () {
+  var g = new THREE.Group(); legs(g, [-3.8, 3.8], 2); g.add(at(cyl(6, 8.5, mat('#17181c')), 0, 5.6, 0)); g.add(at(cyl(1.1, 0.2, mat('#000')), 0, 9.9, 0));
+  var tp = textPlane('+', 3, 3, '#fff'); g.add(at(tp, -3.6, 9.9, 0)); g.userData.top = 14; return g;
+};
+PART3D.pir = function () {
+  var g = new THREE.Group(); g.add(at(box(24, 1.6, 24, mat('#15803d')), 0, 3, 0)); legs(g, [-2.54, 0, 2.54].map(function (x) { return x; }), 3);
+  g.children.slice(-3).forEach(function (l) { l.position.z = -10.5; });
+  var dm = mat('#f8fafc', { em: '#ff3b3b', ei: 0, rough: 0.35, op: 0.95 });
+  g.add(at(box(14, 3, 14, mat('#f1f5f9')), 0, 5.3, 0)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(10.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dm), 0, 6.6, 0));
+  g.userData.dome = dm; g.userData.top = 21; return g;
+};
+PART3D.lm35 = function () {
+  var g = new THREE.Group(); legs(g, [-2.54, 0, 2.54], 6);
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 5, 16, 1, false, -Math.PI / 2, Math.PI), mat('#17181c')), 0, 8.4, 0.6));
+  g.add(at(box(5.2, 5, 0.2, mat('#22252b')), 0, 8.4, 0.55)); g.userData.top = 15; return g;
+};
+PART3D.lcd = function () {
+  var g = new THREE.Group(); g.add(at(box(72, 30, 1.6, mat('#166534')), 0, 17, 0)); g.add(at(box(64, 22, 3.4, mat('#111827')), 0, 17, 2.3)); legs(g, [-31, -28.46, -25.92, -23.38], 3);
+  g.children.slice(-4).forEach(function (l) { l.position.z = -1.8; });
+  g.add(at(box(16, 9, 2.4, mat('#0f172a')), -22, 15, -2));
+  var c = document.createElement('canvas'); c.width = 464; c.height = 128; var q = c.getContext('2d'); lcdDraw(q, '', '');
+  var tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(58, 16), new THREE.MeshBasicMaterial({ map: tx })), 0, 17, 4.05));
+  g.userData.lcd = { q: q, tx: tx, k: '' }; g.userData.top = 34; return g;
+};
 var SLAB = { x: 0, z: 53, w: 78, d: 30, y: 3 };
 
 Viewer.prototype.setExperiment = function (E) {
@@ -305,8 +347,8 @@ Viewer.prototype.setExperiment = function (E) {
   var slab = box(SLAB.w, SLAB.y, SLAB.d, [0, 1, 2, 3, 4, 5].map(function (i) { return i === 2 ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }) : mat('#dcd9ce'); }));
   this.root.add(at(slab, SLAB.x, SLAB.y / 2, SLAB.z));
   E.parts.forEach(function (d) {
-    var g = PART3D[d.t](d); g.position.set(d.x, SLAB.y, d.z); self.root.add(g); self.parts[d.id] = g;
-    if (d.label) { var s = labelSprite(d.label, d.lc); s.position.set(0, g.userData.top + 3, 0); g.add(s); }
+    var g = PART3D[d.t](d); g.position.set(d.x, SLAB.y, d.z); if (d.rot) g.rotation.y = -Math.PI / 2; self.root.add(g); self.parts[d.id] = g;
+    if (d.label) { var s = labelSprite(d.label, d.lc); s.position.set(0, g.userData.top + 3 + (d.lh || 0), 0); g.add(s); }
   });
   E.wires.forEach(function (w, i) {
     var a = self.end(E, w.a), b = self.end(E, w.b), d = a.distanceTo(b), pts;
@@ -320,8 +362,8 @@ Viewer.prototype.setExperiment = function (E) {
 Viewer.prototype.end = function (E, ref) {
   var s = ref.split(':');
   if (s[0] === 'p') return this.pins[s[1]].top.clone().setY(this.pins[s[1]].top.y + 0.6);
-  var q = s[1].split('.'), d = E.parts.filter(function (x) { return x.id === q[0]; })[0], t = TERM[d.t][q[1]];
-  return new THREE.Vector3(d.x + t[0], SLAB.y + t[1] + 0.9, d.z + t[2]);
+  var q = s[1].split('.'), d = E.parts.filter(function (x) { return x.id === q[0]; })[0], t = partTerm(d, q[1]);
+  return new THREE.Vector3(t[0], SLAB.y + t[1] + 0.9, t[2]);
 };
 Viewer.prototype.fx = function (f) {
   var P = this.parts || {}, k;
@@ -331,6 +373,9 @@ Viewer.prototype.fx = function (f) {
   for (k in f.horn || {}) if (P[k]) P[k].userData.horn.rotation.y = f.horn[k];
   for (k in f.sun || {}) if (P[k]) { var s = P[k].userData.sun; s.scale.setScalar(0.35 + f.sun[k] * 1.3); s.material.opacity = 0.25 + f.sun[k] * 0.75; }
   for (k in f.obst || {}) if (P[k]) { var z = 16 + f.obst[k] * 60, u = P[k].userData; u.ob.position.z = z; u.beam.scale.z = z - 13; u.beam.position.z = 13 + (z - 13) / 2; }
+  for (k in f.rgb || {}) if (P[k]) { var c = f.rgb[k], m = P[k].userData.rgb, mx = Math.max(c[0], c[1], c[2]); m.emissive.setRGB(c[0], c[1], c[2]); m.emissiveIntensity = mx ? 1.6 : 0; }
+  for (k in f.dome || {}) if (P[k]) P[k].userData.dome.emissiveIntensity = f.dome[k] ? 0.5 : 0;
+  for (k in f.lcd || {}) if (P[k]) { var L = P[k].userData.lcd, key = f.lcd[k].join('|'); if (key !== L.k) { L.k = key; lcdDraw(L.q, f.lcd[k][0], f.lcd[k][1]); L.tx.needsUpdate = true; } }
   if (f.boardLed !== undefined) this.led('ledL', f.boardLed);
   this.dirty = true;
 };
