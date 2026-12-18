@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-PT" data-theme="dark">
+<html lang="pt-PT" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratório Arduino 3D · Placas, sensores e programação</title>
-<style>:root{--bg:#0a101c;--pan:#101929;--pan2:#172338;--line:#25344d;--tx:#e8eef8;--mut:#93a4bc;--acc:#19c2a8;--acc2:#ffb547;--stage1:#1a2c48;--stage2:#0a101c;--code:#0b1220;--shadow:0 10px 30px rgba(0,0,0,.35)}
-[data-theme=light]{--bg:#e9eef5;--pan:#ffffff;--pan2:#f1f5fa;--line:#d3dce8;--tx:#142033;--mut:#56657b;--acc:#0d9c88;--acc2:#c77700;--stage1:#ffffff;--stage2:#d5dfec;--code:#0f1a2c;--shadow:0 10px 30px rgba(30,50,90,.12)}
+<style>:root{--bg:#171e21;--pan:#1f272a;--pan2:#2a3437;--line:#3b484c;--tx:#e7ecec;--mut:#9fb0b2;--acc:#0ca1a6;--acc2:#f39c12;--stage1:#2c3a3e;--stage2:#141a1c;--shadow:0 8px 24px rgba(0,0,0,.35);--on:#ffffff;--cbg:#1a2123;--chd:#232d30;--ctx:#dae3e3;--cm:#7f8c8d;--st:#7fcbcd;--pp:#b5cc5a;--kw:#0ca1a6;--cn:#4fd1d5;--nu:#dae3e3;--fn:#f39c12;--ser:#10171a;--sertx:#7fe0c3}
+[data-theme=light]{--bg:#f7f9f9;--pan:#ffffff;--pan2:#ecf1f1;--line:#dae3e3;--tx:#374146;--mut:#5d6d71;--acc:#008184;--acc2:#e47128;--stage1:#ffffff;--stage2:#dfe8e8;--shadow:0 6px 20px rgba(55,65,70,.12);--on:#ffffff;--cbg:#ffffff;--chd:#ecf1f1;--ctx:#434f54;--cm:#7f8c8d;--st:#005c5f;--pp:#5e7500;--kw:#00979c;--cn:#00979c;--nu:#434f54;--fn:#d35400;--ser:#f7f9f9;--sertx:#374146}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -153,6 +153,46 @@ input[type=range]{width:100%;accent-color:var(--acc);height:26px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
 @media (max-width:1150px){.g3{grid-template-columns:210px minmax(0,1fr) 310px}.brand span{display:none}#tabs button{padding:8px 9px}}
 @media (max-width:860px){body{overflow:auto;height:auto}.top{height:auto;flex-wrap:wrap;padding:8px}main{display:block}.g3,.g2,.blink{display:block}.stage{height:62vh}.side{border:0}}
+
+/* ---- Estilo próximo do Arduino: teal, claro, botões em pílula, cores do IDE ---- */
+body{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.top{border-top:4px solid var(--acc);height:62px}
+.brand b{color:var(--acc);letter-spacing:.4px}
+#tabs button{text-transform:uppercase;font-size:12.5px;letter-spacing:1px;font-weight:700;border-radius:0;background:none!important;padding:10px 12px}
+#tabs button.on{color:var(--acc)}
+#tabs button.on:after{left:8px;right:8px;bottom:-10px;height:3px;border-radius:0}
+.btn{border-radius:32px;color:var(--on)!important;text-transform:uppercase;font-size:12.5px;letter-spacing:1.2px;padding:10px 20px}
+.btn:hover{filter:none;background:#005c5f}
+.btn.hold{color:var(--acc)!important;background:var(--pan);border:2px solid var(--acc)}
+.btn.hold.down{background:var(--acc);color:var(--on)!important}
+.mini{border-radius:32px;border-color:var(--acc);color:var(--acc);background:transparent;text-transform:uppercase;font-size:11.5px;letter-spacing:.8px;padding:5px 12px}
+.mini:hover:not(:disabled){background:var(--acc);color:var(--on)}
+.card{border-radius:6px;background:var(--pan)}
+.card:hover{transform:none}
+.card.on{background:var(--pan2);box-shadow:inset 4px 0 0 var(--acc);border-color:var(--acc)}
+.card.on b{color:var(--acc)}
+.ttl{color:var(--mut)}
+.kv div,.meter,.fcard,.bl-side,.pu-card,.tbw{border-radius:6px}
+.meter b{color:var(--acc)}
+.tipbox{border-radius:6px;background:rgba(228,113,40,.10);border:0;border-left:4px solid var(--acc2)}
+.seg{border-radius:32px;border-color:var(--acc)}
+.seg button{background:transparent;color:var(--acc);text-transform:uppercase;font-size:11.5px;letter-spacing:.6px}
+.seg button.on{background:var(--acc);color:var(--on)}
+.chip{font-weight:700}
+.code,.bl-code{background:var(--cbg);border:1px solid var(--line);border-radius:6px;color:var(--ctx)}
+.code-h{background:var(--chd);color:var(--mut);border-bottom:1px solid var(--line)}
+.code-h .mini{background:transparent;border-color:var(--acc);color:var(--acc)}
+.cm{color:var(--cm)}.st{color:var(--st)}.pp{color:var(--pp)}.kw{color:var(--kw)}.cn{color:var(--cn)}.nu{color:var(--nu)}.fn{color:var(--fn)}
+#blines div.cur{background:rgba(0,129,132,.16)}
+.serial{background:var(--ser);color:var(--sertx);border:1px solid var(--line);border-radius:6px}
+.phase span{border-radius:32px}
+.phase span.on{color:var(--on)}
+#hint{border-radius:32px}
+#tour{border-radius:8px;border:0;border-top:4px solid var(--acc)}
+h2{font-weight:700}
+.kicker{color:var(--acc)}
+.cmp tr:first-child th{color:var(--acc)}
+.side{background:var(--pan)}
 </style>
 </head>
 <body>
@@ -202,8 +242,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:26px}
   <section id="comp" hidden><div class="doc" id="compmain" style="height:100%"></div></section>
 </main>
 <div id="tip" hidden></div>
-<script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
-/**
+<script>!/**
  * @license
  * Copyright 2010-2023 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -358,7 +397,7 @@ var C = {
 var BOARDS = {};
 
 BOARDS.uno = {
-  id: 'uno', name: 'Arduino UNO R3', short: 'UNO', tagline: 'A placa clássica para começar', L: 68.6, W: 53.4, pcb: '#0e7c86', female: true,
+  id: 'uno', name: 'Arduino UNO R3', short: 'UNO', tagline: 'A placa clássica para começar', L: 68.6, W: 53.4, pcb: '#008184', female: true,
   pwm: [3, 5, 6, 9, 10, 11], pwmFast: [5, 6], uart: { 0: 'RX', 1: 'TX' }, intr: { 2: 0, 3: 1 }, spi: { 10: 'SS', 11: 'MOSI', 12: 'MISO', 13: 'SCK' }, aBase: 14,
   info: avrInfo,
   headers: [
@@ -387,7 +426,7 @@ BOARDS.uno = {
 };
 
 BOARDS.mega = {
-  id: 'mega', name: 'Arduino Mega 2560', short: 'Mega', tagline: 'Muitos pinos e mais memória', L: 101.6, W: 53.3, pcb: '#0e7c86', female: true,
+  id: 'mega', name: 'Arduino Mega 2560', short: 'Mega', tagline: 'Muitos pinos e mais memória', L: 101.6, W: 53.3, pcb: '#008184', female: true,
   pwm: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 44, 45, 46], pwmFast: [4, 13], uart: { 0: 'RX0', 1: 'TX0', 19: 'RX1', 18: 'TX1', 17: 'RX2', 16: 'TX2', 15: 'RX3', 14: 'TX3' },
   intr: { 2: 0, 3: 1, 21: 2, 20: 3, 19: 4, 18: 5 }, spi: { 50: 'MISO', 51: 'MOSI', 52: 'SCK', 53: 'SS' }, i2c: { 20: 'SDA', 21: 'SCL' }, aBase: 54,
   info: avrInfo,
@@ -538,7 +577,7 @@ function textPlane(text, w, d, fg, bg) {
 function labelSprite(text, col) {
   var W = Math.max(96, text.length * 19 + 30);
   var t = canvasTex(W, 48, function (g) {
-    g.fillStyle = 'rgba(10,16,28,.88)'; g.strokeStyle = col || '#19c2a8'; g.lineWidth = 3;
+    g.fillStyle = 'rgba(55,65,70,.94)'; g.strokeStyle = col || '#7fcbcd'; g.lineWidth = 3;
     g.beginPath(); var r = 14; g.moveTo(r, 2); g.arcTo(W - 2, 2, W - 2, 46, r); g.arcTo(W - 2, 46, 2, 46, r); g.arcTo(2, 46, 2, 2, r); g.arcTo(2, 2, W - 2, 2, r); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = '600 28px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, 25);
   });
@@ -597,7 +636,7 @@ function Viewer(el) {
   this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2338, 2.2));
   var dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(60, 140, 90); this.scene.add(dl);
   var dl2 = new THREE.DirectionalLight(0x9fd8ff, 0.8); dl2.position.set(-90, 60, -80); this.scene.add(dl2);
-  var grid = new THREE.GridHelper(600, 60, 0x19c2a8, 0x19c2a8); grid.material.transparent = true; grid.material.opacity = 0.13; this.scene.add(grid);
+  var grid = new THREE.GridHelper(600, 60, 0x008184, 0x008184); grid.material.transparent = true; grid.material.opacity = 0.22; this.scene.add(grid);
   this.grid = grid;
   this.root = new THREE.Group(); this.scene.add(this.root);
   this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.2, 16), new THREE.MeshBasicMaterial({ color: 0xffd24a }));
@@ -1282,7 +1321,7 @@ function puDraw() {
   g.fillStyle = 'rgba(239,68,68,.10)'; g.fillRect(0, Y(5), Wd, Y(3) - Y(5)); g.fillStyle = 'rgba(59,130,246,.10)'; g.fillRect(0, Y(1.5), Wd, Y(0) - Y(1.5));
   g.strokeStyle = css.getPropertyValue('--line'); g.setLineDash([4, 4]); [0, 1.5, 3, 5].forEach(function (v) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(Wd, Y(v)); g.stroke(); }); g.setLineDash([]);
   g.fillStyle = css.getPropertyValue('--mut'); g.fillText('5 V', 4, Y(5) + 13); g.fillText('acima de 3 V: lê HIGH', 40, Y(3) - 5); g.fillText('abaixo de 1,5 V: lê LOW', 40, Y(1.5) + 14); g.fillText('zona indefinida', Wd - 96, Y(2.25) + 4); g.fillText('0 V', 4, Y(0) - 4);
-  g.strokeStyle = '#19c2a8'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
+  g.strokeStyle = css.getPropertyValue('--acc'); g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
   PU.buf.forEach(function (v, i) { var x = Wd - (PU.buf.length - 1 - i) * (Wd / 160); if (i) g.lineTo(x, Y(v)); else g.moveTo(x, Y(v)); }); g.stroke();
 }
 function puCode() {
@@ -1387,8 +1426,8 @@ function init() {
   if (!V) { $('#b3d').disabled = true; $('#b3d').title = 'Este computador não suporta 3D (WebGL). A usar a vista 2D.'; }
   $('#b3d').textContent = S.use3D ? 'Vista 2D leve' : 'Vista 3D';
   $('#b3d').onclick = function () { if (!V) return; S.use3D = !S.use3D; V.active = S.use3D; this.textContent = S.use3D ? 'Vista 2D leve' : 'Vista 3D'; if (S.tab !== 'placas' && S.tab !== 'exp') return; setTab(S.tab); };
-  $('#bth').onclick = function () { var d = document.documentElement; d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('a3d-theme', d.dataset.theme); } catch (e) { } if (S.tab === 'pull') puDraw(); };
-  try { var th = localStorage.getItem('a3d-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
+  $('#bth').onclick = function () { var d = document.documentElement; d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('a3d-tema2', d.dataset.theme); } catch (e) { } if (S.tab === 'pull') puDraw(); };
+  try { var th = localStorage.getItem('a3d-tema2'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   $$('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
   $$('[data-view]').forEach(function (b) { b.onclick = function () { if (!S.use3D) return; var v = b.dataset.view, r = S.tab === 'exp' ? 235 : Math.max(150, V.board.L * 2.2), t = S.tab === 'exp' ? [0, 6, 20] : [0, 4, 0]; if (v === 'top') V.view(0, 0.08, r, t); else if (v === 'front') V.view(0, 1.25, r, t); else V.view(S.tab === 'exp' ? -0.5 : -0.45, 0.8, r, t); }; });
   puInit(); setTab('placas');

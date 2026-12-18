@@ -146,7 +146,7 @@ var C = {
 var BOARDS = {};
 
 BOARDS.uno = {
-  id: 'uno', name: 'Arduino UNO R3', short: 'UNO', tagline: 'A placa clássica para começar', L: 68.6, W: 53.4, pcb: '#0e7c86', female: true,
+  id: 'uno', name: 'Arduino UNO R3', short: 'UNO', tagline: 'A placa clássica para começar', L: 68.6, W: 53.4, pcb: '#008184', female: true,
   pwm: [3, 5, 6, 9, 10, 11], pwmFast: [5, 6], uart: { 0: 'RX', 1: 'TX' }, intr: { 2: 0, 3: 1 }, spi: { 10: 'SS', 11: 'MOSI', 12: 'MISO', 13: 'SCK' }, aBase: 14,
   info: avrInfo,
   headers: [
@@ -175,7 +175,7 @@ BOARDS.uno = {
 };
 
 BOARDS.mega = {
-  id: 'mega', name: 'Arduino Mega 2560', short: 'Mega', tagline: 'Muitos pinos e mais memória', L: 101.6, W: 53.3, pcb: '#0e7c86', female: true,
+  id: 'mega', name: 'Arduino Mega 2560', short: 'Mega', tagline: 'Muitos pinos e mais memória', L: 101.6, W: 53.3, pcb: '#008184', female: true,
   pwm: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 44, 45, 46], pwmFast: [4, 13], uart: { 0: 'RX0', 1: 'TX0', 19: 'RX1', 18: 'TX1', 17: 'RX2', 16: 'TX2', 15: 'RX3', 14: 'TX3' },
   intr: { 2: 0, 3: 1, 21: 2, 20: 3, 19: 4, 18: 5 }, spi: { 50: 'MISO', 51: 'MOSI', 52: 'SCK', 53: 'SS' }, i2c: { 20: 'SDA', 21: 'SCL' }, aBase: 54,
   info: avrInfo,

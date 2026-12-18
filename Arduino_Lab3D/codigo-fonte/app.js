@@ -279,7 +279,7 @@ function puDraw() {
   g.fillStyle = 'rgba(239,68,68,.10)'; g.fillRect(0, Y(5), Wd, Y(3) - Y(5)); g.fillStyle = 'rgba(59,130,246,.10)'; g.fillRect(0, Y(1.5), Wd, Y(0) - Y(1.5));
   g.strokeStyle = css.getPropertyValue('--line'); g.setLineDash([4, 4]); [0, 1.5, 3, 5].forEach(function (v) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(Wd, Y(v)); g.stroke(); }); g.setLineDash([]);
   g.fillStyle = css.getPropertyValue('--mut'); g.fillText('5 V', 4, Y(5) + 13); g.fillText('acima de 3 V: lê HIGH', 40, Y(3) - 5); g.fillText('abaixo de 1,5 V: lê LOW', 40, Y(1.5) + 14); g.fillText('zona indefinida', Wd - 96, Y(2.25) + 4); g.fillText('0 V', 4, Y(0) - 4);
-  g.strokeStyle = '#19c2a8'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
+  g.strokeStyle = css.getPropertyValue('--acc'); g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
   PU.buf.forEach(function (v, i) { var x = Wd - (PU.buf.length - 1 - i) * (Wd / 160); if (i) g.lineTo(x, Y(v)); else g.moveTo(x, Y(v)); }); g.stroke();
 }
 function puCode() {
@@ -384,8 +384,8 @@ function init() {
   if (!V) { $('#b3d').disabled = true; $('#b3d').title = 'Este computador não suporta 3D (WebGL). A usar a vista 2D.'; }
   $('#b3d').textContent = S.use3D ? 'Vista 2D leve' : 'Vista 3D';
   $('#b3d').onclick = function () { if (!V) return; S.use3D = !S.use3D; V.active = S.use3D; this.textContent = S.use3D ? 'Vista 2D leve' : 'Vista 3D'; if (S.tab !== 'placas' && S.tab !== 'exp') return; setTab(S.tab); };
-  $('#bth').onclick = function () { var d = document.documentElement; d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('a3d-theme', d.dataset.theme); } catch (e) { } if (S.tab === 'pull') puDraw(); };
-  try { var th = localStorage.getItem('a3d-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
+  $('#bth').onclick = function () { var d = document.documentElement; d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('a3d-tema2', d.dataset.theme); } catch (e) { } if (S.tab === 'pull') puDraw(); };
+  try { var th = localStorage.getItem('a3d-tema2'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   $$('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
   $$('[data-view]').forEach(function (b) { b.onclick = function () { if (!S.use3D) return; var v = b.dataset.view, r = S.tab === 'exp' ? 235 : Math.max(150, V.board.L * 2.2), t = S.tab === 'exp' ? [0, 6, 20] : [0, 4, 0]; if (v === 'top') V.view(0, 0.08, r, t); else if (v === 'front') V.view(0, 1.25, r, t); else V.view(S.tab === 'exp' ? -0.5 : -0.45, 0.8, r, t); }; });
   puInit(); setTab('placas');

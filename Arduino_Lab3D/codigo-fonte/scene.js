@@ -29,7 +29,7 @@ function textPlane(text, w, d, fg, bg) {
 function labelSprite(text, col) {
   var W = Math.max(96, text.length * 19 + 30);
   var t = canvasTex(W, 48, function (g) {
-    g.fillStyle = 'rgba(10,16,28,.88)'; g.strokeStyle = col || '#19c2a8'; g.lineWidth = 3;
+    g.fillStyle = 'rgba(55,65,70,.94)'; g.strokeStyle = col || '#7fcbcd'; g.lineWidth = 3;
     g.beginPath(); var r = 14; g.moveTo(r, 2); g.arcTo(W - 2, 2, W - 2, 46, r); g.arcTo(W - 2, 46, 2, 46, r); g.arcTo(2, 46, 2, 2, r); g.arcTo(2, 2, W - 2, 2, r); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = '600 28px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, 25);
   });
@@ -88,7 +88,7 @@ function Viewer(el) {
   this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2338, 2.2));
   var dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(60, 140, 90); this.scene.add(dl);
   var dl2 = new THREE.DirectionalLight(0x9fd8ff, 0.8); dl2.position.set(-90, 60, -80); this.scene.add(dl2);
-  var grid = new THREE.GridHelper(600, 60, 0x19c2a8, 0x19c2a8); grid.material.transparent = true; grid.material.opacity = 0.13; this.scene.add(grid);
+  var grid = new THREE.GridHelper(600, 60, 0x008184, 0x008184); grid.material.transparent = true; grid.material.opacity = 0.22; this.scene.add(grid);
   this.grid = grid;
   this.root = new THREE.Group(); this.scene.add(this.root);
   this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.2, 16), new THREE.MeshBasicMaterial({ color: 0xffd24a }));
