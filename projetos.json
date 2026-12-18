@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-17T18:32:21+00:00",
+  "gerado": "2026-12-18T07:22:58+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -26,6 +26,28 @@
       "principal": "Arduino/index.html",
       "paginas": [
         "Arduino/index.html"
+      ]
+    },
+    {
+      "pasta": "Arduino_Lab3D",
+      "titulo": "Laboratório Arduino 3D — Placas e Sensores",
+      "descricao": "Explora em 3D as placas Arduino UNO, Mega, ESP32 e ESP8266: cada pino explica o tipo, a tensão e a corrente. Inclui sete experiências com sensores e medições ao vivo, um laboratório de pull-up e pull-down com osciloscópio e uma introdução à programação em C/C++ (setup, loop, void, bibliotecas e Wi-Fi).",
+      "ficheiros": [
+        {
+          "nome": "index.html",
+          "caminho": "Arduino_Lab3D/index.html",
+          "tamanho": 807834,
+          "principal": true
+        },
+        {
+          "nome": "LEIA-ME.md",
+          "caminho": "Arduino_Lab3D/LEIA-ME.md",
+          "tamanho": 1394
+        }
+      ],
+      "principal": "Arduino_Lab3D/index.html",
+      "paginas": [
+        "Arduino_Lab3D/index.html"
       ]
     },
     {
