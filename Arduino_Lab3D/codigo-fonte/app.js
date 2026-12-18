@@ -4,7 +4,7 @@ var $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
-var S = { tab: 'placas', board: 'uno', sel: null, filter: null, use3D: false, exp: 0, es: {}, tour: -1, t0: Date.now() };
+var S = { colors: false, tab: 'placas', board: 'uno', sel: null, filter: null, use3D: false, exp: 0, es: {}, tour: -1, t0: Date.now() };
 var V = null, PINS2D = {};
 
 /* ---------- Realce de código ---------- */
@@ -30,9 +30,11 @@ function codeBox(code, title) {
 
 /* ---------- Cores dos pinos ---------- */
 function pinPaint(p) {
-  if (S.tab === 'exp') { var u = EXPS[S.exp].pins.indexOf(p.key) >= 0; return { c: u ? TAGS[p.tags[0]].c : '#2b3240', on: u }; }
-  if (S.filter) { var m = p.tags.indexOf(S.filter) >= 0; return { c: m ? TAGS[S.filter].c : '#2b3240', on: m }; }
-  return { c: TAGS[p.tags[0]].c, on: S.sel === 'p:' + p.key };
+  var off = (S.tab === 'exp' ? BOARDS.uno : board()).female ? '#141518' : '#c9a23a', own = TAGS[p.tags[0]].c;
+  if (S.tab === 'exp') { var u = EXPS[S.exp].pins.indexOf(p.key) >= 0; return { c: u ? own : off, on: u }; }
+  if (S.filter) { var m = p.tags.indexOf(S.filter) >= 0; return { c: m ? TAGS[S.filter].c : off, on: m }; }
+  if (S.sel === 'p:' + p.key) return { c: own, on: true };
+  return { c: S.colors ? own : off, on: false };
 }
 function paint() {
   if (S.use3D) V.paint(pinPaint);
@@ -50,12 +52,12 @@ function draw2D(B, E) {
   s.appendChild(svg('rect', { x: -hw, y: -hd, width: B.L, height: B.W, rx: 1.6, fill: B.pcb, stroke: 'rgba(255,255,255,.25)', 'stroke-width': 0.3 }));
   (B.silk || []).forEach(function (t) { s.appendChild(svg('text', { x: lx(t.x), y: lz(t.y), 'font-size': t.s, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: 'rgba(255,255,255,' + (t.b ? 0.9 : 0.6) + ')', 'font-weight': t.b ? 800 : 600 }, t.t)); });
   B.comps.forEach(function (c) {
-    var r = c.shape === 'cyl' ? svg('circle', { cx: lx(c.x), cy: lz(c.y), r: c.w / 2, fill: c.color }) : svg('rect', { x: lx(c.x) - c.w / 2, y: lz(c.y) - c.d / 2, width: c.w, height: c.d, rx: 0.5, fill: c.color });
+    var r = c.k === 'ecap' ? svg('circle', { cx: lx(c.x), cy: lz(c.y), r: c.w / 2, fill: c.color }) : svg('rect', { x: lx(c.x) - (c.rot ? c.d : c.w) / 2, y: lz(c.y) - (c.rot ? c.w : c.d) / 2, width: c.rot ? c.d : c.w, height: c.rot ? c.w : c.d, rx: 0.4, fill: c.color });
     r.setAttribute('stroke', 'rgba(255,255,255,.35)'); r.setAttribute('stroke-width', 0.2);
     if (c.name) { r.setAttribute('class', 'hit'); r.appendChild(svg('title', {}, c.name)); r.onclick = function () { if (S.tab === 'placas') select('c:' + c.id); }; }
     s.appendChild(r);
     if (c.twin) s.appendChild(svg('circle', { cx: lx(c.x) + c.twin, cy: lz(c.y), r: c.w / 2, fill: c.color, stroke: 'rgba(255,255,255,.35)', 'stroke-width': 0.2 }));
-    if (c.label) s.appendChild(svg('text', { x: lx(c.x), y: lz(c.y), 'font-size': Math.min(2.2, c.w / c.label.length * 1.3), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: c.metal ? '#30343b' : '#cfd6e0', 'pointer-events': 'none' }, c.label));
+    if (c.label) s.appendChild(svg('text', { x: lx(c.x), y: lz(c.y), 'font-size': Math.min(2.2, c.w / [].concat(c.label)[0].length * 1.3), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: c.metal ? '#30343b' : '#cfd6e0', 'pointer-events': 'none' }, [].concat(c.label)[0]));
   });
   B.pins.forEach(function (p) {
     var x = lx(p.x), z = lz(p.y), e = B.female ? svg('rect', { x: x - 1.05, y: z - 1.05, width: 2.1, height: 2.1, rx: 0.3 }) : svg('circle', { cx: x, cy: z, r: 1.05 });
@@ -434,6 +436,7 @@ function init() {
   try { var th = localStorage.getItem('a3d-tema2'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   $$('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
   $$('[data-view]').forEach(function (b) { b.onclick = function () { if (!S.use3D) return; var v = b.dataset.view, r = S.tab === 'exp' ? 235 : Math.max(150, V.board.L * 2.2), t = S.tab === 'exp' ? [0, 6, 20] : [0, 4, 0]; if (v === 'top') V.view(0, 0.08, r, t); else if (v === 'front') V.view(0, 1.25, r, t); else V.view(S.tab === 'exp' ? -0.5 : -0.45, 0.8, r, t); }; });
+  $('#bcol').onclick = function () { S.colors = !S.colors; this.classList.toggle('act', S.colors); paint(); };
   puInit(); setTab('placas');
   setInterval(function () { if (document.hidden) return; if (S.tab === 'exp') tick(); if (S.tab === 'pull') { puCalc(); puDraw(); } }, 120);
 }

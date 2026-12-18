@@ -2,7 +2,7 @@
 var SILK_S = 14;
 
 function hasWebGL() {
-  try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; }
+  try { var c = document.createElement('canvas'); return !!(window.THREE && window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; }
 }
 function canvasTex(w, h, draw) {
   var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -85,9 +85,12 @@ function Viewer(el) {
   el.appendChild(R.domElement); R.domElement.style.touchAction = 'none';
   this.scene = new THREE.Scene();
   this.camera = new THREE.PerspectiveCamera(34, 1, 1, 3000);
-  this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2338, 2.2));
-  var dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(60, 140, 90); this.scene.add(dl);
-  var dl2 = new THREE.DirectionalLight(0x9fd8ff, 0.8); dl2.position.set(-90, 60, -80); this.scene.add(dl2);
+  R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  var pm = new THREE.PMREMGenerator(R); this.scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; this.scene.environmentIntensity = 0.7; pm.dispose();
+  this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 0.55));
+  var dl = new THREE.DirectionalLight(0xffffff, 2.3); dl.position.set(70, 160, 95); dl.castShadow = true; dl.shadow.mapSize.set(1536, 1536); dl.shadow.bias = -0.0004; dl.shadow.normalBias = 0.35;
+  var sc = dl.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150; sc.near = 10; sc.far = 520; this.scene.add(dl);
+  var gp = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShadowMaterial({ opacity: 0.24 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -0.03; gp.receiveShadow = true; this.scene.add(gp);
   var grid = new THREE.GridHelper(600, 60, 0x008184, 0x008184); grid.material.transparent = true; grid.material.opacity = 0.22; this.scene.add(grid);
   this.grid = grid;
   this.root = new THREE.Group(); this.scene.add(this.root);
@@ -253,7 +256,7 @@ function lcdDraw(q, l1, l2) {
 }
 var FOOT = { rgb: [7, 6], buzzer: [12, 12], pir: [24, 24], lm35: [7, 5], lcd: [72, 5], led: [6, 6], res: [14, 4], btn: [7, 7], pot: [10, 10], ldr: [6, 6], dht: [12, 6], sonar: [45, 6], servo: [23, 13], sun: [0, 0] };
 var BANDS = { '220': ['#d22', '#d22', '#7a4a1e', '#c9a227'], '10k': ['#7a4a1e', '#111', '#f07f13', '#c9a227'] };
-var wireM = mat('#b9bec7', { metal: 1 });
+var wireM = window.THREE ? mat('#b9bec7', { metal: 1 }) : null;
 function legs(g, xs, h) { xs.forEach(function (x) { g.add(at(cyl(0.28, h, wireM, 6), x, h / 2, 0)); }); }
 var PART3D = {
   led: function (d) {
@@ -357,6 +360,7 @@ Viewer.prototype.setExperiment = function (E) {
     var tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.62, 7), mat(w.c, { rough: 0.5 })); self.root.add(tube);
     [a, b].forEach(function (p) { self.root.add(at(cyl(0.5, 2.4, wireM, 8), p.x, p.y - 0.6, p.z)); });
   });
+  this.shadowAll();
   this.view(-0.5, 0.78, 235, [0, 6, 20]);
 };
 Viewer.prototype.end = function (E, ref) {

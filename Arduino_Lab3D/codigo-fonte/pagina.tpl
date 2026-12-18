@@ -27,7 +27,7 @@
     <aside class="side" id="left"></aside>
     <div class="stage">
       <div id="view"></div><div id="view2d"></div>
-      <div class="vbtns"><button class="mini" data-view="top" type="button">Topo</button><button class="mini" data-view="front" type="button">Frente</button><button class="mini" data-view="reset" type="button">Repor vista</button></div>
+      <div class="vbtns"><button class="mini" id="bcol" type="button" title="Colorir os pinos por tipo">Cores dos pinos</button><button class="mini" data-view="top" type="button">Topo</button><button class="mini" data-view="front" type="button">Frente</button><button class="mini" data-view="reset" type="button">Repor vista</button></div>
       <div id="hint"></div>
       <div id="tour" hidden></div>
     </div>
