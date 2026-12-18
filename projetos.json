@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-18T09:01:52+00:00",
+  "gerado": "2026-12-18T09:27:20+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -36,18 +36,18 @@
         {
           "nome": "index.html",
           "caminho": "Arduino_Lab3D/index.html",
-          "tamanho": 870928,
+          "tamanho": 982596,
           "principal": true
         },
         {
           "nome": "Guia_Aluno.pdf",
           "caminho": "Arduino_Lab3D/Guia_Aluno.pdf",
-          "tamanho": 1880810
+          "tamanho": 4974898
         },
         {
           "nome": "Guia_Professor.pdf",
           "caminho": "Arduino_Lab3D/Guia_Professor.pdf",
-          "tamanho": 371644
+          "tamanho": 1346269
         },
         {
           "nome": "LEIA-ME.md",
