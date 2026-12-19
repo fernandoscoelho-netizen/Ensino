@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-18T09:27:20+00:00",
+  "gerado": "2026-12-19T13:29:47+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -36,7 +36,7 @@
         {
           "nome": "index.html",
           "caminho": "Arduino_Lab3D/index.html",
-          "tamanho": 982596,
+          "tamanho": 986438,
           "principal": true
         },
         {
