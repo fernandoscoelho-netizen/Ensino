@@ -145,8 +145,9 @@ function Viewer(el) {
 }
 Viewer.prototype.snap = function () { var c = this.cur, g = this.goal; c.th = g.th; c.ph = g.ph; };
 Viewer.prototype.place = function () {
-  var c = this.cur, s = Math.sin(c.ph);
-  this.camera.position.set(c.t.x + c.r * s * Math.sin(c.th), c.t.y + c.r * Math.cos(c.ph), c.t.z + c.r * s * Math.cos(c.th));
+  /* em ecrãs estreitos (telemóvel ao alto) afasta a câmara para a placa caber na largura */
+  var c = this.cur, s = Math.sin(c.ph), r = c.r * Math.max(1, 1.45 / this.camera.aspect);
+  this.camera.position.set(c.t.x + r * s * Math.sin(c.th), c.t.y + r * Math.cos(c.ph), c.t.z + r * s * Math.cos(c.th));
   this.camera.lookAt(c.t);
 };
 Viewer.prototype.resize = function () {
