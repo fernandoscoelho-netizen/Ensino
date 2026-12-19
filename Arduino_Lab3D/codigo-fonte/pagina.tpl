@@ -45,8 +45,8 @@
       <div class="meters" id="pum"></div>
     </aside>
     <div class="pu-c">
-      <div class="pu-card"><svg id="pusvg" viewBox="0 0 560 330"></svg></div>
-      <div class="pu-card"><div class="ttl">Osciloscópio: tensão no pino ao longo do tempo</div><canvas id="scope" width="736" height="170"></canvas></div>
+      <div class="pu-card"><canvas id="pusvg" width="1520" height="892"></canvas></div>
+      <div class="pu-card"><div class="ttl">Osciloscópio: tensão no pino (CH1) e leitura do programa (CH2)</div><canvas id="scope" width="1520" height="500"></canvas><p class="fine" style="margin:8px 2px 0">Repara em dois pormenores reais: ao premir ou largar, o traço treme por instantes (é o ressalto dos contactos do botão) e, com uma resistência maior, a tensão demora mais a estabilizar.</p></div>
     </div>
     <aside class="side r" id="putext"></aside>
   </section>
