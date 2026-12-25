@@ -49,7 +49,7 @@ SOFTWARE.
 ## Lugares
 
 - Geometria das ruas e dos edifícios do Bolhão: © colaboradores do OpenStreetMap, licença ODbL, simplificada.
-- Ribeira: desenho próprio baseado em descrições públicas e em fotografias do lugar (outubro de 2024), com medidas aproximadas e distâncias encurtadas. O painel cerâmico é uma composição original, não uma cópia do painel Ribeira Negra.
+- Ribeira: traçado das ruas, margem e casario medido em mapas, © colaboradores do OpenStreetMap, licença ODbL, simplificado. Desenho próprio, com apoio de fotografias do lugar (outubro de 2024) e alturas aproximadas. O painel cerâmico é uma composição original, não uma cópia do painel Ribeira Negra.
 
 ## Programas e letras
 

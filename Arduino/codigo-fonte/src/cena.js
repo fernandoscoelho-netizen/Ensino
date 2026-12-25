@@ -102,7 +102,7 @@ export function criarCena(canvas, { qualidade = 'normal', cenario = BOLHAO } = {
   };
 
   /* ---------- edifícios ---------- */
-  const solidos = []; const solido = (p, h0, folga = 1) => { plantas.push(ccw(p)); const h = h0 + 1.2 + OFSZ, q = recuo(ccw(p), -folga), X = q.map(v => v[0]), Y = q.map(v => v[1]); solidos.push({ p: q, h, x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y) }); };
+  const solidos = []; const solido = (p, h0, folga = 1, base = -99) => { if (base < 0) plantas.push(ccw(p)); const h = h0 + 1.2 + OFSZ, q = recuo(ccw(p), -folga), X = q.map(v => v[0]), Y = q.map(v => v[1]); solidos.push({ p: q, h, b: base, x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y) }); };
   function parede(L, m, a, b, z0, z1) { L.add(m, aba(V(...a, z0), V(...b, z0), V(...b, z1), V(...a, z1))); }
   const REB = ['reboco_branco', 'reboco_ocre', 'reboco_rosa', 'reboco_verdeagua', 'reboco_bege', 'reboco_azul', 'azulejo_0', 'azulejo_1', 'azulejo_2', 'azulejo_3', 'azulejo_4'];
   function casa(q, pisos, m, { frentes = [0], tipo = 'sacada', res = 4, pd = 3.25, tel = 'telha', pala = 0, mansarda = 0, sobreloja = 0, bandas = 0, platibanda = 0, rc = 'granito' } = {}) { // q[0]->q[1] é a fachada principal
@@ -351,6 +351,7 @@ const v = VIATURAS[t === 'taxi' ? 'sedan' : t], n = t === 'taxi' ? 12 : t === 'b
     }
     for (const t in frota) { const f = frota[t]; if (f.rp) for (const x of [f.rp, f.rj]) { x.count = f.nr; x.instanceMatrix.needsUpdate = true; } for (const n of partes(f)) { f[n].count = f.n; f[n].instanceMatrix.needsUpdate = true; if (f[n].instanceColor) f[n].instanceColor.needsUpdate = true; } } for (const [i, n] of [[roda, nr], [jante, nr], [raio, nr], [poca, np], [taxiT, nt], [discoF, nr]]) { i.count = n; i.instanceMatrix.needsUpdate = true; }
     gente.comeca(); const n = Math.min(NP, w.peoes.length); for (let i = 0; i < n; i++) {
+      if (Math.hypot(w.peoes[i].x - cam.position.x, w.peoes[i].y + cam.position.z) < 1.15 && cam.position.y < 2.4) continue; // quem passa rente à câmara não a tapa
       const p = w.peoes[i], r = p._r = p._r === undefined ? p.rumo : p._r + Math.atan2(Math.sin(p.rumo - p._r), Math.cos(p.rumo - p._r)) * .18, rua = p.e === 'atravessa' ? .02 : .14; p._z = p._z === undefined ? rua : p._z + (rua - p._z) * .25; p._m = p._m === undefined ? +p.mexe : p._m + (p.mexe - p._m) * .16; const e = .96 + ((p.cor >> 5) % 9) * .01;
       q.setFromAxisAngle(UP, r + Math.PI / 2); m.compose(V(p.x, p.y, p._z), q, tmpv.setScalar(e)); gente.poe((p._q ??= vez++) * 7 % NG, m, p.f / 4.2, w.t + p.id * 1.7, p._m, e);
     } gente.acaba();
@@ -377,13 +378,16 @@ const v = VIATURAS[t === 'taxi' ? 'sedan' : t], n = t === 'taxi' ? 12 : t === 'b
 
   /* ---------- câmaras ---------- */
   let alvo = null, vista = 'geral'; const ol = new THREE.Vector3(), fx2 = { k: 0 };
-  function ver(n, ja) { vista = n; if (n === 'condutor') { alvo = null; ctl.enabled = false; return; } ctl.enabled = true; let [p, t, f] = VISTAS[n]; let e = 1; if (cam.aspect < 1.1 && n === 'geral') e = 1.18; alvo = { p: V(t[0] + (p[0] - t[0]) * e, t[1] + (p[1] - t[1]) * e, p[2] * e), t: V(...t), f, k: ja ? 1 : 0 }; alvoLivre(alvo.t); limitar(alvo.p, alvo.t); usada = usada && false; fr = 1; }
-  function camara(dt, w) {
+  function ver(n, ja) { vista = n; if (n === 'condutor') { alvo = null; ctl.enabled = false; return; } ctl.enabled = true; let [p, t, f] = VISTAS[n]; let e = 1; if (cam.aspect < 1.1 && n === 'geral') e = 1.18; alvo = { p: V(t[0] + (p[0] - t[0]) * e, t[1] + (p[1] - t[1]) * e, p[2] * e), t: V(...t), f, k: ja ? 1 : 0 }; alvoLivre(alvo.t); limitar(alvo.p, alvo.t); if (!ja && !caminhoLivre(alvo)) { alvo.k = 1; canvas.animate?.([{ opacity: .15 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); } usada = usada && false; fr = 1; }
+  // entre duas vistas a câmara só voa se não atravessar edifícios, a encosta nem árvores; caso contrário muda logo, com um esbatimento
+  function caminhoLivre(a) { const p0 = cam.position.clone(), t0 = ctl.target.clone(), p = new THREE.Vector3(), t = new THREE.Vector3(), u = new THREE.Vector3(); if (p0.distanceTo(a.p) > 260) return false; for (let i = 0; i <= 40; i++) { const k = i / 40; p.lerpVectors(p0, a.p, k); t.lerpVectors(t0, a.t, k); if (dentroDe(p.x, -p.z, p.y) || p.y < chao(p.x, -p.z) + 1 || dentroDe(t.x, -t.z, t.y) || copas.some(c => Math.hypot(p.x - c[0], -p.z - c[1], p.y - c[2]) < c[3])) return false; u.copy(p); if (limitar(u, t) < 1) return false; } return true; }
+  let viat = []; function camara(dt, w) {
+    viat = w?.carros || [];
     animar(dt); antes(); if (vista === 'condutor') { if (cam.near !== .2) { cam.near = .2; cam.updateProjectionMatrix(); } const cc = cenario.camCondutor || { de: 'S', para: 'N' }, L = w.carros.filter(k => k.r.de === cc.de); let k = L.find(x => x.id === fx2.id && x.s < x.r.jout + 25); if (!k) { k = L.filter(x => x.s < x.r.stop - 12 && (!cc.para || x.r.para === cc.para)).sort((a, b) => b.s - a.s)[0] || L.filter(x => x.s < x.r.stop - 12)[0]; if (k) { fx2.id = k.id; fx2.k = 0; } } if (k) { const a = k.pts[0], b = k.pts[Math.min(2, k.pts.length - 1)], d = norm(a[0] - b[0], a[1] - b[1]), z = k.tipo === 'bus' ? 2.1 : 1.45; P.copy(V(a[0] + d[0] * .9, a[1] + d[1] * .9, z)); ol.copy(V(a[0] + d[0] * 20, a[1] + d[1] * 20, z + 1.1)); const s = fx2.k ? Math.min(1, dt * 9) : 1; fx2.k = 1; cam.position.lerp(P, s); (fx2.o ??= ol.clone()).lerp(ol, s); cam.lookAt(fx2.o); cam.fov += (58 - cam.fov) * .1; cam.updateProjectionMatrix(); } return; }
     if (alvo) { const k = alvo.k >= 1 ? 1 : 1 - Math.exp(-dt * 4.2); cam.position.lerp(alvo.p, k); ctl.target.lerp(alvo.t, k); cam.fov += (alvo.f - cam.fov) * k; cam.updateProjectionMatrix(); if (cam.position.distanceTo(alvo.p) < .03) { cam.position.copy(alvo.p); ctl.target.copy(alvo.t); alvo = null; } } alvoLivre(ctl.target); ctl.update(); depois();
   }
   ctl.addEventListener('start', () => { alvo = null; visivel(); }); // parte sempre do que se está a ver
-  const dentroDe = (x, y, z) => solidos.find(q => z < q.h && x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1 && pontoEm(q.p, x, y)), des = new THREE.Vector3(), seg = new THREE.Vector3(), fim = new THREE.Vector3(), passoP = new THREE.Vector3(), vis = new THREE.Vector3(); let fr = 1, usada = false;
+  const dentroDe = (x, y, z) => solidos.find(q => z < q.h && z > q.b && x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1 && pontoEm(q.p, x, y)), des = new THREE.Vector3(), seg = new THREE.Vector3(), fim = new THREE.Vector3(), passoP = new THREE.Vector3(), vis = new THREE.Vector3(); let fr = 1, usada = false;
   function limitar(p, alvoP) { // aproxima a câmara do alvo até sair do edifício, ou sobe-a para cima do telhado
     const q = dentroDe(p.x, -p.z, p.y); if (q && q.h - p.y < 5) p.y = q.h + .02;
     const n = 110; fim.copy(p); for (let i = 1; i <= n; i++) { passoP.lerpVectors(alvoP, fim, i / n); const o = dentroDe(passoP.x, -passoP.z, passoP.y); if (o && o.h > fim.y) { const k = (i - 1) / n; p.lerpVectors(alvoP, fim, k); return k; } } return 1;
@@ -403,8 +407,14 @@ const v = VIATURAS[t === 'taxi' ? 'sedan' : t], n = t === 'taxi' ? 12 : t === 'b
   function zoom(s) { if (vista === 'condutor') return; visivel(); const t = ctl.target, d = new THREE.Vector3().copy(cam.position).sub(t), l = Math.max(ctl.minDistance, Math.min(ctl.maxDistance, d.length() * s)); const p = t.clone().add(d.setLength(l)); limitar(p, t); alvo = { p, t: t.clone(), f: cam.fov, k: 0 }; }
   // guarda a posição pedida pelo utilizador e desenha a partir da posição permitida
   function antes() { if (usada) { vis.copy(cam.position); cam.position.copy(des); usada = false; } }
+  const copas = arv.map(([x, y, e = 1]) => [x, y, 5.6 * e, 3.6 * e]); let sobe = 0;
+  function foraDeCopas() { // nunca dentro da copa de uma árvore nem de uma viatura
+    const c = cam.position; for (const q of copas) { const dx = c.x - q[0], dy = -c.z - q[1], dz = c.y - q[2], d = Math.hypot(dx, dy, dz); if (d < q[3]) { if (dz < 0 && c.y < q[2] - q[3] * .45) continue; const k = Math.sqrt(q[3] * q[3] - dx * dx - dy * dy); c.y = q[2] + k; } }
+    let alto = 0; if (c.y < 3.9) for (const k of viat) for (const q of k.pts) if (Math.hypot(q[0] - c.x, q[1] + c.z) < k.T.w / 2 + .9) alto = Math.max(alto, k.tipo === 'bus' ? 3.9 : k.tipo === 'van' ? 2.9 : 2.2); sobe = alto > c.y ? Math.max(alto - c.y, 0) : sobe * .9; if (sobe > .02) c.y += sobe;
+  }
+  const junto = (x, y, z) => solidos.some(q => z < q.h + 1.5 && z > q.b - 1.5 && x > q.x0 - 1.6 && x < q.x1 + 1.6 && y > q.y0 - 1.6 && y < q.y1 + 1.6); // perto de uma parede, corta-se menos
   function visivel() { antes(); if (vis.distanceTo(cam.position) > .01 && fr < .999) cam.position.copy(vis); fr = 1; }
-  function depois() { des.copy(cam.position); usada = true; seg.copy(des); const k = limitar(seg, ctl.target); if (k < fr) fr = k; else fr += (k - fr) * .12; if (k === 1 && fr > .995) { fr = 1; cam.position.copy(seg); } else { const s2 = k ? Math.min(k, fr) / k : 1; cam.position.lerpVectors(ctl.target, seg, s2); } { const e = cam.position.distanceTo(ctl.target); if (k < 1 && e < 3) cam.position.y += 3 - e; } { const hc = chao(cam.position.x, -cam.position.z) + 1.1; if (cam.position.y < hc) cam.position.y = hc; } for (let v = 0; v < 5; v++) { const q = dentroDe(cam.position.x, -cam.position.z, cam.position.y); if (!q) break; if (q.h - cam.position.y < 4) cam.position.y = q.h + .05; else cam.position.lerp(ctl.target, .35); if (v === 4) cam.position.y = q.h + .05; } cam.lookAt(ctl.target); const nr = Math.max(.3, Math.min(1, cam.position.y * .06)); if (Math.abs(nr - cam.near) > .02) { cam.near = nr; cam.updateProjectionMatrix(); } }
+  function depois() { des.copy(cam.position); usada = true; seg.copy(des); const k = limitar(seg, ctl.target); if (k < fr) fr = k; else fr += (k - fr) * .12; if (k === 1 && fr > .995) { fr = 1; cam.position.copy(seg); } else { const s2 = k ? Math.min(k, fr) / k : 1; cam.position.lerpVectors(ctl.target, seg, s2); } { const e = cam.position.distanceTo(ctl.target); if (k < 1 && e < 3) cam.position.y += 3 - e; } { const hc = chao(cam.position.x, -cam.position.z) + 1.1; if (cam.position.y < hc) cam.position.y = hc; } for (let v = 0; v < 5; v++) { const q = dentroDe(cam.position.x, -cam.position.z, cam.position.y); if (!q) break; if (q.h - cam.position.y < 4) cam.position.y = q.h + .05; else cam.position.lerp(ctl.target, .35); if (v === 4) cam.position.y = q.h + .05; } foraDeCopas(); cam.lookAt(ctl.target); const nr = junto(cam.position.x, -cam.position.z, cam.position.y) ? .25 : Math.max(.3, Math.min(1, cam.position.y * .06)); if (Math.abs(nr - cam.near) > .02) { cam.near = nr; cam.updateProjectionMatrix(); } }
 
   /* ---------- qualidade ---------- */
   let comp = null, bloom = null, Wd = 1, Hg = 1, qual = '';
@@ -420,5 +430,5 @@ const v = VIATURAS[t === 'taxi' ? 'sedan' : t], n = t === 'taxi' ? 12 : t === 'b
     renderer.dispose(); renderer.forceContextLoss();
   }
   setQualidade(qualidade); luz(1); ver('geral', true);
-  return { lcd, chuva, nivel: v => extra.nivel?.(v), dispose: libertar, extra, plantas, obst, quarteiroes: Object.values(Q).map(ccw), pontoEm, zoom, solidos, dentroDe, porCam: p => { usada = false; cam.position.copy(p); des.copy(p); }, limitar, reflexos, renderer, cena, cam, ctl, luz, ver, camara, sincronizar, luzes, setQualidade, tamanho, desenhar, get qualidade() { return qual; }, get vista() { return vista; }, M };
+  return { vistas: VISTAS, lcd, chuva, nivel: v => extra.nivel?.(v), dispose: libertar, extra, plantas, obst, quarteiroes: Object.values(Q).map(ccw), pontoEm, zoom, solidos, dentroDe, porCam: p => { usada = false; cam.position.copy(p); des.copy(p); }, limitar, reflexos, renderer, cena, cam, ctl, luz, ver, camara, sincronizar, luzes, setQualidade, tamanho, desenhar, get qualidade() { return qual; }, get vista() { return vista; }, M };
 }

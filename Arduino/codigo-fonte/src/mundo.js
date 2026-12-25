@@ -17,23 +17,36 @@ export function onPath(r, s, out = [0, 0, 0, 0]) {
 export function prepararGeo(G) {
   const { ARM, CANTO } = G, FAR = G.FAR ?? 118;
   for (const a of Object.values(ARM)) a.n = [a.d[1], -a.d[0]]; // direita de quem sai do cruzamento
-  const pt = G.pt = (a, s, o) => { const A = ARM[a]; return [A.d[0] * s + A.n[0] * o, A.d[1] * s + A.n[1] * o]; };
+  // uma rua pode ter um eixo em curva ("via": pontos medidos no mapa); perto do cruzamento é sempre reta
+  for (const A of Object.values(ARM)) if (A.via) {
+    const V = [[0, 0], ...A.via], n = V.length, C = []; const q = i => (i < 0 ? [-A.d[0] * 10, -A.d[1] * 10] : i >= n ? [2 * V[n - 1][0] - V[n - 2][0], 2 * V[n - 1][1] - V[n - 2][1]] : V[i]);
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < 24; k++) { const t = k / 24, a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); C.push(i === 0 ? [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t] : [0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); }
+    C.push(V[n - 1]); const E = [[0, 0]]; let ac = 0; for (let i = 1; i < C.length; i++) { const l = Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1]); while (E.length <= ac + l) { const t = (E.length - ac) / l; E.push([C[i - 1][0] + (C[i][0] - C[i - 1][0]) * t, C[i - 1][1] + (C[i][1] - C[i - 1][1]) * t]); } ac += l; }
+    A.eixo = E; A.reta = Math.hypot(...A.via[0]) - 1; A.comp = E.length - 1; A.dir = E.map((_, i) => { const a = E[Math.max(0, i - 1)], b = E[Math.min(E.length - 1, i + 1)]; return U(b[0] - a[0], b[1] - a[1]); });
+  }
+  const dir = G.dir = (a, s) => { const A = ARM[a]; if (!A.eixo || s <= A.reta) return { d: A.d, n: A.n }; const i = Math.min(A.comp - 1, Math.floor(s)), t = Math.min(1, s - i), e = A.dir[i], f = A.dir[i + 1], d = U(e[0] + (f[0] - e[0]) * t, e[1] + (f[1] - e[1]) * t); return { d, n: [d[1], -d[0]] }; };
+  const pt = G.pt = (a, s, o) => { const A = ARM[a]; if (!A.eixo || s <= A.reta) return [A.d[0] * s + A.n[0] * o, A.d[1] * s + A.n[1] * o]; const { d, n } = dir(a, s), i = Math.min(A.comp - 1, Math.floor(s)), t = Math.min(1, s - i), e = A.eixo[i], f = A.eixo[i + 1], x = Math.max(0, s - A.comp); return [e[0] + (f[0] - e[0]) * t + d[0] * x + n[0] * o, e[1] + (f[1] - e[1]) * t + d[1] * x + n[1] * o]; };
+  // o inverso: distância ao cruzamento e afastamento do eixo de um ponto qualquer
+  G.inv = (a, x, y) => { const A = ARM[a], s0 = x * A.d[0] + y * A.d[1]; if (!A.eixo || s0 <= A.reta - 2) return [s0, x * A.n[0] + y * A.n[1]]; let m = 1e9, k = 0; for (let i = 0; i <= A.comp; i++) { const u = A.eixo[i][0] - x, v = A.eixo[i][1] - y, q = u * u + v * v; if (q < m) { m = q; k = i; } } const d = A.dir[k], u = x - A.eixo[k][0], v = y - A.eixo[k][1]; return [k + u * d[0] + v * d[1], u * d[1] - v * d[0]]; };
   for (const r of G.ROTAS) {
     const P = []; const add = p => P.push(p), j0 = r.j0 ?? 9;
     for (let s = FAR; s > j0 + .5; s -= 4) add(pt(r.de, s, r.i));
     const a = pt(r.de, j0, r.i), b = pt(r.para, j0, r.o), da = ARM[r.de].d, db = ARM[r.para].d, k = Math.hypot(a[0] - b[0], a[1] - b[1]) * .42;
     for (let i = 0; i <= 18; i++) { const t = i / 18, u = 1 - t; add([0, 1].map(q => u * u * u * a[q] + 3 * u * u * t * (a[q] - da[q] * k) + 3 * u * t * t * (b[q] - db[q] * k) + t * t * t * b[q])); }
     for (let s = j0 + 3; s < FAR; s += 4) add(pt(r.para, s, r.o));
-    r.P = P; r.L = [0]; for (let i = 1; i < P.length; i++) r.L.push(r.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    r.P = P; r.L = [0]; const iIn = Math.floor((FAR - j0 - .5 - 1e-9) / 4) + 1; for (let i = 1; i < P.length; i++) r.L.push(r.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     r.len = r.L[r.L.length - 1]; r.stop = FAR - ARM[r.de].stop; r.jin = FAR - j0; r.jout = r.len - (FAR - j0) + 0; r.cede2 = r.jin + 5.5; r.cwOut = ARM[r.para].cw == null ? -1e9 : r.len - (FAR - 2 - ARM[r.para].cw);
     r.reto = da[0] * db[0] + da[1] * db[1] < -.85; r.sOut = s => r.len - (FAR - s); // posição na rota de um ponto do braço de saída
+    if (G.exato) { r.jin = r.L[iIn]; r.jout = r.L[iIn + 18]; r.stop = r.jin - (ARM[r.de].stop - j0); r.cede2 = r.jin + 5.5; r.sOut = s => r.jout + s - j0; if (ARM[r.para].cw != null) r.cwOut = r.jout + ARM[r.para].cw - j0; } // ruas em curva: medidas feitas sobre a própria rota
   }
   G.ladoK = (a, l) => (l > 0 ? ARM[a].kp : ARM[a].kn);
   G.cantoDe = (a, l) => Object.keys(CANTO).find(c => CANTO[c].some(x => x[0] === a && x[1] === l));
   G.espera = (a, l, j = 0) => pt(a, ARM[a].cw + j, G.ladoK(a, l) + l * (.9 + Math.abs(j) * .25));
+  // pontos ao longo do passeio entre duas distâncias; numa rua em curva acompanha a curva
+  G.trilho = (a, s0, s1, k) => { if (!ARM[a].eixo) return [pt(a, s1, k)]; const n = Math.max(1, Math.ceil(Math.abs(s1 - s0) / 5)); return Array.from({ length: n }, (_, i) => pt(a, s0 + (s1 - s0) * (i + 1) / n, k)); };
   // percurso até ao fim do passeio; se a rua entra num túnel, o peão segue pelo passeio do túnel
   const TP = G.tunelPeoes || {};
-  G.fimPasseio = (a, l, k) => { const t = TP[a]; return t ? [G.pt(a, t.s0, k), G.pt(a, t.s1, l * t.o), G.pt(a, t.fim, l * t.o)] : [G.pt(a, 95, k)]; };
+  G.fimPasseio = (a, l, k, cais) => { if (cais) return [...G.trilho(a, 19, cais.s, k), ...[...cais.via].reverse()]; const t = TP[a]; return t ? [...G.trilho(a, 19, t.s0, k), G.pt(a, t.s1, l * t.o), G.pt(a, t.fim, l * t.o)] : G.trilho(a, 19, 95, k); };
   G.noPasseio = (a, l, k, s) => { const t = TP[a]; return !t || s <= t.s0 ? k : s >= t.s1 ? l * t.o : k + (l * t.o - k) * (s - t.s0) / (t.s1 - t.s0); };
   G.faixa = (a, l, u) => { const f = G.FAIXA[a + l]; return l * (f[0] + (f[1] - f[0]) * u); };
   G.VOLTA = {}; for (const c in CANTO) { const [[a, la], [b, lb]] = CANTO[c], p = pt(a, 0, G.ladoK(a, la)), q = pt(b, 0, G.ladoK(b, lb)), d = ARM[a].d, e = ARM[b].d, D = d[0] * e[1] - d[1] * e[0], t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / D, m = U(d[0] + e[0], d[1] + e[1]); G.VOLTA[c] = [p[0] + d[0] * t + m[0] * G.voltaDist[c], p[1] + d[1] * t + m[1] * G.voltaDist[c]]; }
@@ -170,7 +183,7 @@ export class Mundo {
   }
   mover(p, dx, dy) { // quem espera ou anda no passeio nunca é empurrado para a estrada nem contra a parede
     const { ARM, FAIXA, ladoK } = this.G;
-    if (p.e !== 'atravessa') { const [a, l] = p.em, A = ARM[a], s = p.x * A.d[0] + p.y * A.d[1]; if (p.e === 'espera' || s > 17) { const o = (p.x * A.n[0] + p.y * A.n[1]) * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], tn = this.G.tunelPeoes?.[a], dt = tn && s > tn.s0 - .5, min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : dt ? tn.o - .12 : f[0], max = dt && s > tn.s1 - 1 ? tn.o + .15 : f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
+    if (p.e !== 'atravessa') { const [a, l] = p.em, [s, o1] = this.G.inv(a, p.x, p.y), A = { cw: ARM[a].cw, ...this.G.dir(a, s) }; if (p.e === 'espera' || (s > (this.G.apertado?.[a] ?? 17) && !p.cais)) { const o = o1 * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], tn = this.G.tunelPeoes?.[a], dt = tn && s > tn.s0 - .5, min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : dt ? tn.o - .12 : f[0], max = dt && s > tn.s1 - 1 ? tn.o + .15 : f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
     p.x += dx; p.y += dy;
   }
   colidir() { // contacto entre carros de ruas diferentes
@@ -208,9 +221,11 @@ export class Mundo {
     const t = this.t, modoP = this.pe.a, { ARM, CANTO, VOLTA, pt, espera, faixa, ladoK, cantoDe } = this.G, PE = this.G.peoes;
     if ((this.proxP -= dt) < 0 && this.peoes.length < PE.max) {
       const a = pick(PE.arms, PE.w), l = PE.lado ? PE.lado(a, rnd()) : rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const fimS = this.G.tunelPeoes?.[a]?.fim || 95, s0 = this.t < 26 ? 24 + rnd() * (fimS - 25) : fimS, p0 = pt(a, s0, this.G.noPasseio(a, l, k, s0)); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
-      { const t = this.G.tunelPeoes?.[a]; if (t && s0 > t.s1) p.alvo.push(pt(a, t.s1, l * t.o)); if (t && s0 > t.s0) p.alvo.push(pt(a, t.s0, k)); }
-      if (ARM[a].cw == null) { const c = cantoDe(a, l), o = CANTO[c].find(x => x[0] !== a); p.alvo.push(pt(a, 21, k), [VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], [...espera(o[0], o[1], p.j)]); p.em = o; } // vem de um passeio sem passadeira
-      else { p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; } this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : ((PE.int ?? 1.6) + rnd() * (PE.intv ?? 3.4)) / this.fatorPeoes;
+      const cais = this.G.caminhos?.[a + l]; if (cais && rnd() < cais.p) { // vem do cais e não do fundo da rua
+        const n = this.t < 26 ? Math.floor(rnd() * cais.via.length) : 0, j = (u - .5) * 2.4; p.cais = true; const v = cais.via.map(q => [q[0], q[1] + j]); let [x, y] = v[n]; if (n < v.length - 1) { const f = this.t < 26 ? rnd() : 0; x += (v[n + 1][0] - x) * f; y += (v[n + 1][1] - y) * f; } p.x = x; p.y = y; p.alvo.push(...v.slice(n + 1), pt(a, cais.s, k)); p.volta = p.alvo.length; p.de = cais.s;
+      } else { const t = this.G.tunelPeoes?.[a]; if (t && s0 > t.s1) p.alvo.push(pt(a, t.s1, l * t.o)); if (t && s0 > t.s0) p.alvo.push(pt(a, t.s0, k)); p.de = t ? Math.min(s0, t.s0) : s0; }
+      if (ARM[a].cw == null) { const c = cantoDe(a, l), o = CANTO[c].find(x => x[0] !== a); p.alvo.push(...this.G.trilho(a, p.de, 21, k), [VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], [...espera(o[0], o[1], p.j)]); p.em = o; } // vem de um passeio sem passadeira
+      else { p.alvo.push(...this.G.trilho(a, p.de, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; } this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : ((PE.int ?? 1.6) + rnd() * (PE.intv ?? 3.4)) / this.fatorPeoes;
     }
     for (const p of this.peoes) {
       p.mexe = false;
@@ -222,20 +237,20 @@ export class Mundo {
       }
       const a = p.alvo[0]; const dx = a[0] - p.x, dy = a[1] - p.y, d = Math.hypot(dx, dy), v = p.v * (p.e === 'atravessa' && modoP !== 'G' ? 1.5 : 1);
       if (d < v * dt + (p.e === 'atravessa' ? (p.alvo.length === 1 ? .6 : .12) : p.alvo.length > 1 ? .45 : .2)) {
-        p.alvo.shift();
+        p.alvo.shift(); if (p.cais && p.volta && --p.volta === 0) p.cais = false; if (p.sairCais && --p.sairCais === 0) p.cais = true;
         if (!p.alvo.length) {
           if (p.e === 'sai') { p.fim = true; continue; }
           if (p.e === 'atravessa') { this.m.peoes++; p.resta--; }
           const [ar, l] = p.em; p.carregou = false; p.te = 0;
           if (p.resta > 0 && p.e !== 'atravessa') p.e = 'espera';
-          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0 && ARM[o[0]].cw != null) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; let [sa, sl] = [ar, l]; if (this.G.saiOutro && rnd() < this.G.saiOutro && (!this.G.saidas || this.G.saidas.includes(o[0] + o[1]))) { [sa, sl] = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5]]; p.em = o; } else p.alvo = []; const k = faixa(sa, sl, .65 + p.u * .35); p.alvo.push(pt(sa, this.G.entraPasseio?.[sa] ?? 19, k), ...this.G.fimPasseio(sa, sl, k)); } }
+          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0 && ARM[o[0]].cw != null) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; let [sa, sl] = [ar, l]; if (this.G.saiOutro && rnd() < this.G.saiOutro && (!this.G.saidas || this.G.saidas.includes(o[0] + o[1]))) { [sa, sl] = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5]]; p.em = o; } else p.alvo = []; const k = faixa(sa, sl, .65 + p.u * .35), cm = this.G.caminhos?.[sa + sl], sai = cm && rnd() < cm.p ? cm : null; p.alvo.push(pt(sa, sa === ar ? Math.max(this.G.entraPasseio?.[sa] ?? 19, ARM[sa].cw + 1.5) : this.G.entraPasseio?.[sa] ?? 19, k), ...this.G.fimPasseio(sa, sl, k, sai)); if (sai) { p.sairCais = p.alvo.length - sai.via.length; } } }
         }
         continue;
       }
       if (p.e === 'atravessa') { const fx = p.x + dx / d * .55, fy = p.y + dy / d * .55; if (this.carros.some(c => Math.abs(c.pts[0][0] - p.x) < 14 && Math.abs(c.pts[0][1] - p.y) < 14 && c.pts.some(q => { const a = Math.hypot(q[0] - fx, q[1] - fy); return a < c.T.w / 2 + .42 && a < Math.hypot(q[0] - p.x, q[1] - p.y); }))) { p.rumo = Math.atan2(dy, dx); continue; } } // não caminha contra um carro
       p.x += dx / d * v * dt; p.y += dy / d * v * dt; p.rumo = Math.atan2(dy, dx); p.mexe = true; p.f += v * dt * 4.2;
     }
-    this.desviar(dt); for (const a in this.G.tunelPeoes || {}) { const t = this.G.tunelPeoes[a], A = ARM[a]; for (const p of this.peoes) { const s = p.x * A.d[0] + p.y * A.d[1]; if (s < t.s1 || p.em[0] !== a) continue; const o = p.x * A.n[0] + p.y * A.n[1], q = Math.sign(o) * Math.max(t.o - .28, Math.min(t.o + .16, Math.abs(o))) - o; p.x += q * A.n[0]; p.y += q * A.n[1]; } } // no túnel, ninguém sai do passeio
+    this.desviar(dt); for (const a in this.G.tunelPeoes || {}) { const t = this.G.tunelPeoes[a]; for (const p of this.peoes) { if (p.em[0] !== a || p.cais) continue; const [s, o] = this.G.inv(a, p.x, p.y); if (s < t.s1) continue; const A = this.G.dir(a, s), q = Math.sign(o) * Math.max(t.o - .28, Math.min(t.o + .16, Math.abs(o))) - o; p.x += q * A.n[0]; p.y += q * A.n[1]; } } // no túnel, ninguém sai do passeio
     this.peoes = this.peoes.filter(p => !p.fim);
   }
 }
