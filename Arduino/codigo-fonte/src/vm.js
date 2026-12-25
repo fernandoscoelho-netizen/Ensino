@@ -33,7 +33,7 @@ const OPS = ['<<=', '>>=', '==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=',
 const ESC = { n: '\n', t: '\t', r: '\r', 0: '\0', '\\': '\\', '"': '"', "'": "'" };
 
 function lex(src) {
-  const raw = []; const defs = {};
+  const raw = []; const defs = {}; const incs = new Set();
   let i = 0, line = 1, bol = true;
   const n = src.length;
   const err = m => { throw new ErroC(m, line); };
@@ -63,7 +63,7 @@ function lex(src) {
           if (toks.length && toks[toks.length - 1].v === ';') throw new ErroC(`#define ${d[1]} não leva ponto e vírgula no fim.`, l);
           defs[d[1]] = toks; bol = true; continue;
         }
-        if (m[1] === 'include') { while (i < n && src[i] !== '\n') i++; continue; }
+        if (m[1] === 'include') { const q = /^[<"]\s*([\w./]+)\s*[>"]/.exec(src.slice(i)); if (!q) err('Escreve o #include assim: #include <Servo.h>'); incs.add(q[1]); while (i < n && src[i] !== '\n') i++; continue; }
         err(`A diretiva #${m[1]} não é suportada neste simulador.`);
       }
       bol = false;
@@ -112,7 +112,7 @@ function lex(src) {
   };
   for (const t of raw) expand(t, [], t.line);
   out.push({ k: 'eof', v: 'fim do programa', line });
-  out.defs = Object.keys(defs);
+  out.defs = Object.keys(defs); out.incs = incs;
   return out;
 }
 
@@ -126,20 +126,29 @@ const BUILTIN = {
   millis: [0, 0, 'ulong', 2], micros: [0, 0, 'ulong', 3], tone: [2, 3, 'void', 12], noTone: [1, 1, 'void', 6],
   random: [1, 2, 'long', 40], randomSeed: [1, 1, 'void', 5], map: [5, 5, 'long', 30], constrain: [3, 3, '=', 3],
   min: [2, 2, '=', 2], max: [2, 2, '=', 2], abs: [1, 1, '=', 2], sq: [1, 1, '=', 2], pow: [2, 2, 'float', 80], sqrt: [1, 1, 'float', 40],
-  round: [1, 1, 'long', 10], bitRead: [2, 2, 'int', 2],
+  round: [1, 1, 'long', 10], bitRead: [2, 2, 'int', 2], pulseIn: [2, 3, 'ulong', 6],
 };
 const SERIAL = { begin: [1, 1, 'void'], print: [1, 2, 'void'], println: [0, 2, 'void'], available: [0, 0, 'int'], read: [0, 0, 'int'], parseInt: [0, 0, 'long'], flush: [0, 0, 'void'] };
 const STRM = { length: 'int', toInt: 'long' };
+// classes de bibliotecas: tipo interno, cabeçalho necessário e métodos [mín., máx., devolve]
+const CLASSES = { Servo: 'servo', LiquidCrystal_I2C: 'lcd' };
+const LIBS = {
+  servo: { inc: 'Servo.h', nome: 'Servo', m: { attach: [1, 3, 'void'], write: [1, 1, 'void'], writeMicroseconds: [1, 1, 'void'], read: [0, 0, 'int'], attached: [0, 0, 'bool'], detach: [0, 0, 'void'] } },
+  lcd: { inc: 'LiquidCrystal_I2C.h', nome: 'LiquidCrystal_I2C', m: { init: [0, 0, 'void'], begin: [0, 2, 'void'], backlight: [0, 0, 'void'], noBacklight: [0, 0, 'void'], clear: [0, 0, 'void'], home: [0, 0, 'void'], setCursor: [2, 2, 'void'], print: [1, 2, 'void'], display: [0, 0, 'void'], noDisplay: [0, 0, 'void'] } },
+};
+const isS = t => typeof t === 'string' && t.startsWith('S:'); // struct
+const isO = t => t === 'servo' || t === 'lcd'; // objeto de biblioteca
+const nomeT = t => (isS(t) ? 'struct ' + t.slice(2) : isO(t) ? LIBS[t].nome : NOME[t] || t);
 const NAO = { attachInterrupt: 'As interrupções só existem nos pinos 2 e 3 do Uno, aqui ocupados pelos LEDs. Usa millis() e lê o botão em cada volta do loop().' };
 
 /* ---------- Análise sintática e geração de código ---------- */
 let OP = 0; const O = {};
-for (const k of 'K LG SG LL SL DUP POP ALOAD ASTORE BIN NEG NOT BNOT CONV JMP JZ JNZ CALL RET BI SER LINE NEWARR INCP SWAP STRM HALT DUP2 ROT3'.split(' ')) O[k] = OP++;
+for (const k of 'K LG SG LL SL DUP POP ALOAD ASTORE BIN NEG NOT BNOT CONV JMP JZ JNZ CALL RET BI SER LINE NEWARR INCP SWAP STRM HALT DUP2 ROT3 NEWS NEWOBJ OBJ'.split(' ')) O[k] = OP++;
 
 export function compile(src) {
   const T = lex(src); let p = 0;
   const code = []; const funcs = {}; const globals = []; const gscope = new Map(); const consts = []; const warnings = [];
-  const facts = { own: [], calls: {}, builtins: {}, arrays: 0, fors: 0, whiles: 0, switches: 0, enums: 0, dwInFor: 0, pinModes: [], ifs: 0, defs: T.defs.length };
+  const facts = { own: [], calls: {}, builtins: {}, arrays: 0, fors: 0, whiles: 0, switches: 0, enums: 0, dwInFor: 0, pinModes: [], ifs: 0, defs: T.defs.length, structs: 0, structArr: 0, objetos: {}, divInt: 0, whilesPuros: 0, dos: 0, statics: 0, strings: 0 };
   let scopes = null, fn = null, loops = [], line = 1, forDepth = 0;
   const peek = (o = 0) => T[Math.min(p + o, T.length - 1)];
   const is = v => { const t = peek(); return t.v === v && (t.k === 'op' || t.k === 'kw'); };
@@ -161,21 +170,26 @@ export function compile(src) {
 
   /* tipos */
   const isType = (o = 0) => {
-    const t = peek(o); if (t.k === 'id') return /^u?int(8|16|32)_t$|^size_t$/.test(t.v) || enums.has(t.v) && peek(o + 1).k === 'id';
+    const t = peek(o); if (t.k === 'id') return /^u?int(8|16|32)_t$|^size_t$/.test(t.v) || (enums.has(t.v) || structs.has(t.v) || !!CLASSES[t.v]) && peek(o + 1).k === 'id';
+    if (t.k === 'kw' && t.v === 'struct') return peek(o + 1).k === 'id' && peek(o + 2).k === 'id';
     return t.k === 'kw' && /^(const|static|volatile|unsigned|signed|int|long|short|char|byte|bool|boolean|float|double|void|String|word)$/.test(t.v);
   };
-  const enums = new Set();
+  const enums = new Set(), structs = new Map(); let scanning = false;
   function type() {
     let cst = false, stat = false, uns = null, base = null, l = peek().line;
     for (;;) {
       const t = peek();
       if (acc('const')) cst = true; else if (acc('static')) stat = true; else if (acc('volatile')); else if (acc('unsigned')) uns = true; else if (acc('signed')) uns = false;
       else if (t.k === 'kw' && /^(int|long|short|char|byte|bool|boolean|float|double|void|String|word)$/.test(t.v) && (base === null || (base === 'long' && /int|long/.test(t.v)) || (base === 'short' && t.v === 'int'))) { next(); base = base && t.v === 'int' ? base : t.v; }
+      else if (base === null && uns === null && ((t.k === 'kw' && t.v === 'struct') || (t.k === 'id' && (structs.has(t.v) || CLASSES[t.v])))) {
+        if (t.v === 'struct') next(); const id = next(); if (CLASSES[id.v]) { base = CLASSES[id.v]; continue; }
+        const S = structs.get(id.v); if (!S) fail(`Não conheço a struct "${id.v}".`, id.line); if (!S.campos && !scanning) fail(`A struct ${id.v} tem de ser declarada antes de ser usada.`, id.line); base = 'S:' + id.v;
+      }
       else if (t.k === 'id' && base === null && uns === null && (/^u?int(8|16|32)_t$|^size_t$/.test(t.v) || enums.has(t.v))) { next(); base = enums.has(t.v) ? 'int' : { uint8_t: 'byte', int8_t: 'char', uint16_t: 'word', int16_t: 'int', uint32_t: 'U32', int32_t: 'long', size_t: 'word' }[t.v]; }
       else break;
     }
     if (base === null) { if (uns === null) fail('Falta o tipo da variável (por exemplo, int).', l); base = 'int'; }
-    let t = { int: 'int', short: 'int', long: 'long', char: 'char', byte: 'byte', bool: 'bool', boolean: 'bool', float: 'float', double: 'float', void: 'void', String: 'string', word: 'uint', U32: 'ulong' }[base];
+    let t = isS(base) || isO(base) ? base : { int: 'int', short: 'int', long: 'long', char: 'char', byte: 'byte', bool: 'bool', boolean: 'bool', float: 'float', double: 'float', void: 'void', String: 'string', word: 'uint', U32: 'ulong' }[base];
     if (uns) t = { int: 'uint', long: 'ulong', char: 'byte' }[t] || t;
     if (is('*')) {
       if (t === 'char') { next(); return { t: 'string', cst, stat }; }
@@ -214,6 +228,8 @@ export function compile(src) {
   const load = v => emit(v.local ? O.LL : O.LG, v.slot);
   const store = v => emit(v.local ? O.SL : O.SG, v.slot);
   function cv(from, to, l) {
+    if (isS(to) || isS(from)) { if (from !== to) fail(from === 'void' ? 'Esta função não devolve nenhum valor (é void).' : `Não dá para guardar ${nomeT(from)} numa variável do tipo ${nomeT(to)}.`, l); emit(O.CONV, 'copy'); return; }
+    if (isO(to) || isO(from)) fail(`Um objeto ${nomeT(isO(to) ? to : from)} não pode ser copiado nem guardado noutra variável.`, l);
     if (from === to) return;
     if (from === 'void') fail('Esta função não devolve nenhum valor (é void), por isso não pode ser usada aqui.', l);
     if (to === 'string') { emit(O.CONV, from === 'char' ? 'chr' : 'str'); return; }
@@ -238,6 +254,7 @@ export function compile(src) {
       if (t.v === '=') {
         const r = rv(assign()); if (r.arr) fail('Não podes copiar um array inteiro com =. Copia posição a posição, com um for.', l);
         if (r.millis && /^(int|uint|byte|char)$/.test(v.t)) warn(`"${v.name}" guarda millis() num ${NOME[v.t]} e vai transbordar. Usa unsigned long.`, l);
+        if (r.divInt && v.t === 'float') { facts.divInt++; warn('A divisão entre dois inteiros deita fora as casas decimais (7 / 2 dá 3). Para ter decimais escreve 7.0 / 2 ou (float)a / b.', l); }
         cv(r.t, v.t, l);
       } else {
         if (lv.arr) { emit(O.DUP2); emit(O.ALOAD, v.name); } else load(v);
@@ -256,9 +273,10 @@ export function compile(src) {
     const t = a.t === 'string' || b.t === 'string' ? 'string' : a.t === 'void' ? 'void' : promote(a.t, b.t);
     code[ca].a = t === 'string' ? 'str' : t; emit(O.CONV, t === 'string' ? 'str' : t); code[e].a = code.length; return { t };
   }
-  function num(t, l) { if (t === 'string') fail('Esperava um número ou uma condição, mas isto é texto.', l); if (t === 'void') fail('Esta função não devolve nenhum valor.', l); }
+  function num(t, l) { if (isS(t)) fail('Isto é uma struct inteira. Escolhe um dos campos, por exemplo fase.duracao.', l); if (isO(t)) fail(`${nomeT(t)} é um objeto: usa um dos seus métodos, por exemplo .write(…).`, l); if (t === 'string') fail('Esperava um número ou uma condição, mas isto é texto.', l); if (t === 'void') fail('Esta função não devolve nenhum valor.', l); }
   function bin(op, a, b, l) {
     if (a === 'void' || b === 'void') fail('Esta função não devolve nenhum valor (é void), por isso não pode entrar numa conta.', l);
+    if (isS(a) || isS(b) || isO(a) || isO(b)) fail('Não dá para fazer contas nem comparações com structs ou objetos inteiros. Usa os campos, por exemplo a.duracao == b.duracao.', l);
     if (a === 'string' || b === 'string') {
       if (op === '+') { emit(O.BIN, '+', 'string'); return 'string'; }
       if (op === '==' || op === '!=') { emit(O.BIN, op, 'string'); return 'bool'; }
@@ -277,7 +295,16 @@ export function compile(src) {
       if (i < 2) {
         num(a.t, l); emit(O.CONV, 'bool'); emit(O.DUP); const j = emit(i === 0 ? O.JNZ : O.JZ); emit(O.POP);
         const b = rv(binary(i + 1)); num(b.t, l); emit(O.CONV, 'bool'); code[j].a = code.length; a = { t: 'bool' };
-      } else { const b = rv(binary(i + 1)); if (b.arr) fail(`"${b.arr.name}" é um array. Indica a posição entre [ ].`, l); const m = a.millis || b.millis; a = { t: bin(op, a.t, b.t, l), millis: op === '-' ? false : m }; }
+      } else {
+        const b = rv(binary(i + 1)); if (b.arr) fail(`"${b.arr.name}" é um array. Indica a posição entre [ ].`, l); const m = a.millis || b.millis, t = bin(op, a.t, b.t, l), n = { t, millis: op === '-' ? false : m };
+        if (op === '/' && /^(int|uint|long|ulong)$/.test(t)) n.divInt = true;
+        if (typeof a.k === 'number' && typeof b.k === 'number' && /^(int|uint|long|ulong)$/.test(t) && !(op === '/' && b.k === 0) && !(op === '%' && b.k === 0)) {
+          const pt = t === 'int' || t === 'uint' ? promote(a.t, b.t) : t, tv = BINF(op, pt)(a.k, b.k), ex = { '+': a.k + b.k, '-': a.k - b.k, '*': a.k * b.k, '<<': a.k * 2 ** b.k }[op];
+          if (ex !== undefined && ex !== tv) warn(`${a.k} ${op} ${b.k} devia dar ${ex}, mas a conta é feita em ${NOME[pt]} e transborda: fica ${tv}. Escreve por exemplo ${b.k}UL para a conta ser feita em unsigned long.`, l);
+          if (!/^(==|!=|<|>|<=|>=)$/.test(op)) n.k = tv;
+        }
+        a = n;
+      }
     }
     return a;
   }
@@ -311,10 +338,32 @@ export function compile(src) {
         if (d < v.dims.length - 1) { emit(O.K, v.dims.slice(d + 1).reduce((a, b) => a * b, 1)); emit(O.BIN, '*', 'raw'); r = { arr: v, dim: d + 1, t: 'array' }; } else r = { t: v.t, lv: { v, arr: true } };
       } else if (is('++') || is('--')) { r = inc(r, next().v, false, l); }
       else if (is('.')) {
-        next(); const m = next(); rv(r); if (r.t !== 'string' || !STRM[m.v]) fail(`".${m.v}" não existe aqui.`, l); exp('('); exp(')'); emit(O.STRM, m.v); r = { t: STRM[m.v] };
+        next(); const m = next();
+        if (m.k !== 'id') fail('Falta o nome do campo ou do método a seguir ao ponto.', l);
+        if (isS(r.t)) {
+          const S = structs.get(r.t.slice(2)), k = S.idx[m.v]; if (k === undefined) fail(`A struct ${S.name} não tem nenhum campo chamado "${m.v}". Os campos são: ${S.campos.map(c => c.name).join(', ')}.`, l);
+          const cst = !!r.lv?.v?.cst; rv(r); emit(O.K, k); r = { t: S.campos[k].t, lv: { v: { name: S.name + '.' + m.v, t: S.campos[k].t, cst }, arr: true } }; continue;
+        }
+        if (isO(r.t)) { r = metodo(r, m, l); continue; }
+        if (r.arr) fail(`"${r.arr.name}" é um array: não tem campos nem métodos.`, l);
+        rv(r); if (r.t !== 'string' || !STRM[m.v]) fail(`".${m.v}" não existe aqui.`, l); exp('('); exp(')'); emit(O.STRM, m.v); r = { t: STRM[m.v] };
       } else if (is('(')) fail('Chamada de função inválida.', l);
       else return r;
     }
+  }
+  const texto = v => v.t === 'char' && v.dims && v.dims.length === 1;
+  function metodo(r, m, l) {
+    const v = r.lv?.v, L = LIBS[r.t], d = L.m[m.v]; if (!v) fail('Método inválido.', l);
+    if (!d) fail(`${L.nome} não tem o método ${m.v}(). Os métodos são: ${Object.keys(L.m).join(', ')}.`, l);
+    if (!is('(')) fail(`Para chamar ${v.name}.${m.v} faltam os parêntesis ( ).`, l);
+    rv(r);
+    const a = callArgs((x, i, al) => {
+      if (x.arr) { if (texto(x.arr) && m.v === 'print' && i === 0) { load(x.arr); emit(O.CONV, 'cstr'); return; } fail(`"${x.arr.name}" é um array. Indica a posição, por exemplo ${x.arr.name}[0].`, al); }
+      if (m.v === 'print' && i === 0) { if (isS(x.t) || isO(x.t)) fail('Só se pode escrever texto ou números no LCD.', al); if (x.t === 'char') emit(O.CONV, 'chr'); else if (x.t === 'float') emit(O.CONV, 'f2'); return; }
+      num(x.t, al);
+    });
+    nArgs(`${v.name}.${m.v}`, a, d[0], d[1], l); const k = L.nome + '.' + m.v; facts.objetos[k] = (facts.objetos[k] || 0) + 1;
+    emit(O.OBJ, m.v, a.length); return { t: d[2] };
   }
   function args() { const a = []; exp('('); if (!is(')')) do a.push(null); while (argParse(a) && acc(',')); exp(')'); return a; }
   let argHook = null;
@@ -330,9 +379,9 @@ export function compile(src) {
     if (t.v === 'true' || t.v === 'false') { emit(O.K, t.v === 'true' ? 1 : 0); return { t: 'bool' }; }
     if (t.v === 'sizeof') {
       const par = acc('('); const id = next(); let sub = false; while (acc('[')) { sub = true; constExpr(); exp(']'); } if (par) exp(')'); const v = lookup(id.v); let n;
-      const SZ = { bool: 1, byte: 1, char: 1, int: 2, uint: 2, long: 4, ulong: 4, float: 4, string: 6 };
-      if (v) n = SZ[v.t] * (v.dims ? v.dims.reduce((a, b) => a * b, 1) : 1); else n = SZ[{ int: 'int', long: 'long', float: 'float', byte: 'byte', bool: 'bool', char: 'char' }[id.v]];
-      if (sub) n = SZ[v.t];
+      const SZ = { bool: 1, byte: 1, char: 1, int: 2, uint: 2, long: 4, ulong: 4, float: 4, string: 6 }, sz = q => (isS(q) ? (structs.get(q.slice(2)).campos || []).reduce((s, c) => s + sz(c.t), 0) : SZ[q]);
+      if (v) n = sz(v.t) * (v.dims ? v.dims.reduce((a, b) => a * b, 1) : 1); else n = structs.has(id.v) ? sz('S:' + id.v) : SZ[{ int: 'int', long: 'long', float: 'float', byte: 'byte', bool: 'bool', char: 'char' }[id.v]];
+      if (sub) n = sz(v.t);
       if (!n) fail(`sizeof: não conheço "${id.v}".`, l); emit(O.K, n); return { t: 'uint' };
     }
     if (t.v === '(') { const r = expr(); exp(')'); return r; }
@@ -341,11 +390,15 @@ export function compile(src) {
       if (t.v === 'Serial') {
         if (!acc('.')) fail('A seguir a Serial falta um ponto, por exemplo Serial.println(…).', l);
         const m = next(); const d = SERIAL[m.v]; if (!d) fail(`Serial.${m.v} não existe ou não é suportado. Usa begin, print, println, available, read ou parseInt.`, l);
-        const a = callArgs((r, i, al) => { if (r.arr) fail('Não é possível imprimir um array inteiro. Imprime cada posição.', al); if (i === 0 && m.v.startsWith('print') && r.t === 'char') emit(O.CONV, 'chr'); else if (i === 0 && r.t === 'float' && m.v.startsWith('print')) emit(O.CONV, 'f2'); });
+        const a = callArgs((r, i, al) => { if (r.arr) { if (texto(r.arr) && m.v.startsWith('print') && i === 0) { load(r.arr); emit(O.CONV, 'cstr'); return; } fail('Não é possível imprimir um array inteiro. Imprime cada posição.', al); } if (isS(r.t)) fail('Não é possível imprimir uma struct inteira. Imprime um campo de cada vez.', al); if (isO(r.t)) fail('Não é possível imprimir um objeto.', al); if (i === 0 && m.v.startsWith('print') && r.t === 'char') emit(O.CONV, 'chr'); else if (i === 0 && r.t === 'float' && m.v.startsWith('print')) emit(O.CONV, 'f2'); });
         nArgs('Serial.' + m.v, a, d[0], d[1], l); facts.builtins['Serial.' + m.v] = (facts.builtins['Serial.' + m.v] || 0) + 1;
         emit(O.SER, m.v, a.length); return { t: d[2] };
       }
       if (t.v === 'F' && is('(')) { next(); const r = primary(); exp(')'); return r; }
+      if (t.v === 'strlen' && is('(') && !funcs.strlen) {
+        exp('('); const r = rv(assign()); if (r.arr) { if (!texto(r.arr)) fail('strlen() só funciona com texto guardado num array de char.', l); load(r.arr); emit(O.CONV, 'cstr'); } else if (r.t !== 'string') fail('strlen() só funciona com texto.', l);
+        exp(')'); emit(O.STRM, 'length'); facts.builtins.strlen = (facts.builtins.strlen || 0) + 1; return { t: 'int' };
+      }
       if (is('(')) {
         if (NAO[t.v]) fail(NAO[t.v], l);
         const b = BUILTIN[t.v];
@@ -400,37 +453,78 @@ export function compile(src) {
   function declVars(ty, name, l) {
     for (;;) {
       if (ty.t === 'void') fail('Uma variável não pode ser do tipo void.', l);
-      const info = { name, t: ty.t, cst: ty.cst, stat: ty.stat }; line = l;
-      if (is('[')) {
-        info.dims = []; facts.arrays++;
+      const info = { name, t: ty.t, cst: ty.cst, stat: ty.stat }; line = l; if (ty.stat && scopes) facts.statics++;
+      if (isO(ty.t)) {
+        const L = LIBS[ty.t]; if (!T.incs.has(L.inc)) fail(`Para usar ${L.nome} falta escrever #include <${L.inc}> no início do programa.`, l);
+        if (scopes) fail(`Declara o objeto ${name} fora das funções, no início do programa, para que exista sempre.`, l);
+        const args = []; if (acc('(')) { if (!is(')')) do args.push(constExpr()); while (acc(',')); exp(')'); }
+        if (ty.t === 'lcd' && args.length !== 3) fail(`O LCD declara-se com o endereço, as colunas e as linhas: LiquidCrystal_I2C ${name}(0x27, 16, 2);`, l);
+        if (ty.t === 'servo' && args.length) fail(`O servo declara-se sem parênteses: Servo ${name};`, l);
+        if (is('[')) fail('Neste simulador não há arrays de objetos. Declara um objeto de cada vez.', l);
+        if (is('=')) fail(`Um objeto ${L.nome} não recebe valores com =.`, l);
+        const v = declare(name, info, l); emit(O.NEWOBJ, { k: ty.t, args }); store(v); facts.objetos[L.nome] = (facts.objetos[L.nome] || 0) + 1;
+      } else if (is('[')) {
+        info.dims = []; facts.arrays++; if (isS(ty.t)) facts.structArr++; const S = isS(ty.t) ? structs.get(ty.t.slice(2)) : null;
         while (acc('[')) { if (is(']')) { if (info.dims.length) fail('Falta o tamanho do array.'); info.dims.push(0); } else { const n = constExpr(); if (!(n > 0)) fail('O tamanho de um array tem de ser maior do que zero.', l); info.dims.push(n); } exp(']'); }
         let nv = null, ga = null;
         if (ty.stat && scopes) { const g = globals.length; globals.push({ hidden: true }); emit(O.LG, g); ga = emit(O.JNZ); emit(O.K, 1); emit(O.SG, g); }
-        if (acc('=')) {
-          if (!is('{')) fail('Os valores de um array escrevem-se entre chavetas: = {1, 2, 3}.');
+        const ig = !!acc('=');
+        if (ig && peek().k === 'str' && ty.t === 'char' && info.dims.length === 1) { // char nome[] = "texto";
+          let s = ''; while (peek().k === 'str') s += next().v; const cs = [...s].map(ch => ch.charCodeAt(0) & 255); cs.push(0); facts.strings++;
+          if (!info.dims[0]) info.dims[0] = cs.length; else if (cs.length > info.dims[0]) fail(`"${s}" tem ${cs.length - 1} caracteres e precisa de ${cs.length} posições (mais uma para o \\0 que marca o fim). O array só tem ${info.dims[0]}.`, l);
+          if (/[^\x20-\x7e]/.test(s)) warn('O LCD e muitos programas não mostram bem acentos nem cedilhas. Escreve sem acentos, por exemplo "ATENCAO".', l);
+          for (const c of cs) emit(O.K, c); nv = cs.length;
+        } else if (ig) {
+          if (!is('{')) fail(ty.t === 'char' ? 'Um array de char recebe texto entre aspas ("…") ou valores entre chavetas.' : 'Os valores de um array escrevem-se entre chavetas: = {1, 2, 3}.');
           const inner = info.dims.slice(1).reduce((a, b) => a * b, 1); let count = 0;
-          const rd = depth => { exp('{'); while (!is('}')) { if (is('{')) { const c0 = count; rd(depth + 1); const pad = info.dims.slice(depth + 1).reduce((a, b) => a * b, 1); while (count < c0 + pad) { emit(O.K, 0); count++; } } else { const r = rv(assign()); cv(r.t, info.t, l); count++; } if (!acc(',')) break; } exp('}'); };
+          const rd = depth => { exp('{'); while (!is('}')) { if (is('{') && S && depth === info.dims.length - 1) { structInit(S, l); count++; } else if (is('{')) { const c0 = count; rd(depth + 1); const pad = info.dims.slice(depth + 1).reduce((a, b) => a * b, 1); while (count < c0 + pad) { emit(O.K, 0); count++; } } else { const r = rv(assign()); cv(r.t, info.t, l); count++; } if (!acc(',')) break; } exp('}'); };
           rd(0); nv = count; if (!info.dims[0]) info.dims[0] = Math.ceil(count / inner);
           const total = info.dims.reduce((a, b) => a * b, 1); if (count > total) fail(`O array "${name}" tem ${total} posições, mas recebeu ${count} valores.`, l);
         } else if (!info.dims[0]) fail(`Falta o tamanho do array "${name}", por exemplo ${name}[3].`, l);
-        const v = declare(name, info, l); emit(O.NEWARR, { n: info.dims.reduce((a, b) => a * b, 1), nv: nv || 0, d: info.t === 'string' ? '' : 0 }); store(v); if (ga !== null) code[ga].a = code.length;
+        const v = declare(name, info, l); emit(O.NEWARR, { n: info.dims.reduce((a, b) => a * b, 1), nv: nv || 0, d: info.t === 'string' ? '' : 0, mk: S ? mkS(S) : null }); store(v); if (ga !== null) code[ga].a = code.length;
       } else {
         let guard = null;
         if (acc('=')) {
-          if (is('{')) fail('As chavetas { } só servem para arrays. Falta [ ] a seguir ao nome?');
+          if (is('{') && !isS(ty.t)) fail('As chavetas { } só servem para arrays e structs. Falta [ ] a seguir ao nome?');
           if (ty.stat && scopes) { const g = globals.length; globals.push({ hidden: true }); emit(O.LG, g); guard = emit(O.JNZ); emit(O.K, 1); emit(O.SG, g); }
-          const c0 = code.length; const r = rv(assign()); if (r.arr) fail(`"${r.arr.name}" é um array. Indica a posição, por exemplo ${r.arr.name}[0].`, l);
+          const c0 = code.length; const r = is('{') ? (structInit(structs.get(ty.t.slice(2)), l), { t: ty.t, novo: true }) : rv(assign()); if (r.arr) fail(`"${r.arr.name}" é um array. Indica a posição, por exemplo ${r.arr.name}[0].`, l);
+          if (r.divInt && ty.t === 'float') { facts.divInt++; warn('A divisão entre dois inteiros deita fora as casas decimais (7 / 2 dá 3). Para ter decimais escreve 7.0 / 2 ou (float)a / b.', l); }
           if (r.millis && /^(int|uint|byte|char)$/.test(ty.t)) warn(`"${name}" guarda millis() num ${NOME[ty.t]} e vai transbordar. Usa unsigned long.`, l);
           if (r.k !== undefined && NUM(ty.t) && ty.t !== 'float' && CONV[ty.t](r.k) !== r.k && code.length === c0 + 1) warn(`${r.k} não cabe num ${NOME[ty.t]}: vai ficar ${CONV[ty.t](r.k)}.`, l);
           if (ty.cst && !scopes && code.length === c0 + 1 && code[c0].op === O.K && typeof code[c0].a === 'number') info.cval = CONV[ty.t](code[c0].a);
-          cv(r.t, ty.t, l);
-        } else { if (ty.cst) fail(`A constante "${name}" precisa de um valor: const ${NOME[ty.t]} ${name} = …;`, l); if (!(ty.stat && scopes)) emit(O.K, ty.t === 'string' ? '' : 0); else { declare(name, info, l); globals[info.slot].init = ty.t === 'string' ? '' : 0; if (!acc(',')) { exp(';'); return; } const t2 = next(); name = t2.v; continue; } }
+          if (r.novo) { /* struct acabada de criar: não precisa de cópia */ } else cv(r.t, ty.t, l);
+        } else { if (ty.cst) fail(`A constante "${name}" precisa de um valor: const ${NOME[ty.t]} ${name} = …;`, l); if (!(ty.stat && scopes)) { if (isS(ty.t)) emit(O.NEWS, { mk: mkS(structs.get(ty.t.slice(2))), nv: 0 }); else emit(O.K, ty.t === 'string' ? '' : 0); } else { declare(name, info, l); globals[info.slot].init = ty.t === 'string' ? '' : 0; if (isS(ty.t)) globals[info.slot].mk = mkS(structs.get(ty.t.slice(2))); if (!acc(',')) { exp(';'); return; } const t2 = next(); name = t2.v; continue; } }
         const v = declare(name, info, l); store(v); if (guard !== null) code[guard].a = code.length;
       }
       if (!acc(',')) break;
       const t = next(); if (t.k !== 'id') fail('Falta o nome da variável.', t.line); name = t.v; if (/^(<|>|<=|>=|==|!=|\+\+|--)$/.test(peek().v)) fail('O for tem três partes separadas por ponto e vírgula: for (início; condição; passo).', t.line);
     }
     exp(';');
+  }
+  const mkS = S => () => S.campos.map(c => (c.t === 'string' ? '' : isS(c.t) ? mkS(structs.get(c.t.slice(2)))() : 0));
+  function structInit(S, l) { // {v1, v2, …} para uma struct
+    exp('{'); let k = 0;
+    while (!is('}')) {
+      if (k >= S.campos.length) fail(`A struct ${S.name} só tem ${S.campos.length} campos (${S.campos.map(c => c.name).join(', ')}), mas recebeu mais valores.`, l);
+      const c = S.campos[k]; if (isS(c.t) && is('{')) structInit(structs.get(c.t.slice(2)), l); else { if (is('.')) fail('Neste simulador os valores de uma struct dão-se pela ordem dos campos, sem .nome =.', l); const r = rv(assign()); if (r.arr) fail(`"${r.arr.name}" é um array e não cabe num campo.`, l); cv(r.t, c.t, l); }
+      k++; if (!acc(',')) break;
+    }
+    exp('}'); emit(O.NEWS, { mk: mkS(S), nv: k });
+  }
+  function structDecl() {
+    const l = peek().line; next(); const id = next(); if (id.k !== 'id') fail('Falta o nome da struct, por exemplo struct Fase { … };', l);
+    if (scopes) fail('Declara a struct fora das funções, no início do programa.', l);
+    const S0 = structs.get(id.v); if (S0 && S0.campos) fail(`A struct ${id.v} já foi declarada.`, l);
+    exp('{'); const S = { name: id.v, campos: null, idx: {} }; structs.set(id.v, S); const campos = [];
+    while (!is('}')) {
+      if (peek().k === 'eof') fail('Falta a chaveta } que fecha a struct.', l);
+      if (!isType()) fail('Dentro de uma struct só se escrevem campos, por exemplo: unsigned long duracao;');
+      const ty = type(); if (ty.t === 'void') fail('Um campo não pode ser void.'); if (isO(ty.t)) fail('Neste simulador uma struct não pode ter objetos lá dentro.'); if (ty.t === 'S:' + id.v) fail('Uma struct não pode conter-se a si própria.');
+      do { const n = next(); if (n.k !== 'id') fail(n.k === 'kw' ? `"${n.v}" é uma palavra reservada do C e não serve de nome.` : 'Falta o nome do campo.', n.line); if (is('[')) fail('Neste simulador os campos de uma struct não podem ser arrays. Faz antes um array de structs.', n.line); if (is('=')) fail('Os campos de uma struct não levam valor aqui. Dá os valores quando criares a variável: Fase f = {2, 0, 0, 8000};', n.line); if (S.idx[n.v] !== undefined) fail(`O campo ${n.v} aparece duas vezes.`, n.line); S.idx[n.v] = campos.length; campos.push({ name: n.v, t: ty.t }); } while (acc(','));
+      exp(';');
+    }
+    next(); S.campos = campos; facts.structs++; if (!campos.length) fail('A struct tem de ter pelo menos um campo.', l);
+    if (peek().k === 'id') { const t = next(); declVars({ t: 'S:' + id.v }, t.v, t.line); } else if (!is(';')) fail('Falta o ponto e vírgula ( ; ) depois da chaveta } que fecha a struct.', prevLine()); else next();
   }
   function enumDecl() {
     next(); facts.enums++; if (acc('class')) fail('Usa enum simples, sem class.');
@@ -450,7 +544,8 @@ export function compile(src) {
     if (is('{')) { block(); return; }
     if (acc(';')) return;
     if (t.v === 'enum' && t.k === 'kw') { enumDecl(); return; }
-    if (t.v === 'struct' || t.v === 'class') fail('struct e class não são suportados neste simulador.');
+    if (t.v === 'class' || (t.v === 'struct' && peek(2).v === '{')) fail(t.v === 'class' ? 'class não é suportada neste simulador. Usa struct.' : 'Declara as structs fora das funções, no início do programa.');
+    if (t.k === 'id' && t.v === 'typedef') fail('typedef não é suportado neste simulador. Escreve struct Nome { … }; e depois usa Nome como tipo.');
     if (isType() && !(isTypeWord(t.v) && peek(1).v === '(')) { const ty = type(); const n = next(); if (n.k !== 'id') fail(n.k === 'kw' ? `"${n.v}" é uma palavra reservada do C e não serve de nome.` : 'Falta o nome da variável.', n.line); if (is('(')) fail('Não podes criar uma função dentro de outra. Falta uma chaveta } antes desta linha?', l); emit(O.LINE, l); declVars(ty, n.v, n.line); return; }
     emit(O.LINE, l);
     if (acc('if')) {
@@ -458,11 +553,11 @@ export function compile(src) {
       if (is('else')) { next(); const e = emit(O.JMP); code[j].a = code.length; stmt(); code[e].a = code.length; } else code[j].a = code.length; return;
     }
     if (acc('while')) {
-      facts.whiles++; const s = code.length; emit(O.LINE, l); cond(l); emptyBody('while', l); const j = emit(O.JZ); loops.push({ b: [], c: [] }); forDepth++; stmt(); forDepth--; const L = loops.pop(); emit(O.JMP, s);
+      facts.whiles++; facts.whilesPuros++; const s = code.length; emit(O.LINE, l); cond(l); emptyBody('while', l); const j = emit(O.JZ); loops.push({ b: [], c: [] }); forDepth++; stmt(); forDepth--; const L = loops.pop(); emit(O.JMP, s);
       code[j].a = code.length; L.b.forEach(i => (code[i].a = code.length)); L.c.forEach(i => (code[i].a = s)); return;
     }
     if (acc('do')) {
-      facts.whiles++; const s = code.length; loops.push({ b: [], c: [] }); stmt(); if (!acc('while')) fail('Falta while(…); no fim do do.'); const L = loops.pop(); const c = code.length; line = prevLine(); cond(line); exp(';'); emit(O.JNZ, s);
+      facts.whiles++; facts.dos++; const s = code.length; loops.push({ b: [], c: [] }); stmt(); if (!acc('while')) fail('Falta while(…); no fim do do.'); const L = loops.pop(); const c = code.length; line = prevLine(); cond(line); exp(';'); emit(O.JNZ, s);
       L.b.forEach(i => (code[i].a = code.length)); L.c.forEach(i => (code[i].a = c)); return;
     }
     if (acc('for')) {
@@ -488,7 +583,7 @@ export function compile(src) {
     if (acc('break')) { if (!loops.length) fail('break só pode ser usado dentro de um ciclo ou de um switch.', l); exp(';'); loops[loops.length - 1].b.push(emit(O.JMP)); return; }
     if (acc('continue')) { const L = [...loops].reverse().find(x => !x.sw); if (!L) fail('continue só pode ser usado dentro de um ciclo.', l); exp(';'); L.c.push(emit(O.JMP)); return; }
     if (acc('return')) {
-      if (is(';')) { if (fn.t !== 'void') fail(`A função ${fn.name} tem de devolver um valor do tipo ${NOME[fn.t]}.`, l); emit(O.K, 0); } else { if (fn.t === 'void') fail(`A função ${fn.name} é void, por isso não pode devolver um valor.`, l); const r = rv(expr()); cv(r.t, fn.t, l); }
+      if (is(';')) { if (fn.t !== 'void') fail(`A função ${fn.name} tem de devolver um valor do tipo ${NOME[fn.t]}.`, l); emit(O.K, 0); } else { if (fn.t === 'void') fail(`A função ${fn.name} é void, por isso não pode devolver um valor.`, l); const r = rv(expr()); if (r.arr) fail('Uma função não pode devolver um array inteiro.', l); cv(r.t, fn.t, l); fn.devolve = true; }
       exp(';'); emit(O.RET); return;
     }
     if (t.v === 'case' || t.v === 'default') fail('case só pode aparecer dentro de um switch.', l);
@@ -509,16 +604,17 @@ export function compile(src) {
     if (!is(')')) do { if (!isType()) fail('Falta o tipo de um parâmetro, por exemplo int.'); const ty = type(); const n = next(); if (n.k !== 'id') fail('Falta o nome do parâmetro.', n.line); const q = { name: n.v, t: ty.t, cst: ty.cst }; if (acc('[')) { if (!is(']')) constExpr(); exp(']'); q.dims = [99999]; } ps.push(q); } while (acc(',')); exp(')'); return ps;
   }
   (function scan() {
-    let d = 0; const save = p;
+    let d = 0; const save = p; scanning = true;
     for (let i = 0; i < T.length - 2; i++) {
       const t = T[i]; if (t.v === '{' && t.k === 'op') d++; else if (t.v === '}' && t.k === 'op') d--;
       if (d === 0 && t.k === 'kw' && t.v === 'enum' && T[i + 1].k === 'id') enums.add(T[i + 1].v);
+      if (d === 0 && t.k === 'kw' && t.v === 'struct' && T[i + 1].k === 'id' && !structs.has(T[i + 1].v)) structs.set(T[i + 1].v, { name: T[i + 1].v, campos: null, idx: {} });
       if (d === 0 && t.k === 'id' && T[i + 1].v === '(' && i > 0 && (T[i - 1].k === 'kw' || T[i - 1].k === 'id')) {
         let s = i - 1; while (s > 0 && (T[s - 1].k === 'kw' || (T[s - 1].k === 'id' && T[s - 1].v.endsWith('_t')))) s--;
         try { p = s; const ty = type(); p = i + 1; protos.set(t.v, { name: t.v, t: ty.t, params: params() }); } catch { /* o erro aparece na análise normal */ }
       }
     }
-    p = save; enums.clear();
+    p = save; enums.clear(); scanning = false;
   })();
 
   /* programa */
@@ -527,11 +623,13 @@ export function compile(src) {
     const t = peek(), l = t.line;
     if (acc(';')) continue;
     if (t.k === 'kw' && t.v === 'enum') { enumDecl(); continue; }
-    if (t.v === 'struct' || t.v === 'class') fail('struct e class não são suportados neste simulador.');
+    if (t.v === 'class') fail('class não é suportada neste simulador. Usa struct.');
+    if (t.k === 'kw' && t.v === 'struct' && peek(2).v === '{') { structDecl(); continue; }
+    if (t.k === 'id' && t.v === 'typedef') fail('typedef não é suportado neste simulador. Escreve struct Nome { … }; e depois usa Nome como tipo.');
     if (t.v === '}') fail('Há uma chaveta } a mais.');
     if (!isType()) { if (t.k === 'id' && similar(t.v) && peek(1).k === 'id') fail(`Não conheço o tipo "${t.v}".`); fail(`${show(t)} está fora de uma função. As instruções têm de estar dentro de setup(), loop() ou de outra função. Vê se há uma chaveta } a mais antes.`); }
     const ty = type(); const n = next(); if (n.k !== 'id') fail(n.k === 'kw' ? `"${n.v}" é uma palavra reservada do C e não serve de nome.` : 'Falta o nome da variável ou da função.', n.line);
-    if (is('(')) {
+    if (is('(') && !isO(ty.t)) {
       const ps = params();
       if (acc(';')) continue;
       if (!is('{')) fail(`Falta a chaveta { a seguir a ${n.v}(…).`, prevLine());
@@ -543,7 +641,7 @@ export function compile(src) {
       for (const q of ps) declare(q.name, q, l);
       f.body = null; block(); line = prevLine(); emit(O.K, 0); emit(O.RET);
       f.code = code.splice(0); f.end = prevLine(); code.push(...main); fn = null; scopes = null; bodies.push(f);
-      if (n.v !== 'setup' && n.v !== 'loop') facts.own.push({ name: n.v, params: ps.length });
+      if (n.v !== 'setup' && n.v !== 'loop') facts.own.push({ name: n.v, params: ps.length, t: ty.t, devolve: !!f.devolve });
     } else declVars(ty, n.v, n.line);
   }
   const last = T[T.length - 1].line;
@@ -562,7 +660,8 @@ export function compile(src) {
   facts.src = src;
   return { code, funcs, globals, facts, warnings };
 }
-const CV2 = { str: v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v)), chr: v => (typeof v === 'number' ? String.fromCharCode(v & 255) : v), f2: v => ({ f: v }) };
+const copia = v => (Array.isArray(v) ? v.map(copia) : v);
+const CV2 = { copy: copia, cstr: v => { if (!Array.isArray(v)) return String(v); const i = v.indexOf(0); return String.fromCharCode(...(i < 0 ? v : v.slice(0, i)).map(c => c & 255)); }, str: v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v)), chr: v => (typeof v === 'number' ? String.fromCharCode(v & 255) : v), f2: v => ({ f: v }) };
 class Parou extends Error {}
 function BINF(op, t) {
   if (op === 'idx') return (i, n) => { if (i < 0 || i >= n) throw new Parou(`O índice ${i} está fora do array "${t}", que vai de 0 a ${n - 1}.`); return i; };
@@ -590,7 +689,7 @@ export class Placa {
   reset() {
     this.t = 0; this.wake = 0; this.err = null; this.line = 0; this.out = []; this.inbuf = ''; this.steps = 0;
     this.mode = new Array(20).fill(null); this.pin = new Array(20).fill(0); this.pwm = new Array(20).fill(null); this.tone = null; this.baud = 0; this.quem = []; this.warned = new Set(); this.seed = 12345;
-    this.g = this.p.globals.map(g => g.init ?? 0); this.st = []; this.fr = []; this.loc = []; this.base = 0; this.phase = 0; this.pc = 0; this.loops = 0; this.slept = 0;
+    this.g = this.p.globals.map(g => (g.mk ? g.mk() : g.init ?? 0)); this.objs = []; this.subida = []; this.pulsos = []; this.st = []; this.fr = []; this.loc = []; this.base = 0; this.phase = 0; this.pc = 0; this.loops = 0; this.slept = 0;
   }
   warn(m) { if (this.warned.has(m)) return; this.warned.add(m); this.io.warn?.(m, this.line); }
   level(p) { // nível lido num pino de entrada
@@ -639,13 +738,16 @@ export class Placa {
             if (q.arr) { const i = st.pop(), a = st.pop(); v = this.el(a, i, q.name); const w = c.fn(v + q.d); a[i] = w; st.push(q.pre ? w : v); } else { const S = q.local ? this.loc : this.g, k = q.local ? this.base + c.b : c.b; v = S[k]; const w = c.fn(v + q.d); S[k] = w; st.push(q.pre ? w : v); }
             break;
           }
-          case O.NEWARR: { const a = new Array(c.a.n).fill(c.a.d); for (let i = c.a.nv - 1; i >= 0; i--) a[i] = st.pop(); st.push(a); break; }
+          case O.NEWARR: { const a = c.a.mk ? Array.from({ length: c.a.n }, c.a.mk) : new Array(c.a.n).fill(c.a.d); for (let i = c.a.nv - 1; i >= 0; i--) a[i] = st.pop(); st.push(a); break; }
           case O.STRM: { const s = st.pop(); st.push(c.a === 'length' ? s.length : parseInt(s, 10) || 0); break; }
           case O.CALL: {
             if (this.fr.length > 200) throw new Parou('Demasiadas chamadas de função encaixadas. Há uma função que se chama a si própria sem parar?');
             const a = st.splice(st.length - c.b, c.b); this.enter(c.f); for (let i = 0; i < a.length; i++) this.loc[this.base + i] = a[i]; this.t += 2; break;
           }
-          case O.RET: { const f = this.fr.pop(); this.loc.length = this.base; this.base = f.base; this.pc = f.pc; if (f.top) { st.length = 0; this.phase = 2; this.loops++; this.top('loop'); } break; }
+          case O.NEWS: { const a = c.a.mk(); for (let i = c.a.nv - 1; i >= 0; i--) a[i] = st.pop(); st.push(a); break; }
+          case O.NEWOBJ: { const o = c.a.k === 'servo' ? { k: 'servo', pin: -1, ang: 90 } : { k: 'lcd', addr: c.a.args[0], cols: c.a.args[1], rows: c.a.args[2], l: Array.from({ length: c.a.args[2] }, () => ' '.repeat(c.a.args[1])), x: 0, y: 0, luz: false, ini: false, on: true, n: 0 }; this.objs.push(o); st.push(o); break; }
+          case O.OBJ: { const a = st.splice(st.length - c.b, c.b), o = st.pop(); st.push(this.metodo(o, c.a, a)); break; }
+          case O.RET: { const f = this.fr.pop(); this.loc.length = this.base; this.base = f.base; this.pc = f.pc; if (f.top) { st.length = 0; if (this.phase === 1) this.fimSetup(); this.phase = 2; this.loops++; this.top('loop'); } break; }
           case O.HALT: st.length = 0; this.phase = 1; this.top('setup'); break;
           case O.BI: if (this.builtin(c, st, until)) return false; break;
           case O.SER: this.serial(c, st); break;
@@ -658,12 +760,45 @@ export class Placa {
   top(name) { const f = this.p.funcs[name]; this.fr.push({ pc: 0, base: this.base, top: true }); this.base = this.loc.length; for (let i = 0; i < f.nloc; i++) this.loc.push(0); this.pc = f.addr; this.t += 2; }
   el(a, i, name) { if (i < 0 || i >= a.length) throw new Parou(`O índice ${i} está fora do array "${name}", que vai de 0 a ${a.length - 1}.`); return a[i]; }
   chamada() { const f = this.fr.find(x => !x.top); return f ? this.p.code[f.pc - 1].line : this.line; } // linha do setup()/loop() que levou à instrução atual
+  fimSetup() { // avisos que só fazem sentido depois do setup()
+    for (const o of this.objs) {
+      if (o.k === 'servo' && o.pin < 0) this.warn('O servo foi declarado, mas falta servo.attach(pino); no setup().');
+      if (o.k === 'lcd') { if (o.addr !== 0x27 && o.addr !== 0x3f) this.warn(`O LCD do simulador responde no endereço 0x27. No endereço 0x${(o.addr >>> 0).toString(16).toUpperCase()} não aparece nada.`); if (!o.ini) this.warn('O LCD foi declarado, mas falta lcd.init(); no setup().'); else if (!o.luz) this.warn('O LCD está com a luz de fundo apagada: falta lcd.backlight(); no setup().'); }
+    }
+  }
+  metodo(o, m, a) {
+    const lim = v => Math.max(0, Math.min(180, v));
+    if (o.k === 'servo') {
+      this.t += 8;
+      if (m === 'attach') { const p = this.chk(a[0], 'attach'); if (p === 0 || p === 1) this.warn('Os pinos 0 e 1 servem para o monitor série. Liga o servo a outro pino.'); o.pin = p; this.mode[p] = 1; return 0; }
+      if (m === 'detach') { o.pin = -1; return 0; } if (m === 'attached') return o.pin >= 0 ? 1 : 0; if (m === 'read') return Math.round(o.ang);
+      if (o.pin < 0) { this.warn('O servo ainda não está ligado a nenhum pino: chama attach(pino) no setup() antes de write().'); return 0; }
+      if (m === 'writeMicroseconds') { o.ang = lim((a[0] - 544) / (2400 - 544) * 180); return 0; }
+      if (a[0] < 0 || a[0] > 180) this.warn(`O servo só roda de 0 a 180 graus e pediste ${a[0]}.`); o.ang = lim(a[0]); return 0;
+    }
+    this.t += m === 'print' ? 300 : m === 'clear' || m === 'home' ? 2000 : m === 'init' || m === 'begin' ? 5000 : 120; const L = o;
+    if (m === 'init' || m === 'begin') { L.ini = true; L.l = L.l.map(() => ' '.repeat(L.cols)); L.x = L.y = 0; L.n++; return 0; }
+    if (m === 'backlight' || m === 'noBacklight') { L.luz = m === 'backlight'; L.n++; return 0; }
+    if (m === 'display' || m === 'noDisplay') { L.on = m === 'display'; L.n++; return 0; }
+    if (!L.ini) this.warn('Falta lcd.init(); no setup() antes de usar o LCD.');
+    if (m === 'clear') { L.l = L.l.map(() => ' '.repeat(L.cols)); L.x = L.y = 0; L.n++; return 0; }
+    if (m === 'home') { L.x = L.y = 0; return 0; }
+    if (m === 'setCursor') { if (a[0] < 0 || a[0] >= L.cols || a[1] < 0 || a[1] >= L.rows) this.warn(`lcd.setCursor(${a[0]}, ${a[1]}): o LCD tem ${L.cols} colunas (0 a ${L.cols - 1}) e ${L.rows} linhas (0 a ${L.rows - 1}).`); L.x = a[0]; L.y = a[1]; return 0; }
+    if (m === 'print') {
+      const s = fmt(a); this.t += s.length * 90;
+      for (const ch of s) { if (L.y >= 0 && L.y < L.rows && L.x >= 0 && L.x < L.cols) { const q = L.l[L.y]; L.l[L.y] = q.slice(0, L.x) + ch + q.slice(L.x + 1); } L.x++; }
+      if (L.x > L.cols && s.length) this.warn(`O texto passou do fim da linha do LCD (${L.cols} colunas) e o que sobra não aparece.`); L.n++; return 0;
+    }
+    return 0;
+  }
+  servo(p) { const o = this.objs.find(x => x.k === 'servo' && x.pin === p); return o ? o.ang : null; }
+  get lcd() { const o = this.objs.find(x => x.k === 'lcd'); return o && o.ini && (o.addr === 0x27 || o.addr === 0x3f) ? o : null; }
   chk(p, n) { if (p < 0 || p > 19) throw new Parou(`${n}: o pino ${p} não existe no Arduino Uno (0 a 13 e A0 a A5).`); return p; }
   builtin(c, st, until) {
     const a = st.splice(st.length - c.b, c.b); this.t += c.cost; let r = 0;
     switch (c.a) {
       case 'pinMode': this.chk(a[0], 'pinMode'); this.mode[a[0]] = a[1] === 1 ? 1 : a[1] === 2 ? 2 : 0; break;
-      case 'digitalWrite': { const p = this.chk(a[0], 'digitalWrite'); if (this.mode[p] !== 1) this.warn(`O pino ${nomePino(p)} não está configurado como saída. Falta pinMode(${nomePino(p)}, OUTPUT) no setup().`); if (a[1] && !this.pin[p]) { this.quem[p] = this.chamada(); if (p === 4 || p === 7) this.ultimoVerde = this.quem[p]; } this.pin[p] = a[1] ? 1 : 0; this.pwm[p] = null; break; }
+      case 'digitalWrite': { const p = this.chk(a[0], 'digitalWrite'); if (this.mode[p] !== 1) this.warn(`O pino ${nomePino(p)} não está configurado como saída. Falta pinMode(${nomePino(p)}, OUTPUT) no setup().`); if (a[1] && !this.pin[p]) this.subida[p] = this.t; else if (!a[1] && this.pin[p]) this.pulsos[p] = { ini: this.subida[p] ?? this.t, fim: this.t }; if ((p === 18 || p === 19) && this.objs.some(o => o.k === 'lcd')) this.warn('A4 e A5 são o SDA e o SCL do LCD (I2C). Não os uses para outra coisa.'); if (a[1] && !this.pin[p]) { this.quem[p] = this.chamada(); if (p === 4 || p === 7) this.ultimoVerde = this.quem[p]; } this.pin[p] = a[1] ? 1 : 0; this.pwm[p] = null; break; }
       case 'digitalRead': r = this.level(this.chk(a[0], 'digitalRead')); break;
       case 'analogRead': { let p = a[0]; if (p < 6) p += 14; this.chk(p, 'analogRead'); if (p < 14) throw new Parou(`analogRead: ${a[0]} não é uma entrada analógica. Usa A0 a A5.`); const v = this.io.analog(p); if (v === null) { this.warn(`analogRead(${nomePino(p)}): não há nada ligado a esse pino.`); r = Math.floor(this.rnd() * 1023); } else r = Math.max(0, Math.min(1023, Math.round(v + (this.rnd() - 0.5) * 6))); break; }
       case 'analogWrite': { const p = this.chk(a[0], 'analogWrite'); if (!PWM.has(p)) this.warn(`O pino ${p} não tem PWM. No Uno, analogWrite funciona nos pinos 3, 5, 6, 9, 10 e 11.`); const v = Math.max(0, Math.min(255, a[1])); this.mode[p] = 1; this.pwm[p] = v; this.pin[p] = v > 127 ? 1 : 0; break; }
@@ -680,6 +815,13 @@ export class Placa {
       case 'min': r = Math.min(a[0], a[1]); break; case 'max': r = Math.max(a[0], a[1]); break; case 'abs': r = Math.abs(a[0]); break;
       case 'sq': r = a[0] * a[0]; break; case 'pow': r = Math.pow(a[0], a[1]); break; case 'sqrt': r = Math.sqrt(a[0]); break; case 'round': r = Math.round(a[0]); break;
       case 'bitRead': r = (a[0] >> a[1]) & 1; break;
+      case 'pulseIn': {
+        const p = this.chk(a[0], 'pulseIn'), lim = a.length > 2 ? a[2] >>> 0 : 1000000; if (this.mode[p] === 1) this.warn(`pulseIn(${nomePino(p)}): o pino está como OUTPUT. O pino que recebe o impulso tem de ser INPUT.`);
+        const q = this.io.pulse ? this.io.pulse(p, a[1] ? 1 : 0, this) : null;
+        if (!q) { this.warn(`pulseIn(${nomePino(p)}): não há nada ligado a esse pino que mande impulsos. O programa fica parado ${lim >= 1000000 ? '1 segundo' : lim + ' µs'} à espera.`); this.t += lim; break; }
+        if (q.aviso) this.warn(q.aviso);
+        if (q.espera + q.dur > lim) { this.t += lim; break; } this.t += q.espera + q.dur; r = Math.round(q.dur); break;
+      }
     }
     st.push(r); return false;
   }
@@ -688,7 +830,7 @@ export class Placa {
     if (c.a === 'begin') this.baud = a[0];
     else if (c.a.startsWith('print')) {
       if (!this.baud) this.warn('Falta Serial.begin(9600); no setup() para o monitor série funcionar.');
-      else { const v = a[0]; let s = v === undefined ? '' : v?.f !== undefined ? v.f.toFixed(a[1] ?? 2) : a.length > 1 && typeof v === 'number' ? (v >>> 0).toString(a[1]).toUpperCase() : String(v); if (c.a === 'println') s += '\n'; this.io.serial?.(s, this.t); }
+      else { let s = fmt(a); if (c.a === 'println') s += '\n'; this.io.serial?.(s, this.t); }
     } else if (c.a === 'available') r = this.inbuf.length;
     else if (c.a === 'read') { r = this.inbuf ? this.inbuf.charCodeAt(0) & 255 : -1; this.inbuf = this.inbuf.slice(1); } else if (c.a === 'parseInt') { const m = /-?\d+/.exec(this.inbuf); r = m ? Number(m[0]) : 0; this.inbuf = m ? this.inbuf.slice(m.index + m[0].length) : ''; }
     st.push(r);
@@ -697,6 +839,7 @@ export class Placa {
   lamp(p) { return this.mode[p] !== 1 ? 0 : this.pwm[p] !== null ? this.pwm[p] / 255 : this.pin[p]; }
   buzz() { const b = this.tone; if (b && b.pin === 11) { if (b.end <= this.t) this.tone = null; else return b.f; } return this.mode[11] === 1 && this.pin[11] ? 1000 : 0; }
 }
+function fmt(a) { const v = a[0]; return v === undefined ? '' : v?.f !== undefined ? v.f.toFixed(a[1] ?? 2) : a.length > 1 && typeof v === 'number' ? (v >>> 0).toString(a[1]).toUpperCase() : String(v); }
 export const nomePino = p => (p >= 14 ? 'A' + (p - 14) : String(p));
 function dist(a, b) {
   let d = Array.from({ length: b.length + 1 }, (_, i) => i);

@@ -1,49 +1,68 @@
-// Trânsito e peões do cruzamento Sá da Bandeira × Fernandes Tomás (metros; x = este, y = norte).
-// Geometria das ruas obtida do OpenStreetMap, com larguras simplificadas.
-const U = (x, y) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
-export const ARM = {
-  N: { d: U(26, 64.5), kn: -3.5, kp: 3.6, bay: [24, 5.7], cw: 11.9, stop: 15.2, nome: 'Rua de Sá da Bandeira (norte)' },
-  E: { d: U(55, -16), kn: -3.3, kp: 3.5, bay: [26, 5.6], cw: 13.6, stop: 16.9, nome: 'Rua de Fernandes Tomás (nascente)' },
-  S: { d: U(-8, -21), kn: -3.6, kp: 5.7, cw: 14, stop: 17.3, nome: 'Rua de Sá da Bandeira (sul)' },
-  W: { d: U(-40, 12), kn: -2.8, kp: 2.6, cw: 11.4, stop: 0, nome: 'Rua de Fernandes Tomás (poente)' },
-};
-for (const a of Object.values(ARM)) a.n = [a.d[1], -a.d[0]]; // direita de quem sai do cruzamento
-export const pt = (a, s, o) => { const A = ARM[a]; return [A.d[0] * s + A.n[0] * o, A.d[1] * s + A.n[1] * o]; };
-const FAR = 118;
-export const ROTAS = [
-  { de: 'S', para: 'N', i: -2.05, o: 1.75, w: .62, g: 'SB' }, { de: 'S', para: 'E', i: -2.05, o: 1.75, w: .16, g: 'SB' }, { de: 'S', para: 'W', i: 1.05, o: 0, w: .22, g: 'SB', cede: true },
-  { de: 'N', para: 'S', i: -1.75, o: 4.15, w: .75, g: 'SB' }, { de: 'N', para: 'W', i: -1.75, o: 0, w: .25, g: 'SB' },
-  { de: 'E', para: 'W', i: -1.65, o: 0, w: .6, g: 'FT' }, { de: 'E', para: 'N', i: -1.65, o: 1.75, w: .2, g: 'FT' }, { de: 'E', para: 'S', i: -1.65, o: 4.15, w: .2, g: 'FT' },
-];
-for (const r of ROTAS) {
-  const P = []; const add = p => P.push(p);
-  for (let s = FAR; s > 9.5; s -= 4) add(pt(r.de, s, r.i));
-  const a = pt(r.de, 9, r.i), b = pt(r.para, 9, r.o), da = ARM[r.de].d, db = ARM[r.para].d, k = Math.hypot(a[0] - b[0], a[1] - b[1]) * .42;
-  for (let i = 0; i <= 18; i++) { const t = i / 18, u = 1 - t; add([0, 1].map(q => u * u * u * a[q] + 3 * u * u * t * (a[q] - da[q] * k) + 3 * u * t * t * (b[q] - db[q] * k) + t * t * t * b[q])); }
-  for (let s = 12; s < FAR; s += 4) add(pt(r.para, s, r.o));
-  r.P = P; r.L = [0]; for (let i = 1; i < P.length; i++) r.L.push(r.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-  r.len = r.L[r.L.length - 1]; r.stop = FAR - ARM[r.de].stop; r.jin = FAR - 9; r.jout = r.len - (FAR - 9) + 0; r.cede2 = r.jin + 5.5; r.cwOut = r.len - (116 - ARM[r.para].cw);
-}
+// Trânsito e peões de um cruzamento (metros; x = este, y = norte).
+// A geometria de cada cenário (braços, faixas, rotas e passeios) vem de um objeto "geo";
+// o Bolhão é o cenário por omissão. A do Bolhão foi obtida do OpenStreetMap, com larguras simplificadas.
+export const U = (x, y) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
+export const TIPOS = { mini: { l: 2.7, w: 1.56 }, citadino: { l: 3.84, w: 1.7 }, hatch: { l: 4.33, w: 1.76 }, cross: { l: 4.31, w: 1.82 }, sedan: { l: 4.61, w: 1.78 }, eletrico: { l: 4.69, w: 1.85 }, carrinha: { l: 4.68, w: 1.86 }, suv: { l: 4.33, w: 1.82 }, suv2: { l: 4.53, w: 1.85 }, van: { l: 5, w: 2.07 }, bus: { l: 12.1, w: 2.55 }, taxi: { l: 4.61, w: 1.78 } };
+const FREQ = { mini: .7, citadino: 2.4, hatch: 2.6, cross: 1.3, sedan: 1.3, eletrico: 1.1, carrinha: 1.9, suv: 1.7, suv2: 1.5, van: 1.7, taxi: 1.2 }; // frequência de cada viatura
+const R = { s: 7 }; const rnd = () => { R.s = (Math.imul(R.s, 1664525) + 1013904223) >>> 0; return R.s / 4294967296; };
+const pick = (a, w) => { let t = rnd() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < a.length; i++) if ((t -= w[i]) <= 0) return a[i]; return a[0]; };
 export function onPath(r, s, out = [0, 0, 0, 0]) {
   s = Math.max(0, Math.min(r.len - .01, s)); let i = Math.min(r.L.length - 2, r._h || 0);
   let lo = 0, hi = r.L.length - 1; while (hi - lo > 1) { i = (lo + hi) >> 1; if (r.L[i] <= s) lo = i; else hi = i; } i = lo;
   const t = (s - r.L[i]) / (r.L[i + 1] - r.L[i]), a = r.P[i], b = r.P[i + 1];
   out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; const l = r.L[i + 1] - r.L[i]; out[2] = (b[0] - a[0]) / l; out[3] = (b[1] - a[1]) / l; return out;
 }
-export const TIPOS = { citadino: { l: 3.6, w: 1.65 }, hatch: { l: 4.05, w: 1.77 }, compacto: { l: 4.28, w: 1.79 }, suv: { l: 4.3, w: 1.83 }, sedan: { l: 4.85, w: 1.85 }, van: { l: 4.49, w: 1.86 }, bus: { l: 11.9, w: 2.5 }, taxi: { l: 4.85, w: 1.85 } };
-const R = { s: 7 }; const rnd = () => { R.s = (Math.imul(R.s, 1664525) + 1013904223) >>> 0; return R.s / 4294967296; };
-const pick = (a, w) => { let t = rnd() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < a.length; i++) if ((t -= w[i]) <= 0) return a[i]; return a[0]; };
 
-/* Cantos do cruzamento e passadeiras */
-const CANTO = { NE: [['N', 1], ['E', -1]], NW: [['N', -1], ['W', 1]], SE: [['E', 1], ['S', -1]], SW: [['S', 1], ['W', -1]] };
-const ladoK = (a, l) => (l > 0 ? ARM[a].kp : ARM[a].kn);
-const cantoDe = (a, l) => Object.keys(CANTO).find(c => CANTO[c].some(x => x[0] === a && x[1] === l));
-const espera = (a, l, j = 0) => pt(a, ARM[a].cw + j, ladoK(a, l) + l * (.9 + Math.abs(j) * .25));
+/* Prepara um cenário: direções, rotas em curva, cantos e pontos de espera dos peões */
+export function prepararGeo(G) {
+  const { ARM, CANTO } = G, FAR = G.FAR ?? 118;
+  for (const a of Object.values(ARM)) a.n = [a.d[1], -a.d[0]]; // direita de quem sai do cruzamento
+  const pt = G.pt = (a, s, o) => { const A = ARM[a]; return [A.d[0] * s + A.n[0] * o, A.d[1] * s + A.n[1] * o]; };
+  for (const r of G.ROTAS) {
+    const P = []; const add = p => P.push(p), j0 = r.j0 ?? 9;
+    for (let s = FAR; s > j0 + .5; s -= 4) add(pt(r.de, s, r.i));
+    const a = pt(r.de, j0, r.i), b = pt(r.para, j0, r.o), da = ARM[r.de].d, db = ARM[r.para].d, k = Math.hypot(a[0] - b[0], a[1] - b[1]) * .42;
+    for (let i = 0; i <= 18; i++) { const t = i / 18, u = 1 - t; add([0, 1].map(q => u * u * u * a[q] + 3 * u * u * t * (a[q] - da[q] * k) + 3 * u * t * t * (b[q] - db[q] * k) + t * t * t * b[q])); }
+    for (let s = j0 + 3; s < FAR; s += 4) add(pt(r.para, s, r.o));
+    r.P = P; r.L = [0]; for (let i = 1; i < P.length; i++) r.L.push(r.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    r.len = r.L[r.L.length - 1]; r.stop = FAR - ARM[r.de].stop; r.jin = FAR - j0; r.jout = r.len - (FAR - j0) + 0; r.cede2 = r.jin + 5.5; r.cwOut = ARM[r.para].cw == null ? -1e9 : r.len - (FAR - 2 - ARM[r.para].cw);
+    r.reto = da[0] * db[0] + da[1] * db[1] < -.85; r.sOut = s => r.len - (FAR - s); // posição na rota de um ponto do braço de saída
+  }
+  G.ladoK = (a, l) => (l > 0 ? ARM[a].kp : ARM[a].kn);
+  G.cantoDe = (a, l) => Object.keys(CANTO).find(c => CANTO[c].some(x => x[0] === a && x[1] === l));
+  G.espera = (a, l, j = 0) => pt(a, ARM[a].cw + j, G.ladoK(a, l) + l * (.9 + Math.abs(j) * .25));
+  G.faixa = (a, l, u) => { const f = G.FAIXA[a + l]; return l * (f[0] + (f[1] - f[0]) * u); };
+  G.VOLTA = {}; for (const c in CANTO) { const [[a, la], [b, lb]] = CANTO[c], p = pt(a, 0, G.ladoK(a, la)), q = pt(b, 0, G.ladoK(b, lb)), d = ARM[a].d, e = ARM[b].d, D = d[0] * e[1] - d[1] * e[0], t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / D, m = U(d[0] + e[0], d[1] + e[1]); G.VOLTA[c] = [p[0] + d[0] * t + m[0] * G.voltaDist[c], p[1] + d[1] * t + m[1] * G.voltaDist[c]]; }
+  G.entradas = [...new Set(G.ROTAS.map(r => r.de))];
+  return G;
+}
 
-// Faixa por onde se anda em cada passeio (distância ao eixo da rua), longe de paredes e lancis
-const FAIXA = { N1: [7.7, 8.4], 'N-1': [6.7, 8.3], E1: [6.8, 8.6], 'E-1': [3.98, 4.42], S1: [6.7, 7.35], 'S-1': [4.75, 5.6], W1: [3.97, 4.4], 'W-1': [3.6, 4.25] };
-const faixa = (a, l, u) => { const f = FAIXA[a + l]; return l * (f[0] + (f[1] - f[0]) * u); };
-const VOLTA = (() => { const o = {}, dist = { NE: 4, SE: 3.7, NW: 4, SW: 2.6 }; for (const c in CANTO) { const [[a, la], [b, lb]] = CANTO[c], p = pt(a, 0, ladoK(a, la)), q = pt(b, 0, ladoK(b, lb)), d = ARM[a].d, e = ARM[b].d, D = d[0] * e[1] - d[1] * e[0], t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / D, m = U(d[0] + e[0], d[1] + e[1]); o[c] = [p[0] + d[0] * t + m[0] * dist[c], p[1] + d[1] * t + m[1] * dist[c]]; } return o; })();
+/* Cruzamento do Bolhão: Rua de Sá da Bandeira (SB) × Rua de Fernandes Tomás (FT) */
+export const BOLHAO = prepararGeo({
+  id: 'bolhao',
+  ARM: {
+    N: { d: U(26, 64.5), kn: -3.5, kp: 3.6, bay: [24, 5.7], cw: 11.9, stop: 15.2, gp: 'SB', nome: 'Rua de Sá da Bandeira (norte)' },
+    E: { d: U(55, -16), kn: -3.3, kp: 3.5, bay: [26, 5.6], cw: 13.6, stop: 16.9, gp: 'FT', nome: 'Rua de Fernandes Tomás (nascente)' },
+    S: { d: U(-8, -21), kn: -3.6, kp: 5.7, cw: 14, stop: 17.3, gp: 'SB', nome: 'Rua de Sá da Bandeira (sul)' },
+    W: { d: U(-40, 12), kn: -2.8, kp: 2.6, cw: 11.4, stop: 0, gp: 'FT', nome: 'Rua de Fernandes Tomás (poente)' },
+  },
+  ROTAS: [
+    { de: 'S', para: 'N', i: -2.05, o: 1.75, w: .62, g: 'SB', bus: 1 }, { de: 'S', para: 'E', i: -2.05, o: 1.75, w: .16, g: 'SB' }, { de: 'S', para: 'W', i: 1.05, o: 0, w: .22, g: 'SB', cede: 'N' },
+    { de: 'N', para: 'S', i: -1.75, o: 4.15, w: .75, g: 'SB', bus: 1 }, { de: 'N', para: 'W', i: -1.75, o: 0, w: .25, g: 'SB' },
+    { de: 'E', para: 'W', i: -1.65, o: 0, w: .6, g: 'FT' }, { de: 'E', para: 'N', i: -1.65, o: 1.75, w: .2, g: 'FT' }, { de: 'E', para: 'S', i: -1.65, o: 4.15, w: .2, g: 'FT' },
+  ],
+  taxa: { S: .17, N: .1, E: .1 }, prox0: { S: 1, N: 2, E: 1.5 }, busPeso: .9,
+  nomeG: { SB: 'Sá da Bandeira', FT: 'Fernandes Tomás' },
+  CANTO: { NE: [['N', 1], ['E', -1]], NW: [['N', -1], ['W', 1]], SE: [['E', 1], ['S', -1]], SW: [['S', 1], ['W', -1]] },
+  // faixa por onde se anda em cada passeio (distância ao eixo da rua), longe de paredes e lancis
+  FAIXA: { N1: [7.7, 8.4], 'N-1': [6.7, 8.3], E1: [6.8, 8.6], 'E-1': [3.98, 4.42], S1: [6.7, 7.35], 'S-1': [4.75, 5.6], W1: [3.97, 4.4], 'W-1': [3.6, 4.25] },
+  voltaDist: { NE: 4, SE: 3.7, NW: 4, SW: 2.6 },
+  peoes: { arms: ['N', 'E', 'S', 'W'], w: [1, 1.2, 1.3, 1], max: 34 },
+  detetor: w => { const r = w.G.ROTAS[5]; return w.carros.some(c => c.r.de === 'E' && c.s <= r.stop + 1 && c.s > r.stop - 9); },
+  // HC-SR04 no poste de Fernandes Tomás, à altura dos para-choques, a apontar através da via de entrada
+  ultra: { a: 'E', s: 18.2, o: -3.75 },
+});
+export const ARM = BOLHAO.ARM, ROTAS = BOLHAO.ROTAS, pt = BOLHAO.pt;
 
 class Sinal { // classifica o que uma cabeça de semáforo está a mostrar
   constructor() { this.reset(); }
@@ -63,19 +82,27 @@ class Sinal { // classifica o que uma cabeça de semáforo está a mostrar
 }
 
 export class Mundo {
-  constructor() {
+  constructor(G = BOLHAO) {
+    this.G = G; this.fatorPeoes = 1; this.chuva = 0; this.nivel = 0; this.barreira = 90; this.servoAlvo = null; this.pirAte = -1;
     this.carros = []; this.peoes = []; this.id = 1; this.t = 0; this.trafego = .7; this.fatorFT = 1; this.autoPeoes = true; this.pPeao = .6; this.sb = new Sinal(); this.ft = new Sinal(); this.pe = new Sinal(); this.eventos = [];
-    this.botaoAte = -1; this.botaoFixo = false; this.prox = { S: 1, N: 2, E: 1.5 }; this.proxP = 1; this.novaMedicao();
+    this.botaoAte = -1; this.botaoFixo = false; this.prox = { ...G.prox0 }; this.proxP = 1; this.novaMedicao();
     for (let i = 0; i < 260; i++) this.passo(.1); this.peoes = this.peoes.filter(p => p.e !== 'atravessa'); this.novaMedicao();
   }
   novaMedicao() { this.m = { t0: this.t, passaram: 0, espera: 0, peoes: 0, conflitos: 0, peaoPerigo: 0, semAmarelo: 0, colisoes: 0, esperaAtual: 0 }; this.sb.reset(); this.ft.reset(); this.pe.reset(); for (const s of [this.sb, this.ft, this.pe]) s.t0 = this.t; this.m.acidentes = 0; this._c = this._p = false; this.tc = -99; this.carros = this.carros.filter(c => !c.acid); for (const c of this.carros) c.fan = false; this.choques = []; this.eventos.length = 0; this.pressoes = []; }
   get botao() { return this.botaoFixo || this.t < this.botaoAte; }
   premir(d = .12, quem = 'utilizador') { if (!this.botao) this.pressoes.push({ t: this.t, d, quem }); this.botaoAte = Math.max(this.botaoAte, this.t + d); }
-  get detetor() { const r = ROTAS[5]; return this.carros.some(c => c.r.de === 'E' && c.s <= r.stop + 1 && c.s > r.stop - 9); }
+  get detetor() { return this.G.detetor(this); }
+  get pir() { return this.G.pir ? this.t < this.pirAte : null; }
+  // distância (cm) medida pelo sensor de ultrassons; null se não houver nada até 4 m
+  distUltra() {
+    const u = this.G.ultra; if (!u) return null; const A = this.G.ARM[u.a], S = this.G.pt(u.a, u.s, u.o); let m = Infinity;
+    for (const c of this.carros) { if (Math.abs(c.pts[0][0] - S[0]) > 16 || Math.abs(c.pts[0][1] - S[1]) > 16) continue; for (const q of c.pts) { const dx = q[0] - S[0], dy = q[1] - S[1], ao = (dx * A.n[0] + dy * A.n[1]) * Math.sign(-u.o), lat = Math.abs(dx * A.d[0] + dy * A.d[1]); if (ao > 0 && lat < .75) m = Math.min(m, ao - c.T.w / 2); } }
+    return m <= 4 ? Math.max(2, m * 100) : null;
+  }
   sinais(sb, ft, pe) {
-    const t = this.t, v0 = this.sb.a, f0 = this.ft.a;
-    if (this.sb.set(sb, t) && v0 === 'G' && this.sb.a === 'R') { this.m.semAmarelo++; this.ev('Sá da Bandeira passou de verde para vermelho sem amarelo.'); }
-    if (this.ft.set(ft, t) && f0 === 'G' && this.ft.a === 'R') { this.m.semAmarelo++; this.ev('Fernandes Tomás passou de verde para vermelho sem amarelo.'); }
+    const t = this.t, v0 = this.sb.a, f0 = this.ft.a, N = this.G.nomeG;
+    if (this.sb.set(sb, t) && v0 === 'G' && this.sb.a === 'R') { this.m.semAmarelo++; this.ev(`${N.SB} passou de verde para vermelho sem amarelo.`); }
+    if (this.ft.set(ft, t) && f0 === 'G' && this.ft.a === 'R') { this.m.semAmarelo++; this.ev(`${N.FT} passou de verde para vermelho sem amarelo.`); }
     this.pe.set(pe, t);
     const livre = s => /[GY]/.test(s.a) && !s.flash(t), c = (livre(this.sb) && livre(this.ft)) && (this.sb.a === 'G' || this.ft.a === 'G');
     if (c && !this._c) { this.m.conflitos++; this.ev('Perigo: verde nas duas ruas ao mesmo tempo. Os carros podem colidir!', 'conflito'); } this._c = c; if (c) this.tc = t;
@@ -83,7 +110,9 @@ export class Mundo {
   }
   ev(x, tipo) { this.eventos.push({ t: this.t, x, tipo }); }
   passo(dt) {
-    this.t += dt; const t = this.t;
+    this.t += dt; const t = this.t, { ARM } = this.G, ch = this.chuva;
+    if (this.servoAlvo !== null) { const d = this.servoAlvo - this.barreira, v = 300 * dt; this.barreira += Math.abs(d) < v ? d : Math.sign(d) * v; } // o servo roda a cerca de 60° em 0,2 s
+    if (this.G.pir) this.G.pir(this);
     const mo = { SB: this.sb.modo(t), FT: this.ft.modo(t) };
     this.nascer(dt); const cs = this.carros;
     for (const c of cs) { const n = c.pts; for (let i = 0; i < n.length; i++) onPath(c.r, c.s - c.off[i], n[i]); }
@@ -94,17 +123,18 @@ export class Mundo {
     for (const c of cs) {
       if (c.acid) { c.v = 0; c.a = -1; continue; }
       const r = c.r; let gap = 1e3, lv = 0, v0 = c.v0; const dStop = r.stop - c.s; const m = mo[r.g]; c.motivo = null;
-      const curva = c.s > r.jin - 6 && c.s < r.jout + 2 && r.para !== ({ S: 'N', N: 'S', E: 'W' })[r.de]; if (curva) v0 = Math.min(v0, 4.6);
+      const curva = c.s > r.jin - 6 && c.s < r.jout + 2 && !r.reto; if (curva) v0 = Math.min(v0, 4.6); if (ch) v0 *= 1 - .18 * ch; // com chuva anda-se mais devagar
       if (dStop > -.4) {
         let para = false;
-        if (m === 'R') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 7.5;
-        else if (m === 'Y') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 3.4;
+        if (m === 'R') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 7.5 - 3.6 * ch; // com o piso molhado trava-se menos
+        else if (m === 'Y') para = c.v * c.v / (2 * Math.max(.1, dStop)) < 3.4 - 1.5 * ch;
         else if (m === 'F' || m === 'O') { if (dStop < 22) v0 = Math.min(v0, 4.5); const out = r.g === 'SB' ? 'FT' : 'SB'; if (dStop < 9 && (dentro[out] > 0 || (fila[out] > 5 && fila[out] > c.esp + 2) || (c.v < .3 && t - (this.ult?.[out] ?? -9) < 1.2))) para = true; if (!para && dStop < 2.5) { if (this.vez && this.vez.g === out && t - this.vez.t < 2.6) para = true; else this.vez = { g: r.g, t }; } }
         if (para) { gap = Math.max(0, dStop); c.motivo = 'sinal'; }
       } else if (!c.entrou) { c.entrou = true; (this.ult ??= {})[r.g] = t; }
       if (r.cede && c.s < r.cede2 + .5 && c.s > r.stop - 12) { // viragem à esquerda: cede a quem vem de frente
-        const vem = cs.some(o => o.r.de === 'N' && o.s > o.r.stop - (mo.SB === 'R' ? 0 : 17) && o.s - o.T.l < o.r.jin + 13 && (o.v > .8 || o.s > o.r.stop)); if (vem && c.esp < 11) { const g = r.cede2 - c.s; if (g > -.4 && g < gap) { gap = Math.max(0, g); c.motivo = 'cede'; } }
+        const vem = cs.some(o => o.r.de === r.cede && o.s > o.r.stop - (mo[o.r.g] === 'R' ? 0 : 17) && o.s - o.T.l < o.r.jin + 13 && (o.v > .8 || o.s > o.r.stop)); if (vem && c.esp < 11) { const g = r.cede2 - c.s; if (g > -.4 && g < gap) { gap = Math.max(0, g); c.motivo = 'cede'; } }
       }
+      if (r.barreira !== undefined && this.barreira < 75 && c.s < r.barreira) { const g = r.barreira - c.s - .6; if (g < gap && g < 40) { gap = Math.max(0, g); c.motivo = 'barreira'; } } // cancela fechada
       for (const p of this.peoes) { // não arranca nem vira para cima de quem está na passadeira
         if (p.e !== 'atravessa') continue; const a = p.em[0];
         if (a === r.de && dStop > -.4 && dStop < gap) { if (c.v * c.v / (2 * Math.max(.1, dStop)) < 7) { gap = Math.max(0, dStop); c.motivo = 'sinal'; } }
@@ -120,10 +150,11 @@ export class Mundo {
       }
       // modelo IDM
       const s0 = c.motivo === 'sinal' ? .4 : 1.3, dv = c.v - (c.motivo === 'obstáculo' ? lv : 0), ss = s0 + Math.max(0, c.v * 1.1 + c.v * dv / (2 * Math.sqrt(1.9 * 2.8)));
-      let a = 1.9 * (1 - Math.pow(c.v / v0, 4) - (gap < 900 ? (ss / Math.max(.15, gap)) ** 2 : 0)); a = Math.max(-8.5, a); c.a = a; c.v = Math.max(0, c.v + a * dt); if (gap < s0 * .9 && c.v < .6) c.v = 0;
-      c.s += c.v * dt; if (c.v < .4) { if (c.esp > 15 && !this.choques.length && c.s > r.stop + .5 && !c.fan) { c.fan = true; this.m.colisoes++; } c.esp += dt; c.tot += dt; parados++; } else c.esp = 0;
+      let a = 1.9 * (1 - Math.pow(c.v / v0, 4) - (gap < 900 ? (ss / Math.max(.15, gap)) ** 2 : 0)); a = Math.max(-8.5 + 3.5 * ch, a); c.a = a; c.v = Math.max(0, c.v + a * dt); if (gap < s0 * .9 && c.v < .6) c.v = 0;
+      c.s += c.v * dt; if (c.v < .4) { if (c.esp > 15 && !this.choques.length && c.s > r.stop + .5 && !c.fan && c.motivo !== 'barreira') { c.fan = true; this.m.colisoes++; } c.esp += dt; c.tot += dt; parados++; } else c.esp = 0;
     }
     this.m.esperaAtual = parados; if (confia) this.colidir();
+    if (this.G.depois) this.G.depois(this, dt);
     if (this.choques.length) { this.choques = this.choques.filter(q => t - q.t < 8); }
     this.carros = cs.filter(c => { if (!c.conta && c.s > c.r.jout + 2) { c.conta = true; this.m.passaram++; this.m.espera += c.tot; } return c.s - c.T.l < c.r.len - 1 && !(c.acid && t - c.acid > 8); });
     this.andar(dt);
@@ -134,6 +165,7 @@ export class Mundo {
     if (this.obst) for (const p of P) { if (p.e === 'atravessa') continue; for (const o of this.obst) { let dx = p.x - o[0], dy = p.y - o[1]; const R = o[2] + .3; if (Math.abs(dx) > R || Math.abs(dy) > R) continue; let d = Math.hypot(dx, dy); if (d >= R) continue; if (d < .01) { dx = .01; d = .01; } const g = p.mexe ? p.v * dt * .9 : 0; p.x = o[0] + dx / d * R; p.y = o[1] + dy / d * R; const tx = -dy / d, ty = dx / d, c = tx * Math.cos(p.rumo) + ty * Math.sin(p.rumo) >= 0 ? 1 : -1; p.x += tx * c * g; p.y += ty * c * g; } }
   }
   mover(p, dx, dy) { // quem espera ou anda no passeio nunca é empurrado para a estrada nem contra a parede
+    const { ARM, FAIXA, ladoK } = this.G;
     if (p.e !== 'atravessa') { const [a, l] = p.em, A = ARM[a], s = p.x * A.d[0] + p.y * A.d[1]; if (p.e === 'espera' || s > 17) { const o = (p.x * A.n[0] + p.y * A.n[1]) * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : f[0], max = f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
     p.x += dx; p.y += dy;
   }
@@ -147,12 +179,13 @@ export class Mundo {
     }
   }
   nascer(dt) {
-    const taxa = { S: .17, N: .1, E: .1 * this.fatorFT };
-    for (const de of ['S', 'N', 'E']) {
-      if ((this.prox[de] -= dt * this.trafego * taxa[de] / .15) > 0) continue;
-      const rs = ROTAS.filter(r => r.de === de), r = pick(rs, rs.map(r => r.w)); const i = r.i;
+    const G = this.G;
+    for (const de of G.entradas) {
+      const taxa = G.taxa[de] * (G.ARM[de].gp === 'FT' ? this.fatorFT : 1);
+      if ((this.prox[de] -= dt * this.trafego * taxa / .15) > 0) continue;
+      const rs = G.ROTAS.filter(r => r.de === de && !(G.fechada && G.fechada(this, r))); if (!rs.length) { this.prox[de] = 2; continue; } const r = pick(rs, rs.map(r => r.w)); const i = r.i;
       if (this.carros.some(c => c.r.de === de && c.r.i === i && c.s - c.T.l < 5)) { this.prox[de] = .8; continue; }
-      const tipo = (de === 'S' && r.para === 'N') || (de === 'N' && r.para === 'S') ? pick(['citadino', 'hatch', 'compacto', 'suv', 'sedan', 'van', 'taxi', 'bus'], [1.4, 3, 2.6, 2.6, 1, 2, 1.2, .9]) : pick(['citadino', 'hatch', 'compacto', 'suv', 'sedan', 'van', 'taxi'], [1.4, 3, 2.6, 2.6, 1, 1.8, 1]);
+      const nomes = Object.keys(FREQ), fq = Object.values(FREQ), tipo = G.sorteia ? G.sorteia(r, pick) : pick(r.bus ? [...nomes, 'bus'] : nomes, r.bus ? [...fq, r.bus * G.busPeso] : fq);
       const T = TIPOS[tipo], n = Math.ceil(T.l / 1.5), off = Array.from({ length: n + 1 }, (_, k) => .7 + (T.l - 1.4) * k / n);
       this.carros.push({ id: this.id++, r, tipo, T, s: 0, v: 7, v0: 7.4 + rnd() * 1.8, a: 0, esp: 0, tot: 0, cor: Math.floor(rnd() * 12), off, pts: off.map(() => [0, 0, 0, 0]) });
       this.prox[de] = 2.5 + rnd() * 8;
@@ -160,18 +193,19 @@ export class Mundo {
   }
   /* Peões */
   podeAtravessar(a, perto, te) {
-    const t = this.t, P = this.pe;
+    const t = this.t, P = this.pe, { ARM } = this.G;
     if (P.a === 'G') { const u = P.hist.filter(h => h.a === 'G').pop(), dura = u ? u.t1 - u.t0 : 0; return t - P.t0 < Math.max(5, dura - 3.5); } // já não entra no fim do verde
     if (P.a === 'R') return false;
-    const s = a === 'N' || a === 'S' ? this.sb : this.ft, m = s.modo(t); if (te < .8 || m === 'G' || m === 'Y') return false; // sem sinal próprio, olha para o dos carros
+    const s = ARM[a].gp === 'SB' ? this.sb : this.ft, m = s.modo(t); if (te < .8 || m === 'G' || m === 'Y') return false; // sem sinal próprio, olha para o dos carros
     if (m === 'R') { const v = t - s.t0, u = s.hist.filter(h => h.a === 'R').pop(), dura = u ? u.t1 - u.t0 : 9; return !perto && (v < dura - 6.5 || v > 25); } // só se der tempo até ao próximo verde
     return !perto;
   }
   andar(dt) {
-    const t = this.t, modoP = this.pe.a;
-    if ((this.proxP -= dt) < 0 && this.peoes.length < 34) {
-      const a = pick(['N', 'E', 'S', 'W'], [1, 1.2, 1.3, 1]), l = rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, this.t < 26 ? 24 + rnd() * 70 : 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
-      p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : 1.6 + rnd() * 3.4;
+    const t = this.t, modoP = this.pe.a, { ARM, CANTO, VOLTA, pt, espera, faixa, ladoK, cantoDe } = this.G, PE = this.G.peoes;
+    if ((this.proxP -= dt) < 0 && this.peoes.length < PE.max) {
+      const a = pick(PE.arms, PE.w), l = PE.lado ? PE.lado(a, rnd()) : rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, this.t < 26 ? 24 + rnd() * 70 : 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
+      if (ARM[a].cw == null) { const c = cantoDe(a, l), o = CANTO[c].find(x => x[0] !== a); p.alvo.push(pt(a, 21, k), [VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], [...espera(o[0], o[1], p.j)]); p.em = o; } // vem de um passeio sem passadeira
+      else { p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; } this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : ((PE.int ?? 1.6) + rnd() * (PE.intv ?? 3.4)) / this.fatorPeoes;
     }
     for (const p of this.peoes) {
       p.mexe = false;
@@ -189,7 +223,7 @@ export class Mundo {
           if (p.e === 'atravessa') { this.m.peoes++; p.resta--; }
           const [ar, l] = p.em; p.carregou = false; p.te = 0;
           if (p.resta > 0 && p.e !== 'atravessa') p.e = 'espera';
-          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; const k = faixa(ar, l, .65 + p.u * .35); p.alvo = [pt(ar, 19, k), pt(ar, 95, k)]; } }
+          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0 && ARM[o[0]].cw != null) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; let [sa, sl] = [ar, l]; if (this.G.saiOutro && rnd() < this.G.saiOutro && (!this.G.saidas || this.G.saidas.includes(o[0] + o[1]))) { [sa, sl] = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5]]; p.em = o; } else p.alvo = []; const k = faixa(sa, sl, .65 + p.u * .35); p.alvo.push(pt(sa, 19, k), pt(sa, 95, k)); } }
         }
         continue;
       }

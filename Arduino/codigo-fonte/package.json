@@ -1,11 +1,11 @@
 {
   "name": "cruzamento-do-bolhao",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "construir": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --outfile=app.js && node juntar.mjs",
-    "test": "node testes/compilador.mjs && node testes/transito.mjs"
+    "construir": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --loader:.bin=binary --outfile=app.js && node juntar.mjs",
+    "test": "node testes/compilador.mjs && node testes/estruturas.mjs && node testes/transito.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -18,6 +18,6 @@
     "@lezer/highlight": "^1.2.5",
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   }
 }
