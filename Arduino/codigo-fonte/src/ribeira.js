@@ -1,7 +1,7 @@
 // Cenário da Ribeira: cabeceira do tabuleiro inferior da Ponte Luís I, do lado do Porto.
 // Braços: Ponte (sul), Avenida Gustavo Eiffel (nascente) e Túnel da Ribeira (poente). O Cais da Ribeira fica a sudoeste.
 // Modelo didático com medidas aproximadas e distâncias encurtadas. O tabuleiro inferior só tem transportes públicos (autocarros
-// e táxis), bicicletas e peões. Os semáforos são uma proposta para a aula: o cruzamento real pode não os ter.
+// e táxis), bicicletas e peões. O cruzamento real não tem semáforos: os do simulador são um projeto imaginado para a aula.
 import { prepararGeo, U } from './mundo.js';
 
 export const RIBEIRA = prepararGeo({

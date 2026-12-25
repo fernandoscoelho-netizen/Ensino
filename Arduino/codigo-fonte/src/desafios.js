@@ -408,7 +408,7 @@ const ciclo2R = { t: 'A ponte e a avenida completam verde, amarelo e vermelho', 
 export const MISSOES_RIBEIRA = [
   {
     id: 'r1', nome: 'Ponte, avenida e turistas', curto: 'R1', conceito: 'Sequência, funções e arrays (revisão)', trafego: .7,
-    texto: 'À saída da Ponte Luís I, do lado do Porto, cruzam-se os autocarros e táxis da ponte com o trânsito da Avenida Gustavo Eiffel e do Túnel da Ribeira, e passam milhares de turistas a pé. O tabuleiro de baixo está reservado a peões, bicicletas e transportes públicos. Os semáforos deste cruzamento são uma proposta para a aula, por isso és tu que decides como funcionam. Faz o ciclo completo: ponte, avenida e uma fase só para peões em cada ciclo, sempre com tudo a vermelho entre fases.',
+    texto: 'À saída da Ponte Luís I, do lado do Porto, cruzam-se os autocarros e táxis da ponte com o trânsito da Avenida Gustavo Eiffel e do Túnel da Ribeira, e passam milhares de turistas a pé. O tabuleiro de baixo está reservado a peões, bicicletas e transportes públicos. Na realidade, este cruzamento não tem semáforos. Aqui és tu o projetista: imagina que a cidade te pediu uma proposta para os instalar. Faz o ciclo completo: ponte, avenida e uma fase só para peões em cada ciclo, sempre com tudo a vermelho entre fases.',
     dica: 'São seis fases: ponte verde, ponte amarelo, tudo vermelho, avenida verde, avenida amarelo, tudo vermelho. A fase dos peões (8 s ou mais) entra depois do último "tudo vermelho", seguida de mais 2 s com tudo vermelho para acabarem de atravessar.',
     codigo: ARR_R + LUZES_R + `
 void setup() {

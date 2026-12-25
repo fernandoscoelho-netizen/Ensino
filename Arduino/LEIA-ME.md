@@ -77,7 +77,7 @@ npm test
 
 ## Limites
 
-É um modelo didático. As ruas são planas, as fachadas são interpretações e os tempos não são os reais. Os semáforos da Ribeira são uma proposta para a aula: o cruzamento real pode não os ter.
+É um modelo didático. As ruas são planas, as fachadas são interpretações e os tempos não são os reais. O cruzamento da Ribeira não tem semáforos na realidade: os do simulador são um projeto imaginado para a aula.
 
 ## Créditos
 
