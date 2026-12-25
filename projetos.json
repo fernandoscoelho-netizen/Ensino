@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-25T19:47:35+00:00",
+  "gerado": "2026-12-25T22:38:37+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -9,7 +9,7 @@
         {
           "nome": "index.html",
           "caminho": "Arduino/index.html",
-          "tamanho": 6514497,
+          "tamanho": 6523686,
           "principal": true
         },
         {
@@ -20,7 +20,7 @@
         {
           "nome": "CREDITOS.md",
           "caminho": "Arduino/CREDITOS.md",
-          "tamanho": 2959
+          "tamanho": 3023
         },
         {
           "nome": "LEIA-ME.md",
