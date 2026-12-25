@@ -31,6 +31,10 @@ export function prepararGeo(G) {
   G.ladoK = (a, l) => (l > 0 ? ARM[a].kp : ARM[a].kn);
   G.cantoDe = (a, l) => Object.keys(CANTO).find(c => CANTO[c].some(x => x[0] === a && x[1] === l));
   G.espera = (a, l, j = 0) => pt(a, ARM[a].cw + j, G.ladoK(a, l) + l * (.9 + Math.abs(j) * .25));
+  // percurso até ao fim do passeio; se a rua entra num túnel, o peão segue pelo passeio do túnel
+  const TP = G.tunelPeoes || {};
+  G.fimPasseio = (a, l, k) => { const t = TP[a]; return t ? [G.pt(a, t.s0, k), G.pt(a, t.s1, l * t.o), G.pt(a, t.fim, l * t.o)] : [G.pt(a, 95, k)]; };
+  G.noPasseio = (a, l, k, s) => { const t = TP[a]; return !t || s <= t.s0 ? k : s >= t.s1 ? l * t.o : k + (l * t.o - k) * (s - t.s0) / (t.s1 - t.s0); };
   G.faixa = (a, l, u) => { const f = G.FAIXA[a + l]; return l * (f[0] + (f[1] - f[0]) * u); };
   G.VOLTA = {}; for (const c in CANTO) { const [[a, la], [b, lb]] = CANTO[c], p = pt(a, 0, G.ladoK(a, la)), q = pt(b, 0, G.ladoK(b, lb)), d = ARM[a].d, e = ARM[b].d, D = d[0] * e[1] - d[1] * e[0], t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / D, m = U(d[0] + e[0], d[1] + e[1]); G.VOLTA[c] = [p[0] + d[0] * t + m[0] * G.voltaDist[c], p[1] + d[1] * t + m[1] * G.voltaDist[c]]; }
   G.entradas = [...new Set(G.ROTAS.map(r => r.de))];
@@ -166,7 +170,7 @@ export class Mundo {
   }
   mover(p, dx, dy) { // quem espera ou anda no passeio nunca é empurrado para a estrada nem contra a parede
     const { ARM, FAIXA, ladoK } = this.G;
-    if (p.e !== 'atravessa') { const [a, l] = p.em, A = ARM[a], s = p.x * A.d[0] + p.y * A.d[1]; if (p.e === 'espera' || s > 17) { const o = (p.x * A.n[0] + p.y * A.n[1]) * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : f[0], max = f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
+    if (p.e !== 'atravessa') { const [a, l] = p.em, A = ARM[a], s = p.x * A.d[0] + p.y * A.d[1]; if (p.e === 'espera' || s > 17) { const o = (p.x * A.n[0] + p.y * A.n[1]) * l, v = (dx * A.n[0] + dy * A.n[1]) * l, f = FAIXA[a + l], tn = this.G.tunelPeoes?.[a], dt = tn && s > tn.s0 - .5, min = p.e === 'espera' ? Math.abs(ladoK(a, l)) + .65 : dt ? tn.o - .12 : f[0], max = dt && s > tn.s1 - 1 ? tn.o + .15 : f[1] + .1; if ((v < 0 && o + v < min) || (v > 0 && o + v > max)) { dx -= v * l * A.n[0]; dy -= v * l * A.n[1]; } if (p.e === 'espera') { const w = dx * A.d[0] + dy * A.d[1]; if (Math.abs(s + w - A.cw) > 2 && Math.abs(s + w - A.cw) > Math.abs(s - A.cw)) { dx -= w * A.d[0]; dy -= w * A.d[1]; } } } }
     p.x += dx; p.y += dy;
   }
   colidir() { // contacto entre carros de ruas diferentes
@@ -203,7 +207,8 @@ export class Mundo {
   andar(dt) {
     const t = this.t, modoP = this.pe.a, { ARM, CANTO, VOLTA, pt, espera, faixa, ladoK, cantoDe } = this.G, PE = this.G.peoes;
     if ((this.proxP -= dt) < 0 && this.peoes.length < PE.max) {
-      const a = pick(PE.arms, PE.w), l = PE.lado ? PE.lado(a, rnd()) : rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const p0 = pt(a, this.t < 26 ? 24 + rnd() * 70 : 95, k); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
+      const a = pick(PE.arms, PE.w), l = PE.lado ? PE.lado(a, rnd()) : rnd() < .5 ? 1 : -1; const u = rnd(), k = faixa(a, l, u * .35); const fimS = this.G.tunelPeoes?.[a]?.fim || 95, s0 = this.t < 26 ? 24 + rnd() * (fimS - 25) : fimS, p0 = pt(a, s0, this.G.noPasseio(a, l, k, s0)); const p = { u, id: this.id++, x: p0[0], y: p0[1], v: 1.15 + rnd() * .4, f: rnd() * 6, cor: Math.floor(rnd() * 1e6), alt: .92 + rnd() * .16, resta: 1 + (rnd() < .4 ? 1 : 0), alvo: [], e: 'anda', rumo: 0, j: (rnd() - .5) * 2.2 };
+      { const t = this.G.tunelPeoes?.[a]; if (t && s0 > t.s1) p.alvo.push(pt(a, t.s1, l * t.o)); if (t && s0 > t.s0) p.alvo.push(pt(a, t.s0, k)); }
       if (ARM[a].cw == null) { const c = cantoDe(a, l), o = CANTO[c].find(x => x[0] !== a); p.alvo.push(pt(a, 21, k), [VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], [...espera(o[0], o[1], p.j)]); p.em = o; } // vem de um passeio sem passadeira
       else { p.alvo.push(pt(a, 21, k), [...espera(a, l, p.j)]); p.em = [a, l]; } this.peoes.push(p); this.proxP = this.t < 26 ? 1.1 : ((PE.int ?? 1.6) + rnd() * (PE.intv ?? 3.4)) / this.fatorPeoes;
     }
@@ -212,7 +217,7 @@ export class Mundo {
       if (p.e === 'espera') {
         const perto = this.carros.some(c => { const q = c.pts[0], A = ARM[p.em[0]], d = q[0] * A.d[0] + q[1] * A.d[1], o = Math.abs(q[0] * A.n[0] + q[1] * A.n[1]); return o < 7 && d > 0 && Math.abs(d - A.cw) < 13 && c.v > .5; });
         p.te += dt; const colado = this.carros.some(c => { const A = ARM[p.em[0]]; return c.v > .8 && c.pts.some(q => Math.abs(q[0] * A.n[0] + q[1] * A.n[1]) < 7 && Math.abs(q[0] * A.d[0] + q[1] * A.d[1] - A.cw) < 4.5); });
-        if (!colado && p.te > 30 + p.j * 5 && modoP !== 'G' && !this.botao) { const [a, l] = p.em, k = faixa(a, l, .65 + p.u * .35); p.e = 'sai'; p.alvo = [pt(a, 19, k), pt(a, 95, k)]; } // desiste e segue caminho
+        if (!colado && p.te > 30 + p.j * 5 && modoP !== 'G' && !this.botao) { const [a, l] = p.em, k = faixa(a, l, .65 + p.u * .35); p.e = 'sai'; p.alvo = [pt(a, 19, k), ...this.G.fimPasseio(a, l, k)]; } // desiste e segue caminho
         else if (!colado && this.podeAtravessar(p.em[0], perto, p.te)) { p.e = 'atravessa'; const [a, l] = p.em; p.alvo = [pt(a, ARM[a].cw + p.j * .8, ladoK(a, l) - l * .2), pt(a, ARM[a].cw + p.j * .8, ladoK(a, -l) + l * .2), espera(a, -l, p.j)]; p.em = [a, -l]; } else { const A = ARM[p.em[0]]; p.rumo = Math.atan2(-A.n[1] * p.em[1], -A.n[0] * p.em[1]); if (this.autoPeoes && !p.carregou && p.te > 1 && modoP === 'R') { p.carregou = true; if (rnd() < this.pPeao) this.premir(.25, 'peão'); } continue; }
       }
       const a = p.alvo[0]; const dx = a[0] - p.x, dy = a[1] - p.y, d = Math.hypot(dx, dy), v = p.v * (p.e === 'atravessa' && modoP !== 'G' ? 1.5 : 1);
@@ -223,13 +228,14 @@ export class Mundo {
           if (p.e === 'atravessa') { this.m.peoes++; p.resta--; }
           const [ar, l] = p.em; p.carregou = false; p.te = 0;
           if (p.resta > 0 && p.e !== 'atravessa') p.e = 'espera';
-          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0 && ARM[o[0]].cw != null) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; let [sa, sl] = [ar, l]; if (this.G.saiOutro && rnd() < this.G.saiOutro && (!this.G.saidas || this.G.saidas.includes(o[0] + o[1]))) { [sa, sl] = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5]]; p.em = o; } else p.alvo = []; const k = faixa(sa, sl, .65 + p.u * .35); p.alvo.push(pt(sa, 19, k), pt(sa, 95, k)); } }
+          else { const c = cantoDe(ar, l), o = CANTO[c].find(x => x[0] !== ar); if (p.resta > 0 && ARM[o[0]].cw != null) { p.e = 'anda'; p.em = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5], espera(o[0], o[1], p.j)]; } else { p.e = 'sai'; let [sa, sl] = [ar, l]; if (this.G.saiOutro && rnd() < this.G.saiOutro && (!this.G.saidas || this.G.saidas.includes(o[0] + o[1]))) { [sa, sl] = o; p.alvo = [[VOLTA[c][0] + (p.u - .5) * .7, VOLTA[c][1] + (p.u - .5) * .5]]; p.em = o; } else p.alvo = []; const k = faixa(sa, sl, .65 + p.u * .35); p.alvo.push(pt(sa, this.G.entraPasseio?.[sa] ?? 19, k), ...this.G.fimPasseio(sa, sl, k)); } }
         }
         continue;
       }
       if (p.e === 'atravessa') { const fx = p.x + dx / d * .55, fy = p.y + dy / d * .55; if (this.carros.some(c => Math.abs(c.pts[0][0] - p.x) < 14 && Math.abs(c.pts[0][1] - p.y) < 14 && c.pts.some(q => { const a = Math.hypot(q[0] - fx, q[1] - fy); return a < c.T.w / 2 + .42 && a < Math.hypot(q[0] - p.x, q[1] - p.y); }))) { p.rumo = Math.atan2(dy, dx); continue; } } // não caminha contra um carro
       p.x += dx / d * v * dt; p.y += dy / d * v * dt; p.rumo = Math.atan2(dy, dx); p.mexe = true; p.f += v * dt * 4.2;
     }
-    this.desviar(dt); this.peoes = this.peoes.filter(p => !p.fim);
+    this.desviar(dt); for (const a in this.G.tunelPeoes || {}) { const t = this.G.tunelPeoes[a], A = ARM[a]; for (const p of this.peoes) { const s = p.x * A.d[0] + p.y * A.d[1]; if (s < t.s1 || p.em[0] !== a) continue; const o = p.x * A.n[0] + p.y * A.n[1], q = Math.sign(o) * Math.max(t.o - .28, Math.min(t.o + .16, Math.abs(o))) - o; p.x += q * A.n[0]; p.y += q * A.n[1]; } } // no túnel, ninguém sai do passeio
+    this.peoes = this.peoes.filter(p => !p.fim);
   }
 }
