@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-29T12:58:01+00:00",
+  "gerado": "2026-12-29T14:51:07+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -438,7 +438,7 @@
         {
           "nome": "index.html",
           "caminho": "Programação/index.html",
-          "tamanho": 2322034
+          "tamanho": 2322057
         }
       ],
       "principal": "Programação/index.html",
