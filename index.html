@@ -331,7 +331,7 @@ let projects=[
   {repo:'Jogos_IA',title:'Hora IA',path:'HoraIA/index.html',topic:'Ensinar',tipo:'Missões',nivel:'Inteligência artificial',tec:['Three.js'],desc:'Missão IA: sete bairros de uma cidade 3D para descobrir o que é e como se usa a inteligência artificial.'},
   {repo:'Jogos_IA',title:'Segurança em Rede',path:'Seguranca/index.html',topic:'Ensinar',tipo:'Jogo de cartas',nivel:'Segurança de redes',tec:['Three.js'],desc:'Duelo de Firewalls: defende a tua rede e ataca a do adversário, contra o computador, um colega ou em torneio.'},
   {repo:'Jogos_IA',title:'San Juan WRO2026',path:'sanjuan/index.html',topic:'Outros',tipo:'Exploração 3D',nivel:'WRO 2026',tec:['Three.js'],desc:'A Final Internacional da WRO 2026 em San Juan, Porto Rico: quatro locais, quatro provas.'},
-  {repo:'Jogos_IA',title:'Centro de Operações',path:'Centro_de_Operacoes/index.html',topic:'Outros',tipo:'Missões',nivel:'HTML, CSS e JavaScript',tec:['Three.js'],desc:'Lançamento, órbita e uma estação espacial para reparar: 20 missões resolvidas com código a sério.'},
+  {repo:'Jogos_IA',title:'Centro de Operações',path:'Centro_de_Operacoes/index.html',topic:'Outros',tipo:'Missões',nivel:'HTML, CSS e JavaScript',tec:['Three.js'],desc:'Lançamento, órbita e uma estação espacial para reparar: 20 missões resolvidas com código a sério. Treino livre ou avaliação com nota e relatório em PDF.'},
   {repo:'Jogos_IA',title:'Ilha dos Blocos',path:'Ilha_dos_Blocos/index.html',topic:'Outros',tipo:'Missões',nivel:'HTML, CSS, Flexbox e JavaScript',tec:['Three.js','Bootstrap'],desc:'20 desafios de código para reconstruir a ilha e acender o farol. Versão livre ou avaliação com nota e relatório em PDF.'},
   {repo:'Jogos_IA',title:'Linha 20 — São João no Porto',path:'Linha_20/index.html',topic:'Outros',tipo:'Missões',nivel:'HTML, CSS, Flexbox e JavaScript',tec:['Three.js','Bootstrap'],desc:'20 missões de código para reparar os painéis do Porto e abrir a festa de São João. Cidade em 3D, treino livre ou avaliação com nota e relatório em PDF.'}
 ];
@@ -343,6 +343,9 @@ const extras={
   'CTE Online — Interface Aberta':[['Professor','CTE_Explorar/cte-online-professor.html']],
   'CTE AERT3':[['Ficheiro único','CTE_AERT3/Jogo_CTE_AERT3.html']],
   'Braço Lab vPro 3':[['vPro 2','BracoLAB/Braco-Lab-vpro2.html'],['Offline','BracoLAB/braco-lab-vpro3-offline.html']],
+  'Centro de Operações':[['Avaliação','Centro_de_Operacoes/index.html#avaliacao']],
+  'Ilha dos Blocos':[['Avaliação','Ilha_dos_Blocos/index.html#avaliacao']],
+  'Linha 20 — São João no Porto':[['Avaliação','Linha_20/index.html#avaliacao']],
   'WRO Lab 3':[['Double Tennis','WRO-LAB.3/WRO-Double-Tennis.html'],['Smart Warehouse','WRO-LAB.3/WRO-Smart-Warehouse.html']],
   'Largo da Sé, 1756':[['Lisboa em Azulejo 3D','Pao_por_Deus/Lisboa_em_Azulejo_3D_offline.html']],
   'Arquivo 1914':[['Guia','Arquivo1914/GUIA.html']],
@@ -358,7 +361,7 @@ const extras={
    UTILITÁRIOS
    ============================================================ */
 const $=s=>document.querySelector(s);
-const enc=path=>path.split('/').map(encodeURIComponent).join('/');
+const enc=path=>{const [,f,h='']=/^(.*?)(#[\w-]+)?$/.exec(path);return f.split('/').map(encodeURIComponent).join('/')+h}; // guarda a âncora final, como #avaliacao
 const url=(p,path=p.path)=>'https://'+owner+'.github.io/'+p.repo+'/'+enc(path);
 const srcUrl=p=>'https://github.com/'+owner+'/'+p.repo+(p.src?'/tree/main/'+enc(p.src):'/blob/main/'+enc(p.path));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
