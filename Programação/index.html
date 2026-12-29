@@ -10104,6 +10104,19 @@ void main() {
         cpp: "grua.destinoCamiao()",
         d: 'Cidade para onde vai o camião de um cais (T1 a T3) ou "nenhum" se o cais estiver vazio.',
       },
+      limite_camiao: {
+        w: "port",
+        n: 1,
+        py: "grua.limite_camiao()",
+        cpp: "grua.limiteCamiao()",
+        d: "Peso máximo, em toneladas, para o camião de um cais (T1 a T3).",
+      },
+      prazo_contentor: {
+        w: "port",
+        py: 'grua.le_etiqueta()["prazo"]',
+        cpp: "grua.leEtiqueta().prazo",
+        d: "Horas que faltam para entregar o contentor agarrado (ou do topo da posição atual).",
+      },
     },
     rc = Object.fromEntries(Object.entries(Pt).map(([i, e]) => [e.py, i])),
     ao = {};
@@ -10372,14 +10385,14 @@ void main() {
         if (s === "grua.le_etiqueta") {
           (this.isOp("[") ||
             this.err(
-              'Usa grua.le_etiqueta()["destino"] ou grua.le_etiqueta()["peso"].',
+              'Usa grua.le_etiqueta()["destino"], ["peso"] ou ["prazo"].',
             ),
             this.next());
           let o = this.next();
           (this.expect("]"),
-            (!o || o.k !== "str" || !["destino", "peso"].includes(o.v)) &&
-              this.err('A etiqueta só tem "destino" e "peso".'));
-          let c = o.v === "destino" ? "destino_contentor" : "peso_contentor";
+            (!o || o.k !== "str" || !["destino", "peso", "prazo"].includes(o.v)) &&
+              this.err('A etiqueta só tem "destino", "peso" e "prazo".'));
+          let c = o.v + "_contentor";
           return (this.checkWorld("port", s), { t: "fn", name: c, args: [] });
         }
         let a = ao[s];
@@ -11233,6 +11246,8 @@ void main() {
     distancia_direita: "int",
     distancia_angulo: "int",
     destino_camiao: "string",
+    limite_camiao: "int",
+    prazo_contentor: "int",
     cor: "string",
     destino_contentor: "string",
     peso_contentor: "int",
@@ -12026,8 +12041,8 @@ void main() {
         if ((nm === "double" || nm === "float") && a.length === 1)
           return { x: a[0].x, ty: "double" };
         if (nm === "grua.leEtiqueta") {
-          if (!(isOp(".") && (isName("destino", 1) || isName("peso", 1))))
-            err("Usa grua.leEtiqueta().destino ou grua.leEtiqueta().peso.");
+          if (!(isOp(".") && (isName("destino", 1) || isName("peso", 1) || isName("prazo", 1))))
+            err("Usa grua.leEtiqueta().destino, .peso ou .prazo.");
           next();
           let f = next().v;
           chk("port", nm);
@@ -12036,7 +12051,7 @@ void main() {
                 x: { t: "fn", name: "destino_contentor", args: [] },
                 ty: "string",
               }
-            : { x: { t: "fn", name: "peso_contentor", args: [] }, ty: "int" };
+            : { x: { t: "fn", name: f + "_contentor", args: [] }, ty: "int" };
         }
         if (/\.(size|length)$/.test(nm) && a.length === 0) {
           let v = nm.replace(/\.(size|length)$/, "");
@@ -15121,7 +15136,8 @@ return V5L.banners;
         o.add(m);
       }
   Lt(o);
-  o.userData = { dest: i.dest, peso: i.peso, id: i.id, origin: i.slot, tag: i.tag };
+  i.prazo && o.add(V6P.tag(i.prazo));
+  o.userData = { dest: i.dest, peso: i.peso, prazo: i.prazo, id: i.id, origin: i.slot, tag: i.tag };
   return o;
 }
   var kt = { XS: 31, L: 64, B: 6, KEEL: -2.8, TOP: 3.2 };
@@ -16158,9 +16174,9 @@ V6P.routes = () => {
   return q;
 };
 /* placa de destino por cima da cabina */
-V6P.sign = (txt) => {
+V6P.sign = (txt, col) => {
   const t = pt(256, 80, (g, w, h) => {
-      g.fillStyle = V6P.CITY[txt] || "#3b4a63";
+      g.fillStyle = col || V6P.CITY[txt] || "#3b4a63";
       g.beginPath();
       g.roundRect(3, 3, w - 6, h - 6, 20);
       g.fill();
@@ -16177,6 +16193,13 @@ V6P.sign = (txt) => {
   s.scale.set(6.4, 2, 1);
   s.position.set(0.4, 5.9, 0);
   s.renderOrder = 8;
+  return s;
+};
+/* etiqueta do prazo por cima do contentor: vermelha até 24 h */
+V6P.tag = (h) => {
+  const s = V6P.sign(h + " h", h <= 24 ? "#d8362a" : "#55606e");
+  s.scale.set(3.6, 1.12, 1);
+  s.position.set(0, bn / 2 + 0.95, 0);
   return s;
 };
 /* camião articulado: trator e semirreboque ligados no pino (origem) */
@@ -16225,7 +16248,9 @@ V6P.Fleet = class {
     this.rtgT = 0;
   }
   spawn(route, s, o = {}) {
-    let m = this.pool.pop();
+    const pi = o.color ? this.pool.findIndex((q) => q.color === o.color) : this.pool.length - 1;
+    let m = pi >= 0 ? this.pool.splice(pi, 1)[0] : null;
+    if (!m && o.color) (m = V6P.truck(o.color)), (m.color = o.color);
     if (!m) m = V6P.truck(["#f3f4f2", "#1f5fd6", "#c8372d", "#2f8f57", "#e07b12", "#39424f"][this.n++ % 6]);
     const t = { ...m, route, path: this.R[route], s, v: o.v ?? 9, wait: 0, stuck: 0, free: 0, load: null, done: !1, gated: s > this.R[route].gate, ...o };
     this.w.scene.add(m.tr, m.rb);
@@ -16247,7 +16272,7 @@ V6P.Fleet = class {
     t.sign && (t.tr.remove(t.sign), t.sign.material.map.dispose(), t.sign.material.dispose());
     t.load && t.rb.remove(t.load);
     this.list.splice(this.list.indexOf(t), 1);
-    this.pool.push({ tr: t.tr, rb: t.rb, wheels: t.wheels });
+    this.pool.push({ tr: t.tr, rb: t.rb, wheels: t.wheels, color: t.color });
   }
   give(t, box) {
     t.load = box;
@@ -16306,6 +16331,8 @@ V6P.Fleet = class {
           else t.merged = !0;
         }
       }
+      // sair do cais: deixa passar os camiões que vêm para outro cais
+      if (t.bay && t.done && t.s < P0.stop + 1.5 && this.list.some((o) => o.arr && o.bay !== t.bay && V6P.BX[o.bay] > V6P.BX[t.bay] && o.x > t.x - 40 && o.x < t.x + 15 && this.R[o.bay].stop - o.s > 0.5)) stop = Math.min(stop, Math.max(0, P0.stop - t.s));
       // distância ao veículo da frente
       if (t.free > 0) t.free -= dt;
       else
@@ -16378,7 +16405,8 @@ V6P.Fleet = class {
       const left = b.ready - w.tw.simTime;
       if (!b.v) {
         if (left > 70) continue;
-        b.v = this.spawn(k, 0, { v: 0, dest: b.q[b.i].dest, bay: k, gated: !0, arr: b });
+        b.v = this.spawn(k, 0, { v: 0, dest: b.q[b.i].dest, bay: k, gated: !0, arr: b, color: b.q[b.i].color });
+        b.q[b.i].box && this.give(b.v, b.q[b.i].box);
       }
       const t = b.v,
         d = left <= 0 ? 0 : left < 4.25 ? left * left * 0.94 : 17 + 8 * (left - 4.25),
@@ -17402,6 +17430,7 @@ NX.snd = {
         (this.windCfg = e.wind || { base: 12, amp: 4, ph: 0.7 }),
         (this.stats = { moves: 0, ops: 0, unsafe: 0, cmds: 0 }),
         (this.printed = []),
+        (this.log = []),
         (this.events = []),
         this.lockLeds.forEach((t) => t.material.color.set("#ff3b30")),
         (this.marker.visible = !1),
@@ -17415,7 +17444,9 @@ NX.snd = {
     this.fleet && this.fleet.clearBays();
     if (!cfg.trucks) return;
     this.bays = {};
-    for (const [k, q] of Object.entries(cfg.trucks)) this.bays[k] = { q: q.map((d, j) => (typeof d == "string" ? { dest: d, at: 0 } : d)), i: 0, ready: 0 };
+    for (const [k, q] of Object.entries(cfg.trucks)) this.bays[k] = { q: q.map((d) => (typeof d == "string" ? { dest: d, at: 0 } : { ...d })), i: 0, ready: 0 };
+    // camiões que trazem carga para o navio
+    for (const b of Object.values(this.bays)) for (const d of b.q) d.cargo && ((d.box = Kl(d.cargo, d.cargo.colorIndex || 0)), (d.box.userData.isCargo = !0));
     for (const b of Object.values(this.bays)) b.ready = b.q.length ? b.q[0].at || 0 : 1 / 0;
   }
   /* camião encostado neste momento (ou null) */
@@ -17423,11 +17454,29 @@ NX.snd = {
     const b = this.bays && this.bays[k];
     return b && b.i < b.q.length && this.tw.simTime >= b.ready ? b.q[b.i] : null;
   }
+  /* contentor que o camião encostado traz para embarcar (ou null) */
+  cargoAt(k) {
+    const t = this.truckAt(k);
+    return (t && t.box) || null;
+  }
+  sentTo(k) {
+    return this.delivered.reduce((s, d) => s + (d.bay === k ? d.peso : 0), 0);
+  }
+  /* a grua vai buscar a carga: em modo rápido não há camião desenhado */
+  takeCargo(k) {
+    const t = this.truckAt(k),
+      v = this.bays[k].v,
+      box = t.box;
+    if (v) v.load = null;
+    else this.boxGroup.add(box), box.position.set(V6P.BX[k], Wt + 1.36 + bn / 2, V6P.BAYZ), box.rotation.set(0, 0, 0);
+    t.box = null;
+    return box;
+  }
   depart(k, box) {
     const b = this.bays[k],
       t = b.q[b.i];
     this.stacks[k] = [];
-    this.delivered.push({ bay: k, truck: t.dest, dest: box.userData.dest, peso: box.userData.peso, id: box.userData.id, ok: box.userData.dest === t.dest, wind: this.wind() });
+    box && this.delivered.push({ bay: k, truck: t.dest, dest: box.userData.dest, peso: box.userData.peso, id: box.userData.id, ok: box.userData.dest === t.dest, wind: this.wind() });
     b.i++;
     b.ready = b.i < b.q.length ? Math.max(b.q[b.i].at || 0, this.tw.simTime + 14) : 1 / 0;
     if (b.v) {
@@ -17521,25 +17570,31 @@ NX.snd = {
           return this.wind();
         case "contentores_em": {
           let s = this.slotPos(t[0], n);
-          return this.stacks[s.key].length;
+          return s.key[0] === "T" ? (this.cargoAt(s.key) ? 1 : 0) : this.stacks[s.key].length;
         }
         case "contentores_no_navio":
           return Object.entries(this.stacks)
             .filter(([s]) => s[0] === "N")
             .reduce((s, [, r]) => s + r.length, 0);
+        case "limite_camiao": {
+          let s = String(t[0]).toUpperCase().trim();
+          if (!(s in V6P.BX)) throw new dt(`Cais de carga desconhecido «${t[0]}». Usa "T1", "T2" ou "T3".`, n);
+          return (this.cfg.lim && this.cfg.lim[s]) || 30;
+        }
         case "destino_contentor":
+        case "prazo_contentor":
         case "peso_contentor": {
           let s = this.held;
           if (!s && this.st.at) {
             let r = this.stacks[this.st.at];
-            s = r[r.length - 1];
+            s = this.st.at[0] === "T" ? this.cargoAt(this.st.at) : r[r.length - 1];
           }
           if (!s)
             throw new dt(
               "Não há contentor para ler: agarra um ou vai até uma posição com contentores.",
               n,
             );
-          return e === "destino_contentor" ? s.userData.dest : s.userData.peso;
+          return e === "destino_contentor" ? s.userData.dest : e === "prazo_contentor" ? s.userData.prazo || 72 : s.userData.peso;
         }
       }
       throw new dt(`A função «${e}» não existe no porto.`, n);
@@ -17595,8 +17650,10 @@ NX.snd = {
           "Primeiro leva a grua a uma posição com mover_para().",
           e,
         );
-      if (this.st.at[0] === "T") throw new dt("Nos cais de carga só se pousam contentores: o camião leva-os logo que os recebe.", e);
-      let t = this.stacks[this.st.at];
+      const bay = this.st.at[0] === "T" ? this.st.at : null;
+      if (bay && !this.truckAt(bay)) throw new dt(`Não há nenhum camião em ${bay}.`, e);
+      if (bay && !this.cargoAt(bay)) throw new dt("Este camião veio buscar carga: não traz nenhum contentor.", e);
+      let t = bay ? [this.takeCargo(bay)] : this.stacks[this.st.at];
       if (!t.length)
         throw new dt(`Não há nenhum contentor em ${this.st.at}.`, e);
       (this.checkWind(e, "agarrar"),
@@ -17619,6 +17676,7 @@ NX.snd = {
         (this.held = n),
         this.lockLeds.forEach((o) => o.material.color.set("#38e07a")),
         await this.tw.add(0.3, () => {}),
+        bay && (await this.hoist(9.5), this.depart(bay)),
         await this.hoist(Za),
         (this.settle = !1),
         this.drawTower());
@@ -17633,6 +17691,12 @@ NX.snd = {
         );
       let t = this.stacks[this.st.at];
       if (this.st.at[0] === "T" && !this.truckAt(this.st.at)) throw new dt(`Não há nenhum camião em ${this.st.at}. Verifica com destino_camiao("${this.st.at}") antes de largar.`, e);
+      if (this.st.at[0] === "T") {
+        if (this.cargoAt(this.st.at)) throw new dt(`O camião em ${this.st.at} ainda tem carga em cima. Agarra primeiro o contentor que ele traz.`, e);
+        const lim = this.cfg.lim && this.cfg.lim[this.st.at],
+          sum = this.sentTo(this.st.at) + this.held.userData.peso;
+        if (lim && sum > lim) throw new dt(`Peso a mais: com este contentor eram ${sum} t e o limite é ${lim} t.`, e);
+      }
       if (t.length >= 3)
         throw new dt(
           `A pilha ${this.st.at} já tem 3 contentores (máximo).`,
@@ -17653,7 +17717,7 @@ NX.snd = {
       NX.snd.clunk();
       let r = n.position.clone(),
         a = n.rotation.clone();
-      (t.push(n), this.placeBox(n, s, t.length - 1));
+      (t.push(n), this.placeBox(n, s, t.length - 1), this.log.push({ slot: s, ...n.userData }));
       let o = n.position.clone();
       (n.position.copy(r),
         n.rotation.copy(a),
@@ -19488,6 +19552,8 @@ FIM`,
             r("vento"),
             r("contentores_em", '"N1"'),
             r("destino_camiao", '"T1"'),
+            r("limite_camiao", '"T1"'),
+            r("prazo_contentor"),
             r("contentores_no_navio"),
           ],
         }));
@@ -20046,7 +20112,7 @@ FIM`,
                   .filter(([, ke]) => ke.w === l.m.world)
                   .map(
                     ([ke, Tt]) =>
-                      `<button data-q="${r(ke + "(" + (Tt.n ? ({ distancia_angulo: "45", destino_camiao: '"T1"' }[ke] || '"N1"') : "") + ")")}">${ke}()</button>`,
+                      `<button data-q="${r(ke + "(" + (Tt.n ? ({ distancia_angulo: "45", destino_camiao: '"T1"', limite_camiao: '"T1"' }[ke] || '"N1"') : "") + ")")}">${ke}()</button>`,
                   )
                   .join("")
               : "";
@@ -21066,6 +21132,7 @@ FIM`,
         mover_para: [str("N1")],
         contentores_em: [str("N1")],
         destino_camiao: [str("T1")],
+        limite_camiao: [str("T1")],
         distancia_angulo: [num(45)],
         luz: [str("verde")],
         arredondar: [num(3.6)],
@@ -22908,7 +22975,7 @@ FIM`,
         world: "port",
         mod: 5,
         title: "Turno completo",
-        concepts: ["pesquisa", "variável de controlo", "desafio final"],
+        concepts: ["pesquisa", "variável de controlo", "desafio"],
         text: "Chegaram 6 contentores, mas só há <b>3 camiões</b>. Se houver um camião para a cidade do contentor, carrega-o nesse camião. Se não houver, guarda o contentor no parque, na fila A: o de N1 em A1, o de N2 em A2 e assim por diante. No fim, mostra quantos contentores foram expedidos.",
         starter: `INÍCIO
   PARA i DE 1 ATÉ 6 FAZER
@@ -22960,6 +23027,243 @@ FIM`,
         },
         star2: { label: "Funciona em 5 variações", variations: !0 },
         star3: { label: "Mostra quantos expediu", test: (w) => lastNum(w) === w.delivered.length },
+      },
+      {
+        id: "cam-5",
+        world: "port",
+        mod: 5,
+        title: "Fila de camiões",
+        concepts: ["ordem de chegada", "pesquisa com ENQUANTO"],
+        text: 'Os camiões chegam ao cais <b>T1</b> um a um e têm de ser atendidos <b>por ordem de chegada</b>. Cada um vai para uma cidade diferente, e o contentor dessa cidade pode estar em qualquer posição de N1 a N4. Para cada camião, espera que encoste, lê o destino e procura o contentor certo no navio. As posições já descarregadas ficam vazias: confirma com <code>contentores_em("N" + j)</code> antes de ler.',
+        starter: `INÍCIO
+  PARA i DE 1 ATÉ 4 FAZER
+    ENQUANTO destino_camiao("T1") = "nenhum" FAZER
+      esperar(1)
+    FIM ENQUANTO
+    mover_para("N" + i)
+    agarrar()
+    mover_para("T1")
+    largar()
+  FIM PARA
+FIM`,
+        solution: `INÍCIO
+  PARA i DE 1 ATÉ 4 FAZER
+    ENQUANTO destino_camiao("T1") = "nenhum" FAZER
+      esperar(1)
+    FIM ENQUANTO
+    cidade ← destino_camiao("T1")
+    j ← 1
+    mover_para("N1")
+    ENQUANTO contentores_em("N" + j) = 0 OU destino_contentor() ≠ cidade FAZER
+      j ← j + 1
+      mover_para("N" + j)
+    FIM ENQUANTO
+    agarrar()
+    mover_para("T1")
+    largar()
+    ESCREVER i, cidade
+  FIM PARA
+FIM`,
+        hints: ["Guarda a cidade do camião numa variável antes de ires ao navio.", 'Repete ENQUANTO a posição estiver vazia OU o destino for diferente: soma 1 a j e vai para "N" + j. Quando o ciclo acaba, a grua está por cima do contentor certo.'],
+        variations: 5,
+        setup: (i) => {
+          const c = perm(i + 21, CID).slice(0, 4),
+            r = i % 2 ? [c[2], c[0], c[3], c[1]] : [c[1], c[3], c[0], c[2]]; // a ordem de chegada nunca é a do navio
+          return { containers: ti(91 + i, 4, null, null, c), trucks: { T1: r.map((d, k) => ({ dest: d, at: k ? 0 : 5 + (i ? RI(i, 15, 0, 6) : 0) })) } };
+        },
+        check: (w) =>
+          okTrucks(w)
+            ? { ok: !1, msg: okTrucks(w) }
+            : w.delivered.length === 4
+              ? { ok: !0, msg: "Os 4 camiões foram atendidos por ordem de chegada." }
+              : { ok: !1, msg: `Foram atendidos ${w.delivered.length} de 4 camiões.` },
+        star2: { label: "Funciona em 5 variações", variations: !0 },
+        star3: { label: "Até 14 movimentos", test: (w) => w.stats.moves <= 14 },
+      },
+      {
+        id: "cam-6",
+        world: "port",
+        mod: 5,
+        title: "Peso máximo",
+        concepts: ["totalizador", "condição com E", "constante"],
+        text: 'O camião de Braga faz várias viagens entre o cais <b>T1</b> e o armazém, mas em cada turno só pode levar o peso indicado por <code>limite_camiao("T1")</code>, que <b>muda em cada execução</b>. Carrega os contentores por ordem (N1, N2, …), soma os pesos e <b>para antes</b> de passar o limite. O primeiro que não couber fica no navio, tal como os seguintes.',
+        starter: `INÍCIO
+  PARA i DE 1 ATÉ 6 FAZER
+    mover_para("N" + i)
+    agarrar()
+    mover_para("T1")
+    ENQUANTO destino_camiao("T1") = "nenhum" FAZER
+      esperar(1)
+    FIM ENQUANTO
+    largar()
+  FIM PARA
+FIM`,
+        solution: `INÍCIO
+  CONSTANTE LIMITE ← limite_camiao("T1")
+  total ← 0
+  i ← 1
+  mover_para("N1")
+  ENQUANTO i <= 6 E total + peso_contentor() <= LIMITE FAZER
+    total ← total + peso_contentor()
+    agarrar()
+    mover_para("T1")
+    ENQUANTO destino_camiao("T1") = "nenhum" FAZER
+      esperar(1)
+    FIM ENQUANTO
+    largar()
+    i ← i + 1
+    mover_para("N" + i)
+  FIM ENQUANTO
+  ESCREVER "Toneladas:", total
+FIM`,
+        hints: ["peso_contentor() também lê o contentor que está por baixo da grua: podes decidir antes de o agarrar.", "A condição do ciclo junta duas perguntas: ainda há contentores E o próximo ainda cabe no total?"],
+        variations: 5,
+        setup: (i) => {
+          const c = ti(121 + i, 6, null, null, Array(6).fill("Braga")),
+            k = 3 + (i % 2),
+            s = c.slice(0, k).reduce((q, d) => q + d.peso, 0);
+          return { containers: c, lim: { T1: s + RI(i, 16, 0, c[k].peso - 1) }, lev: k, trucks: { T1: Array.from({ length: 6 }, (_, q) => ({ dest: "Braga", at: q ? 0 : 12, color: "#1f5fd6" })) } };
+        },
+        check: (w) => {
+          const n = w.delivered.length,
+            t = w.sentTo("T1");
+          return w.delivered.some((d, k) => d.id !== "C" + (k + 1))
+            ? { ok: !1, msg: "Os contentores têm de seguir por ordem: N1, N2, N3…" }
+            : n < w.cfg.lev
+              ? { ok: !1, msg: `Seguiram ${t} t e o limite é ${w.cfg.lim.T1} t: ainda cabia mais um contentor.` }
+              : w.held
+                ? { ok: !1, msg: "Ficou um contentor agarrado. Confirma o peso antes de agarrar." }
+                : w.inYard()
+                  ? { ok: !1, msg: "Os contentores que não cabem ficam no navio." }
+                  : { ok: !0, msg: `Seguiram ${t} t em ${n} viagens, sem passar o limite de ${w.cfg.lim.T1} t.` };
+        },
+        star2: { label: "Funciona em 5 variações", variations: !0 },
+        star3: { label: "Mostra as toneladas", test: (w) => lastNum(w) === w.sentTo("T1") },
+      },
+      {
+        id: "cam-7",
+        world: "port",
+        mod: 5,
+        title: "Carga urgente",
+        concepts: ["prioridade", "duas passagens", "contador"],
+        text: 'Cada contentor tem uma etiqueta com o prazo de entrega, em horas. São <b>urgentes</b> os que têm <code>prazo_contentor()</code> até <b>24 horas</b>. Procura-os de N1 a N6 e carrega-os <b>primeiro</b>, nos camiões que vão chegando ao cais <b>T1</b>. Só depois arrumas os outros no parque: o de N1 em A1, o de N2 em A2 e assim por diante.',
+        starter: `INÍCIO
+  PARA i DE 1 ATÉ 6 FAZER
+    mover_para("N" + i)
+    ESCREVER i, prazo_contentor()
+  FIM PARA
+FIM`,
+        solution: `INÍCIO
+  CONSTANTE URGENTE ← 24
+  conta ← 0
+  PARA i DE 1 ATÉ 6 FAZER
+    mover_para("N" + i)
+    SE prazo_contentor() <= URGENTE ENTÃO
+      agarrar()
+      mover_para("T1")
+      ENQUANTO destino_camiao("T1") = "nenhum" FAZER
+        esperar(1)
+      FIM ENQUANTO
+      largar()
+      conta ← conta + 1
+    FIM SE
+  FIM PARA
+  PARA i DE 1 ATÉ 6 FAZER
+    SE contentores_em("N" + i) > 0 ENTÃO
+      mover_para("N" + i)
+      agarrar()
+      mover_para("A" + i)
+      largar()
+    FIM SE
+  FIM PARA
+  ESCREVER "Urgentes:", conta
+FIM`,
+        hints: ["Percorre o navio duas vezes: na primeira passagem só tratas dos urgentes, na segunda dos que sobraram.", 'Na segunda passagem há posições vazias: usa SE contentores_em("N" + i) > 0.'],
+        variations: 5,
+        setup: (i) => {
+          const u = new Set(perm(i + 31, [1, 2, 3, 4, 5, 6]).slice(0, 2 + (i % 2)));
+          u.has(1) && !u.has(6) && u.size === 2 && (u.delete(1), u.add(6)); // pelo menos um urgente depois de um normal
+          const c = ti(141 + i, 6, null, null, Array(6).fill("Porto")).map((d, k) => ({ ...d, prazo: u.has(k + 1) ? [6, 12, 18, 24][RI(i, 20 + k, 0, 3)] : [30, 36, 48, 72][RI(i, 20 + k, 0, 3)] }));
+          return { containers: c, urg: u.size, trucks: { T1: Array.from({ length: u.size }, (_, q) => ({ dest: "Porto", at: q ? 0 : 14 })) } };
+        },
+        check: (w) => {
+          const nu = w.log.find((d) => d.slot[0] === "T" && d.prazo > 24),
+            last = w.log.map((d) => d.prazo <= 24 && d.slot[0] === "T").lastIndexOf(!0),
+            early = w.log.findIndex((d) => d.prazo > 24),
+            miss = w.cfg.containers.findIndex((d, k) => d.prazo > 24 && qi(w, "N" + (k + 1)) !== "A" + (k + 1));
+          return nu
+            ? { ok: !1, msg: `O contentor ${nu.tag} tem prazo de ${nu.prazo} h: não é urgente e ocupou um camião.` }
+            : w.delivered.length < w.cfg.urg
+              ? { ok: !1, msg: `Seguiram ${w.delivered.length} de ${w.cfg.urg} contentores urgentes.` }
+              : early >= 0 && early < last
+                ? { ok: !1, msg: "Arrumaste contentores no parque antes de despachar todos os urgentes." }
+                : miss >= 0
+                  ? { ok: !1, msg: `O contentor de N${miss + 1} devia estar em A${miss + 1}.` }
+                  : { ok: !0, msg: `Os ${w.cfg.urg} contentores urgentes seguiram primeiro.` };
+        },
+        star2: { label: "Funciona em 5 variações", variations: !0 },
+        star3: { label: "Mostra quantos eram urgentes", test: (w) => lastNum(w) === w.cfg.urg },
+      },
+      {
+        id: "cam-8",
+        world: "port",
+        mod: 5,
+        title: "Exportação",
+        concepts: ["percurso inverso", "vários contadores", "desafio final"],
+        text: 'Agora a carga faz o caminho inverso: <b>6 camiões</b> trazem contentores para o navio e encostam em T1, T2 e T3, sem hora certa. <code>contentores_em("T" + j)</code> dá 1 quando há um contentor para descarregar nesse cais. Para o navio ficar equilibrado, os <b>pesados (mais de 20 t)</b> vão para N1, N2, N3… e os <b>leves</b> para N7, N8, N9…, sempre por ordem.',
+        starter: `INÍCIO
+  PARA j DE 1 ATÉ 3 FAZER
+    mover_para("T" + j)
+    agarrar()
+    mover_para("N" + j)
+    largar()
+  FIM PARA
+FIM`,
+        solution: `INÍCIO
+  pesados ← 0
+  leves ← 0
+  total ← 0
+  ENQUANTO pesados + leves < 6 FAZER
+    PARA j DE 1 ATÉ 3 FAZER
+      SE contentores_em("T" + j) > 0 ENTÃO
+        mover_para("T" + j)
+        agarrar()
+        peso ← peso_contentor()
+        total ← total + peso
+        SE peso > 20 ENTÃO
+          pesados ← pesados + 1
+          mover_para("N" + pesados)
+        SENÃO
+          leves ← leves + 1
+          mover_para("N" + (6 + leves))
+        FIM SE
+        largar()
+      FIM SE
+    FIM PARA
+    esperar(1)
+  FIM ENQUANTO
+  ESCREVER "Toneladas a bordo:", total
+FIM`,
+        hints: ["Usa um contador para os pesados e outro para os leves: juntos dizem quantos já embarcaram.", "Enquanto não embarcarem os 6, percorre os três cais, trata dos que tiverem carga e espera um segundo antes de voltar a ver.", 'Para os leves, o lugar é "N" + (6 + leves): os parênteses fazem primeiro a soma.'],
+        variations: 5,
+        setup: (i) => {
+          const P = perm(i + 41, [0, 1, 2, 3, 4, 5]),
+            c = P.map((v, k) => ({ id: "E" + (k + 1), tag: String(k + 1).padStart(2, "0"), dest: "Leixões", peso: v < 2 + (i % 3) ? RI(i, 30 + k, 21, 29) : RI(i, 30 + k, 9, 20), colorIndex: RI(i, 40 + k, 0, 7) }));
+          const at = perm(i + 43, [3, 9, 15]);
+          return { containers: [], carga: c, trucks: Object.fromEntries(["T1", "T2", "T3"].map((k, j) => [k, [0, 1].map((q) => ({ dest: "Leixões", at: q ? 0 : at[j], cargo: c[j * 2 + q] }))])) };
+        },
+        check: (w) => {
+          const on = w.log.filter((d) => d.slot[0] === "N");
+          let p = 0,
+            l = 6;
+          for (const d of on) {
+            const s = "N" + (d.peso > 20 ? ++p : ++l);
+            if (d.slot !== s) return { ok: !1, msg: `O contentor de ${d.peso} t foi para ${d.slot} e devia estar em ${s}.` };
+          }
+          return on.length === 6 && !w.held ? { ok: !0, msg: `Navio carregado: ${p} pesados e ${l - 6} leves.` } : { ok: !1, msg: `Embarcaram ${on.length} de 6 contentores.` };
+        },
+        star2: { label: "Funciona em 5 variações", variations: !0 },
+        star3: { label: "Mostra o peso total a bordo", test: (w) => lastNum(w) === w.cfg.carga.reduce((s, d) => s + d.peso, 0) },
       },
     );
     pn.push(
