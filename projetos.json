@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-12-29T15:07:20+00:00",
+  "gerado": "2026-12-29T15:50:03+00:00",
   "pastas": [
     {
       "pasta": "Arduino",
@@ -404,6 +404,28 @@
         "Missão_Reentrada/Missao-Reentrada-professor/docs/guia-professor.html",
         "Missão_Reentrada/Missao-Reentrada-professor/src/index.html",
         "Missão_Reentrada/Missao-Reentrada-professor/src/runner.html"
+      ]
+    },
+    {
+      "pasta": "Oficina_Avarias",
+      "titulo": "Oficina de Avarias — Microcontroladores",
+      "descricao": "Simulador da UC00670 Efetuar a programação de microcontroladores: 15 equipamentos avariados, em três níveis, para medir com o multímetro, depurar o programa em C++ para Arduino, reparar e ensaiar. Inclui o manual em PDF e funciona sem Internet.",
+      "ficheiros": [
+        {
+          "nome": "index.html",
+          "caminho": "Oficina_Avarias/index.html",
+          "tamanho": 767440,
+          "principal": true
+        },
+        {
+          "nome": "LEIA-ME.md",
+          "caminho": "Oficina_Avarias/LEIA-ME.md",
+          "tamanho": 720
+        }
+      ],
+      "principal": "Oficina_Avarias/index.html",
+      "paginas": [
+        "Oficina_Avarias/index.html"
       ]
     },
     {
