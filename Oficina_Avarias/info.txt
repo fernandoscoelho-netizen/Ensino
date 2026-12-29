@@ -1,0 +1,3 @@
+Oficina de Avarias — Microcontroladores
+Simulador da UC00670 Efetuar a programação de microcontroladores: 15 equipamentos avariados, em três níveis, para medir com o multímetro, depurar o programa em C++ para Arduino, reparar e ensaiar. Inclui o manual em PDF e funciona sem Internet.
+Abrir: index.html
